@@ -1,0 +1,48 @@
+/** English source strings: header and site-wide chrome (top bar, menus, error pages). */
+const header = {
+  topBar: "Free delivery over {amount} · No maida · No palm oil",
+  homeLink: "Nutri Foodzee home",
+  searchPlaceholder: "Search ragi noodles, muesli, health mix…",
+  suggestions: "Suggestions",
+  didYouMean: "Did you mean “{q}”?",
+  seeAllResults: "See all results for “{q}”",
+  myAccount: "My account",
+  logIn: "Log in",
+  shop: "Shop",
+  allProducts: "All products",
+  closeSearch: "Close search",
+  combosShort: "Combos",
+  offers: "Offers",
+  shopNow: "Shop now",
+  mainNav: "Main",
+  categoriesNav: "Categories",
+  combos: "Combos & offers",
+  buildBox: "Build a box",
+  recipes: "Recipes",
+  recipesStories: "Recipes & stories",
+  trackOrder: "Track order",
+  giftCards: "Gift cards",
+  forBusiness: "For business",
+  openCart: { one: "Open cart, {count} item", other: "Open cart, {count} items" },
+  menu: {
+    title: "Menu",
+    open: "Open menu",
+    close: "Close menu",
+  },
+  announcement: "Announcement",
+  newTab: " (opens in a new tab)",
+  error: {
+    title: "Something went wrong",
+    body: "This page didn't load properly. Your cart is safe. Please try again, and if it keeps happening, message us on WhatsApp.",
+    home: "Go to home page",
+    reference: "Error reference: {ref}",
+  },
+  offline: {
+    metaTitle: "You’re offline",
+    eyebrow: "Connection lost",
+    title: "You’re offline",
+    body: "We can’t reach the store right now. Check your internet connection and try again. Pages you visited recently may still open.",
+  },
+};
+
+export default header;

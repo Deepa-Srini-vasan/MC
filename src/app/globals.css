@@ -2,20 +2,397 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Original admin palette (forest green + millet gold). Values are "R G B". */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --leaf-50: 241 246 238; --leaf-100: 224 236 217; --leaf-200: 193 217 179; --leaf-500: 79 127 58;
+  --leaf-600: 61 106 44; --leaf-700: 47 84 34; --leaf-800: 36 63 27; --leaf-900: 26 46 20;
+  --grain-50: 253 248 234; --grain-100: 250 238 203; --grain-300: 240 207 115; --grain-500: 217 165 33;
+  --grain-600: 185 135 18; --grain-700: 143 102 16;
+  --ink: 29 34 25; --ink-soft: 84 92 78; --ink-faint: 138 145 131; --line: 230 232 225; --paper: 251 251 248;
+  --font-body: var(--font-inter);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Storefront theme: "The Millet Princess" storybook. Colours are taken from the brand artwork:
+   the green of her dress, golden millet, warm parchment and storybook-ink brown. */
+.theme-kids {
+  --leaf-50: 242 247 234; --leaf-100: 226 237 207; --leaf-200: 197 219 163; --leaf-500: 91 140 50;
+  --leaf-600: 69 118 40; --leaf-700: 53 95 30; --leaf-800: 40 74 23; --leaf-900: 27 52 16;
+  --grain-50: 255 246 224; --grain-100: 253 232 184; --grain-300: 247 204 106; --grain-500: 234 177 47;
+  --grain-600: 212 147 26; --grain-700: 138 90 14;
+  --ink: 58 39 23; --ink-soft: 107 84 64; --ink-faint: 132 112 92; --line: 240 226 196; --paper: 255 250 240;
+  --font-display: var(--font-kid-display);
+  --font-body: var(--font-kid-body);
+  font-family: var(--font-body), system-ui, sans-serif;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+}
+
+/* Tamil / Hindi storefront: storybook fonts for Latin letters, Noto for the script (see app/layout.tsx).
+   Tamil words run long, so headings get a slightly smaller line box and break between words. */
+html[data-locale="ta"] .theme-kids {
+  --font-display: var(--font-kid-display), var(--font-tamil);
+  --font-body: var(--font-kid-body), var(--font-tamil);
+}
+html[data-locale="hi"] .theme-kids {
+  --font-display: var(--font-kid-display), var(--font-deva);
+  --font-body: var(--font-kid-body), var(--font-deva);
+}
+html[data-locale="ta"] .theme-kids :is(h1, h2, h3),
+html[data-locale="hi"] .theme-kids :is(h1, h2, h3) { overflow-wrap: anywhere; line-height: 1.3; }
+html[data-locale="ta"] .theme-kids .btn { overflow-wrap: anywhere; text-align: center; }
+
+/* Storefront theme: "classic". Navy from the logo's blue as the main colour, saffron from the logo as the
+   accent, ivory paper, a traditional serif for headings and Inter for text. Square-ish corners, thin rules,
+   no bounce. (The older storybook theme above, .theme-kids, is kept but no longer used by the store.) */
+.theme-classic {
+  --leaf-50: 241 244 249; --leaf-100: 224 231 242; --leaf-200: 190 204 226; --leaf-500: 62 98 152;
+  --leaf-600: 42 76 128; --leaf-700: 30 58 104; --leaf-800: 22 43 79; --leaf-900: 14 28 54;
+  --grain-50: 253 248 238; --grain-100: 250 236 208; --grain-300: 238 198 124; --grain-500: 226 146 32;
+  --grain-600: 196 118 16; --grain-700: 146 84 10;
+  --ink: 27 31 38; --ink-soft: 82 88 99; --ink-faint: 122 128 139; --line: 227 223 214; --paper: 251 249 245;
+  --font-display: var(--font-serif);
+  font-family: var(--font-body), system-ui, sans-serif;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+}
+html[data-locale="ta"] .theme-classic { --font-display: var(--font-serif), var(--font-tamil); --font-body: var(--font-inter), var(--font-tamil); }
+html[data-locale="hi"] .theme-classic { --font-display: var(--font-serif), var(--font-deva); --font-body: var(--font-inter), var(--font-deva); }
+html[data-locale="ta"] .theme-classic :is(h1, h2, h3),
+html[data-locale="hi"] .theme-classic :is(h1, h2, h3) { overflow-wrap: anywhere; line-height: 1.3; }
+html[data-locale="ta"] .theme-classic .btn { overflow-wrap: anywhere; text-align: center; }
+
+/* Storefront theme: "organic" (Organic Biophilic, from the UI/UX Pro Max skill; full spec in
+   design-system/nutri-foodzee/MASTER.md). Forest green as the main colour, earth brown and millet gold
+   as accents, warm beige paper, Lora headings and Nunito Sans text. Rounded 16–24px shapes, soft natural
+   shadows, leaf and wave details. Every text colour below passes WCAG 4.5:1 on paper and on white. */
+.theme-organic {
+  --leaf-50: 240 246 236; --leaf-100: 223 237 214; --leaf-200: 188 217 174; --leaf-500: 62 138 58;
+  --leaf-600: 47 116 48; --leaf-700: 36 95 39; --leaf-800: 28 74 32; --leaf-900: 20 54 24;
+  --grain-50: 251 245 232; --grain-100: 244 230 200; --grain-300: 229 192 122; --grain-500: 201 138 46;
+  --grain-600: 168 111 31; --grain-700: 139 69 19;
+  --ink: 34 48 31; --ink-soft: 79 94 74; --ink-faint: 102 115 96; --line: 227 230 214; --paper: 246 244 234;
+  --font-display: var(--font-lora);
+  --font-body: var(--font-nunito-sans);
+  --organic-radius: 24px;
+  --shadow-soft: 0 8px 32px -12px rgb(28 74 32 / .18), 0 2px 6px -2px rgb(28 74 32 / .06);
+  font-family: var(--font-body), system-ui, sans-serif;
+  background-color: rgb(var(--paper));
+  /* A very faint paper grain (tiny inline SVG noise, no download). */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: rgb(var(--ink));
+}
+html[data-locale="ta"] .theme-organic { --font-display: var(--font-lora), var(--font-tamil); --font-body: var(--font-nunito-sans), var(--font-tamil); }
+html[data-locale="hi"] .theme-organic { --font-display: var(--font-lora), var(--font-deva); --font-body: var(--font-nunito-sans), var(--font-deva); }
+html[data-locale="ta"] .theme-organic :is(h1, h2, h3),
+html[data-locale="hi"] .theme-organic :is(h1, h2, h3) { overflow-wrap: anywhere; line-height: 1.3; }
+html[data-locale="ta"] .theme-organic .btn { overflow-wrap: anywhere; text-align: center; }
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-display tracking-tight; text-wrap: balance; }
+  :focus-visible { @apply outline-none ring-2 ring-leaf-500 ring-offset-2; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto max-w-site px-4 sm:px-6; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-leaf-700 text-white hover:bg-leaf-800; }
+  .btn-accent { @apply btn bg-grain-500 text-ink hover:bg-grain-600; }
+  .btn-ghost { @apply btn border border-line bg-white text-ink hover:border-leaf-500; }
+  .input { @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm placeholder:text-ink-faint focus:border-leaf-500 focus:outline-none focus:ring-2 focus:ring-leaf-100; }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-soft; }
+  .card { @apply rounded-xl border border-line bg-white; }
+  .pill { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  /* Storybook shapes: pill buttons with a soft "pressable" shadow, puffy cards, round inputs. */
+  .theme-kids .btn { @apply rounded-full px-6 font-bold tracking-wide; }
+  .theme-kids .btn-primary { box-shadow: 0 4px 0 rgb(var(--leaf-900) / .9); }
+  .theme-kids .btn-primary:hover { transform: translateY(-1px); }
+  .theme-kids .btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 rgb(var(--leaf-900) / .9); }
+  .theme-kids .btn-accent { box-shadow: 0 4px 0 rgb(var(--grain-700) / .8); }
+  .theme-kids .btn-accent:active { transform: translateY(3px); box-shadow: 0 1px 0 rgb(var(--grain-700) / .8); }
+  .theme-kids .btn-ghost { @apply border-2 border-leaf-100 hover:border-leaf-500; }
+  .theme-kids .card { @apply rounded-[28px] border-2 border-line; box-shadow: 0 10px 30px -18px rgb(var(--leaf-800) / .35); }
+  .theme-kids .input { @apply rounded-2xl border-2 px-4; }
+  .theme-kids .label { @apply font-bold normal-case tracking-normal text-sm text-ink; }
+  .theme-kids h1, .theme-kids h2, .theme-kids h3 { @apply font-semibold tracking-normal; font-variation-settings: "SOFT" 100, "WONK" 0; }
+
+  /* Classic shapes: crisp buttons, flat cards with a thin rule, small radii. */
+  .theme-classic .btn { @apply rounded-[3px] px-6 font-semibold tracking-[.03em]; }
+  .theme-classic .btn-primary { @apply bg-leaf-700 text-white hover:bg-leaf-900; }
+  .theme-classic .btn-accent { @apply bg-grain-500 text-white hover:bg-grain-600; }
+  .theme-classic .btn-ghost { @apply border-ink/25 bg-transparent text-ink hover:border-ink hover:bg-white; }
+  .theme-classic .card { @apply rounded-md border border-line bg-white; }
+  .theme-classic .input { @apply rounded-[3px] focus:border-leaf-700 focus:ring-leaf-100; }
+  .theme-classic .pill { @apply rounded-[3px]; }
+  .theme-classic .label { @apply text-[11px] tracking-[.12em]; }
+  .theme-classic h1, .theme-classic h2, .theme-classic h3 { @apply font-semibold tracking-normal; }
+  .theme-classic .eyebrow { @apply text-xs font-semibold uppercase tracking-[.2em] text-grain-700; }
+  /* A short saffron rule under section headings. */
+  .theme-classic .rule { @apply block h-px w-12 bg-grain-500; }
+
+  /* Pages still carry some storybook utility classes; in the classic theme the large rounded corners
+     become small ones, decorations are hidden and nothing jumps on hover. */
+  .theme-classic :is([class*="rounded-[2"], [class*="rounded-[3"], .rounded-2xl, .rounded-3xl) { border-radius: 6px; }
+  .theme-classic .story-ornament { display: none; }
+  .theme-classic .font-extrabold { font-weight: 600; }
+  .theme-classic .storybook-card { @apply rounded-md border border-line bg-white; box-shadow: none; }
+  .theme-classic :is([class*="hover:-translate-y"], [class*="hover:translate-y"]):hover { transform: none; }
+  .theme-classic :is(.-rotate-6, .-rotate-3, .rotate-6, .rotate-3) { rotate: 0deg; transform: none; }
+
+  /* Organic shapes: pill buttons, soft rounded cards with a natural shadow, round inputs. */
+  .theme-organic .btn { @apply min-h-[44px] cursor-pointer rounded-full px-6 font-bold tracking-[.01em] duration-200 ease-out; }
+  .theme-organic .btn-primary { @apply bg-leaf-700 text-white hover:bg-leaf-800; box-shadow: 0 6px 16px -8px rgb(28 74 32 / .55); }
+  .theme-organic .btn-primary:active { transform: translateY(1px); box-shadow: 0 2px 6px -3px rgb(28 74 32 / .55); }
+  /* Gold button: dark text (white on gold fails contrast). */
+  .theme-organic .btn-accent { @apply bg-grain-500 text-ink hover:bg-grain-300; box-shadow: 0 6px 16px -8px rgb(139 69 19 / .45); }
+  .theme-organic .btn-ghost { @apply border-leaf-200 bg-white/70 text-leaf-800 hover:border-leaf-600 hover:bg-white; }
+  .theme-organic .card { @apply rounded-[20px] border border-line/80 bg-white; box-shadow: var(--shadow-soft); }
+  .theme-organic .input { @apply min-h-[44px] rounded-2xl px-4 focus:border-leaf-600 focus:ring-leaf-100; }
+  .theme-organic .label { @apply normal-case tracking-normal text-[13px] font-bold text-ink-soft; }
+  .theme-organic .pill { @apply rounded-full; }
+  .theme-organic h1, .theme-organic h2, .theme-organic h3 { @apply font-semibold tracking-[-.01em]; }
+  .theme-organic :is(a, button, summary, [role="button"], label[for]) { cursor: pointer; }
+  /* Small leaf before the kicker text above headings. */
+  .theme-organic .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-grain-700;
+  }
+  .theme-organic .eyebrow::before {
+    content: ""; width: 16px; height: 16px; flex: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%233E8A3A' d='M20 4C11 4 5 9 5 16c0 1.2.2 2.3.6 3.3L4 21l1.4 1.4 1.7-1.7c1 .4 2.1.6 3.3.6C17 21.3 21 14 20 4zm-9.4 14.8 6.2-9.5-7.9 7.4c.1-4.9 3.9-9.5 9.9-10.4-.6 7.4-3.6 12.2-8.2 12.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* A short hand-drawn wave under section headings. */
+  .theme-organic .rule {
+    display: block; width: 64px; height: 10px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 10'%3E%3Cpath d='M2 6c6-5 10-5 15 0s10 5 15 0 10-5 15 0 10 5 15 0' fill='none' stroke='%23C98A2E' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") left center / contain no-repeat;
+  }
+  /* Organic blob frame for hero and story pictures. */
+  .theme-organic .blob { border-radius: 42% 58% 46% 54% / 52% 44% 56% 48%; }
+  /* Storybook utility classes left in some pages: keep them rounded, but no wobbling decorations. */
+  .theme-organic :is([class*="rounded-[3"], .rounded-3xl) { border-radius: var(--organic-radius); }
+  .theme-organic .story-ornament { display: none; }
+  .theme-organic .font-extrabold { font-weight: 700; }
+  .theme-organic .storybook-card { @apply rounded-[24px] border border-line bg-white; box-shadow: var(--shadow-soft); }
+  .theme-organic :is(.-rotate-6, .-rotate-3, .rotate-6, .rotate-3) { rotate: 0deg; transform: none; }
+  .theme-organic :is([class*="hover:-translate-y"]):hover { transform: translateY(-2px); }
+  /* Square corners left from the classic theme become soft ones (drawn product packs, which carry an
+     inline colour style or their own radius, are left alone); very wide uppercase tracking is eased. */
+  .theme-organic :is(.rounded-md, .rounded-lg):not([style]) { border-radius: 16px; }
+  .theme-organic :is(.rounded-sm, .rounded, [class~="rounded-[2px]"], [class~="rounded-[3px]"]):not([style]) { border-radius: 10px; }
+  .theme-organic :is([class*="tracking-[.2"], [class*="tracking-[.3"]) { letter-spacing: .14em; }
+
+  /* Wave edge on top of dark green bands (footer, promise strip). */
+  .wave-top { position: relative; }
+  .wave-top::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 28px; pointer-events: none;
+    background: rgb(var(--paper));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0h1200v8c-100 14-200 20-300 12S700-2 600 8 400 30 300 22 100 0 0 10z'/%3E%3C/svg%3E") top / 100% 100% no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0h1200v8c-100 14-200 20-300 12S700-2 600 8 400 30 300 22 100 0 0 10z'/%3E%3C/svg%3E") top / 100% 100% no-repeat;
+  }
+
+  /* Starry night background used by the footer and some bands. */
+  .night-sky {
+    background-color: #2a2148; /* twilight over the valley */
+    background-image:
+      radial-gradient(1.5px 1.5px at 20px 30px, #fff 60%, transparent 61%),
+      radial-gradient(1px 1px at 120px 80px, #fff 60%, transparent 61%),
+      radial-gradient(2px 2px at 200px 20px, #ffd978 60%, transparent 61%),
+      radial-gradient(1px 1px at 260px 110px, #fff 60%, transparent 61%),
+      radial-gradient(1px 1px at 60px 140px, #c9e6ff 60%, transparent 61%);
+    background-size: 300px 160px;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Parchment card with a thin gold double rule, like a storybook page. */
+  .storybook-card {
+    background: rgb(var(--paper));
+    border: 1px solid rgb(var(--grain-300));
+    box-shadow: inset 0 0 0 5px rgb(var(--paper)), inset 0 0 0 6px rgb(var(--grain-300) / .7), 0 24px 50px -28px rgb(58 39 23 / .55);
+    border-radius: 28px;
+  }
+}
+
+/* ---------- Admin panel: purple & harvest-gold theme (admin only; the storefront is unaffected) ---------- */
+.theme-admin {
+  /* Built from the Nutri Foodzee logo green (#1B7A05): "leaf" is the admin's main colour and
+     "grain" its harvest-gold accent, so every admin page picks the theme up without class changes. */
+  --leaf-50: 241 249 236; --leaf-100: 224 241 212; --leaf-200: 190 225 168; --leaf-500: 62 162 28;
+  --leaf-600: 40 140 14; --leaf-700: 27 122 5; --leaf-800: 22 96 6; --leaf-900: 16 64 8;
+  --grain-50: 255 249 235; --grain-100: 255 238 196; --grain-300: 252 211 115; --grain-500: 245 184 61;
+  --grain-600: 222 150 30; --grain-700: 160 100 15;
+  --ink: 31 51 24; --ink-soft: 88 104 80; --ink-faint: 134 147 126; --line: 232 238 226; --paper: 250 247 238;
+  --font-display: var(--font-kid-body);
+  --font-body: var(--font-kid-body);
+  font-family: var(--font-body), system-ui, sans-serif;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+}
+
+@layer components {
+  .theme-admin .card {
+    @apply rounded-[22px] border border-white;
+    background: #fffdf9;
+    box-shadow: 0 1px 0 rgb(255 255 255) inset, 0 16px 36px -24px rgb(27 90 10 / .35), 0 2px 8px -4px rgb(27 90 10 / .10);
+  }
+  .theme-admin .btn { @apply rounded-full px-5 font-extrabold; }
+  .theme-admin .btn-primary {
+    background: linear-gradient(180deg, #3fa21d 0%, #1b7a05 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 8px 18px -10px rgb(27 90 10 / .9);
+  }
+  .theme-admin .btn-primary:hover { filter: brightness(1.06); }
+  .theme-admin .btn-ghost { @apply border-transparent bg-white; box-shadow: 0 6px 16px -12px rgb(27 90 10 / .5), 0 0 0 1px rgb(var(--line)); }
+  .theme-admin .btn-ghost:hover { box-shadow: 0 6px 16px -12px rgb(27 90 10 / .6), 0 0 0 1px rgb(var(--leaf-200)); }
+  .theme-admin .input { @apply rounded-xl; background: #fffdf9; }
+  .theme-admin .label { @apply normal-case tracking-normal text-[13px] font-bold text-ink-soft; }
+  .theme-admin .pill { @apply px-3 py-1; }
+  .theme-admin h1 { @apply font-extrabold tracking-tight text-[#173d0e]; }
+  .theme-admin h2 { @apply font-extrabold text-[#1f3318]; }
+  .theme-admin table thead { @apply text-ink-faint; }
+  /* Glossy rounded icon square used on tiles and lists */
+  .clay {
+    @apply grid place-items-center rounded-2xl;
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / .45), inset 0 -3px 0 rgb(0 0 0 / .10), 0 8px 16px -10px rgb(20 60 10 / .6);
+  }
+  .admin-sidebar { background: linear-gradient(180deg, #0f3a09 0%, #155010 45%, #1d6614 100%); }
+  .admin-active {
+    background: linear-gradient(180deg, #ffd96a 0%, #f6b93b 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 10px 20px -12px rgb(246 185 59 / .9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  /* Sideways product rows: keep their off-screen cards from widening the whole page (Chrome counts them otherwise). */
+  .no-scrollbar.overflow-x-auto { contain: paint; }
+}
+
+/* ---------- The Millet Princess "world": one continuous scroll from the sky down to the valley ---------- */
+@layer components {
+  .world {
+    position: relative;
+    isolation: isolate;
+    color: #f6ecd9;
+    /* Sky-dusk at the top, warm stone in the depths, twilight again at the valley (matches the footer). */
+    background: linear-gradient(180deg, #2a2148 0%, #33254f 20%, #3d2846 40%, #4a2d33 60%, #3a2418 76%, #33203a 90%, #2a2148 100%);
+  }
+  .world :where(h2, h3) { color: #fff4dc; } /* low specificity so cards inside can set their own ink */
+  .world-kicker { @apply text-sm font-bold uppercase tracking-[.24em]; color: #f7cc6a; }
+  .world-text { color: #e9dcc4; }
+
+  /* The waterfall that connects every level, as in the reference: a glowing column of falling water. */
+  .world-fall {
+    position: absolute; left: 50%; z-index: 0; transform: translateX(-50%);
+    width: clamp(44px, 6vw, 96px);
+    background:
+      /* fine vertical water threads */
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0) 0 3px, rgb(255 255 255 / .22) 3px 4px, rgb(255 255 255 / 0) 4px 9px),
+      /* bright core fading to the edges */
+      linear-gradient(90deg, rgb(150 200 240 / 0), rgb(205 232 255 / .7) 22%, rgb(255 255 255 / .92) 50%, rgb(205 232 255 / .7) 78%, rgb(150 200 240 / 0));
+    filter: drop-shadow(0 0 18px rgb(200 230 255 / .45)) drop-shadow(0 0 60px rgb(247 204 106 / .18));
+    border-radius: 40% 40% 0 0 / 20px 20px 0 0;
+  }
+  /* moving foam streaks over the column */
+  .world-fall::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(180deg, rgb(255 255 255 / 0) 0 22px, rgb(255 255 255 / .55) 22px 26px, rgb(255 255 255 / 0) 26px 70px),
+      repeating-linear-gradient(180deg, rgb(255 243 210 / 0) 0 41px, rgb(255 243 210 / .4) 41px 44px, rgb(255 243 210 / 0) 44px 96px);
+    background-size: 100% 70px, 100% 96px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+    filter: blur(1.2px);
+    animation: world-fall .9s linear infinite;
+  }
+  @keyframes world-fall { to { background-position: 0 70px, 0 96px; } }
+
+  /* Rocky cliff edges framing each level (drawn, so the page works before section paintings arrive). */
+  .world-level { position: relative; z-index: 1; }
+  .world-level::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(120% 60% at 0% 50%, rgb(20 12 30 / .55), transparent 60%),
+      radial-gradient(120% 60% at 100% 50%, rgb(20 12 30 / .55), transparent 60%);
+  }
+
+  /* Arched window / doorway frame cut into stone */
+  .stone-arch {
+    position: relative; overflow: hidden; border-radius: 999px 999px 28px 28px;
+    border: 14px solid #5d4a3c;
+    box-shadow: inset 0 0 0 3px #8a7058, 0 0 0 3px #3b2d24, 0 30px 60px -20px rgb(0 0 0 / .7), 0 0 80px -10px rgb(247 204 106 / .35);
+  }
+  .stone-arch::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 60px rgb(20 10 5 / .55); pointer-events: none; }
+
+  /* Wooden pantry shelf under each row of products */
+  .pantry-shelf { position: relative; padding-bottom: 26px; }
+  .pantry-shelf::after {
+    content: ""; position: absolute; left: -12px; right: -12px; bottom: 0; height: 16px; border-radius: 4px;
+    background: linear-gradient(#a06a3b, #6e4422); box-shadow: 0 10px 18px -6px rgb(0 0 0 / .6), inset 0 2px 0 rgb(255 220 170 / .35);
+  }
+
+  /* Cave mouth opening onto the sunset valley */
+  .cave-mouth {
+    position: relative; overflow: hidden; border-radius: 48% 52% 18% 22% / 60% 58% 14% 16%;
+    box-shadow: 0 0 0 18px #2a1a12, 0 0 0 26px #3d2a1c, 0 40px 80px -20px rgb(0 0 0 / .8);
+  }
+}
+
+/* Scroll-driven motion (modern browsers). Everything is fully visible without it. */
+@supports (animation-timeline: view()) {
+  .world-reveal { animation: world-reveal linear both; animation-timeline: view(); animation-range: entry 5% cover 28%; }
+  @keyframes world-reveal { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
+  .world-drift { animation: world-drift linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  @keyframes world-drift { from { transform: translateY(-6%); } to { transform: translateY(6%); } }
+  .hero-sink { animation: hero-sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+  @keyframes hero-sink { to { transform: translateY(18%) scale(1.06); } }
+  .hero-title-rise { animation: hero-title-rise linear both; animation-timeline: scroll(root); animation-range: 0 70vh; }
+  @keyframes hero-title-rise { to { transform: translateY(-40%); opacity: 0; } }
+  .wheel-turn { animation: wheel-turn linear both; animation-timeline: scroll(root); }
+  @keyframes wheel-turn { to { transform: rotate(1080deg); } }
+}
+@supports not (animation-timeline: view()) {
+  .wheel-turn { animation: wheel-turn-slow 24s linear infinite; }
+  @keyframes wheel-turn-slow { to { transform: rotate(360deg); } }
+}
+
+/* Home hero lantern light (HeroScroll): shown only once the script turns it on (data-lights="on"),
+   i.e. on mouse devices without reduced motion. --mx/--my follow the pointer. */
+.hero-dusk,
+.hero-glow { opacity: 0; transition: opacity 0.8s ease; }
+[data-lights="on"] .hero-dusk,
+[data-lights="on"] .hero-glow { opacity: 1; }
+.hero-dusk {
+  background: rgba(14, 18, 42, 0.58);
+  -webkit-mask-image: radial-gradient(circle 300px at var(--mx, 50%) var(--my, 45%), transparent 0%, transparent 30%, rgba(0, 0, 0, 0.55) 60%, #000 100%);
+  mask-image: radial-gradient(circle 300px at var(--mx, 50%) var(--my, 45%), transparent 0%, transparent 30%, rgba(0, 0, 0, 0.55) 60%, #000 100%);
+}
+.hero-glow {
+  background: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 45%), rgba(255, 214, 140, 0.35), rgba(255, 190, 90, 0.12) 45%, transparent 70%);
+  mix-blend-mode: soft-light;
+}
+
+/* Site footer art (SiteFooter): the whole picture, its sky see-through. Wide screens: the footer is at least
+   the picture's shape (2172×724) and the picture fills it. Narrower screens, where the links stack into a
+   tall column: the whole picture keeps its shape as a banner across the top, the links start below it
+   (SiteFooter pads by the picture's height, 33.4vw) and its purple carries on behind them. The gradient
+   under the picture starts below the wave (26% of the picture's height = 8.7vw), so the sky stays clear. */
+.footer-art {
+  background:
+    url("/world/footer.webp") top / 100% auto no-repeat,
+    linear-gradient(transparent 9vw, #2d0a44 9vw);
+}
+@media (min-width: 1024px) {
+  .footer-art {
+    min-height: 33.34vw;
+    background:
+      url("/world/footer.webp") top / 100% 100% no-repeat,
+      linear-gradient(transparent 9vw, #2d0a44 9vw);
+  }
 }

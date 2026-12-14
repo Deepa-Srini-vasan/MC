@@ -1,0 +1,1905 @@
+// GENERATED FILE: do not edit. Made from prisma/schema.prisma by scripts/make-postgres-schema.mjs.
+// Edit schema.prisma, then run `npm run db:pg:generate`.
+
+// Nutri Foodzee — Phase 1 data model.
+// Money is stored in paise (Int) to avoid rounding errors.
+// Local dev uses SQLite; switch provider to "postgresql" for staging/production.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  phone     String    @unique
+  name      String?
+  email     String?
+  // CUSTOMER | ADMIN | MANAGER | SALES | WAREHOUSE | SUPPORT | DELIVERY (own delivery rider)
+  role      String    @default("CUSTOMER")
+  password  String? // only staff accounts use a password
+  // Staff account controls
+  staffActive        Boolean   @default(true)
+  mustChangePassword Boolean   @default(false)
+  passwordChangedAt  DateTime? // sessions issued before this are signed out
+  /// Customers: sign-ins from before this time are signed out ("Log out of all devices", mobile number change).
+  sessionsValidFrom  DateTime?
+  lastLoginAt        DateTime?
+  failedLogins       Int       @default(0)
+  lockedUntil        DateTime?
+  createdById        String?
+  // Profile (customers and staff)
+  birthday           DateTime? // date only (stored at 00:00 IST)
+  gender             String?   // FEMALE | MALE | OTHER | UNSAID
+  language           String?   // en | ta | hi | te | kn | ml
+  dietPrefs          String    @default("") // comma-separated keys
+  kidsAges           String    @default("") // comma-separated age groups
+  altPhone           String?
+  birthdayBonusYear  Int?      // last year the birthday points were given
+  // Staff-only profile
+  jobTitle           String?
+  avatarFile         String?
+  emergencyName      String?
+  emergencyPhone     String?
+  createdAt DateTime  @default(now())
+  addresses Address[]
+  orders    Order[]
+  reviews   Review[]
+  business  BusinessAccount?
+  referralCode  String?  @unique
+  referredById  String?
+  referredBy    User?    @relation("Referrals", fields: [referredById], references: [id])
+  referrals     User[]   @relation("Referrals")
+  points        LoyaltyEntry[]
+  subscriptions Subscription[]
+  cart          CartSnapshot?
+  membership    BusinessMember?
+  // Customer said no to WhatsApp reminders (cart recovery, offers). Order updates still go out.
+  marketingOptOut Boolean @default(false)
+  // Welcome series (src/lib/welcome.ts): when the welcome message and the follow-up email went out (or were settled)
+  welcomeSentAt         DateTime?
+  welcomeFollowupSentAt DateTime?
+  // Admin controls: a blocked customer can't log in or order; adminNote is staff-only.
+  blocked         Boolean @default(false)
+  // Cash on delivery turned off for this customer (staff decision or too many refused parcels)
+  codDisabled     Boolean @default(false)
+  codDisabledReason String?
+  returns         ReturnRequest[]
+  blockedReason   String?
+  adminNote       String?
+  wishlist        WishlistItem[]
+  walletEntries   WalletEntry[]
+  giftCardsBought GiftCard[] @relation("GiftCardBuyer")
+  giftCardsRedeemed GiftCard[] @relation("GiftCardRedeemer")
+  // Loyalty tier from the last 12 months of delivered spend: MEMBER | SILVER | GOLD | PLATINUM
+  // Staff two-step login (authenticator app). Secret is encrypted at rest; recovery codes are hashed.
+  totpSecret        String?
+  totpEnabled       Boolean @default(false)
+  totpRecoveryCodes String? // JSON array of bcrypt hashes; each used code is removed
+  totpEnabledAt     DateTime?
+  staffSessions     StaffSession[]
+  loyaltyTier     String  @default("MEMBER")
+  tierUpdatedAt   DateTime?
+  stockAlerts     StockAlert[]
+  // Privacy (DPDP Act 2023, src/lib/privacy.ts): set when the account was deleted at the customer's request.
+  // The row stays (orders and invoices point to it) but every personal field is blanked and the
+  // phone becomes "deleted:<random>", so the number can sign up again as a new customer.
+  deletedAt       DateTime?
+  dataRequests    DataRequest[]
+  consentEvents   ConsentEvent[]
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  phone     String
+  code      String
+  /// "login" (sign-in and privacy re-checks) or "change:<userId>" (confirming a new mobile number).
+  purpose   String   @default("login")
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([phone])
+  @@index([phone, purpose])
+}
+
+model Address {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String
+  line1     String
+  line2     String?
+  city      String
+  state     String
+  pincode   String
+  isDefault Boolean @default(false)
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  translations CategoryTranslation[]
+  slug        String    @unique
+  name        String
+  description String?
+  sortOrder   Int       @default(0)
+  // Sub-categories: one level deep (rules in src/lib/categoryTree.ts). null = a main category.
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryTree")
+  products    Product[]
+
+  @@index([parentId])
+}
+
+model Product {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  name         String
+  categoryId   String
+  category     Category  @relation(fields: [categoryId], references: [id])
+  shortDesc    String
+  description  String
+  ingredients  String
+  allergens    String? // e.g. "Contains nuts. Processed in a facility that handles gluten."
+  // JSON: [{ "label": "Energy", "value": "352 kcal" }, ...] per 100 g
+  nutrition    String    @default("[]")
+  howToCook    String?
+  storage      String?
+  shelfLifeDays Int      @default(180)
+  milletType   String? // ragi, foxtail, kodo, black rice, multi-millet...
+  tags         String    @default("") // comma-separated: vegan,no-maida,no-palm-oil,kids,high-fibre
+  hsnCode      String    @default("1902")
+  gstRatePct   Int       @default(12)
+  isVeg        Boolean   @default(true)
+  isActive     Boolean   @default(true)
+  isBestSeller Boolean   @default(false)
+  isCombo      Boolean   @default(false)
+  imageColor   String    @default("#d9c27a") // placeholder tile colour until real photos are added
+  imageUrl     String?
+  seoTitle     String?
+  seoDesc      String?
+  // Scheduled publishing: the product goes live at publishAt and is hidden at unpublishAt (either optional)
+  publishAt    DateTime?
+  unpublishAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  variants     Variant[]
+  reviews      Review[]
+  wishlistedBy WishlistItem[]
+  questions    ProductQuestion[]
+  translations ProductTranslation[]
+  // "Goes well with": staff-picked pairings (up to 4). pairingsOnly = recommend only these, never computed ones
+  pairingsOnly Boolean   @default(false)
+  pairings     ProductPairing[] @relation("PairingFrom")
+  pairedIn     ProductPairing[] @relation("PairingTo")
+  attributeValues ProductAttributeValue[]
+  changeRequests ProductChange[]
+  videos       ProductVideo[]
+}
+
+// Staff-picked "goes well with" products for a product page / cart suggestions (src/lib/recommendations.ts)
+model ProductPairing {
+  id              String  @id @default(cuid())
+  productId       String
+  product         Product @relation("PairingFrom", fields: [productId], references: [id], onDelete: Cascade)
+  pairedProductId String
+  pairedProduct   Product @relation("PairingTo", fields: [pairedProductId], references: [id], onDelete: Cascade)
+  sort            Int     @default(0)
+
+  @@unique([productId, pairedProductId])
+  @@index([pairedProductId])
+}
+
+model Variant {
+  id         String      @id @default(cuid())
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku        String      @unique
+  label      String // "Pack of 1 - 200 g"
+  netGrams   Int
+  mrpPaise   Int
+  pricePaise Int
+  weightGrams Int // shipping weight incl. packaging
+  sortOrder  Int         @default(0)
+  isActive   Boolean     @default(true)
+  costPaise  Int? // default cost per unit, used for profit when a batch has no cost
+  lowStockAt Int  @default(20) // alert staff at or below this many units
+  // B2B: units per shipping case and the minimum number of cases per order line
+  casePack   Int         @default(1)
+  b2bMinCases Int        @default(1)
+  batches    Batch[]
+  orderItems OrderItem[]
+  tierPrices TierPrice[]
+  quoteItems QuoteItem[]
+  subscriptionItems SubscriptionItem[]
+  stockAlerts StockAlert[]
+  purchaseOrderItems PurchaseOrderItem[]
+  productionItems ProductionRunItem[]
+}
+
+// Stock lives in batches so we can ship earliest-expiry first (FEFO) and trace recalls.
+model Batch {
+  id          String            @id @default(cuid())
+  variantId   String
+  variant     Variant           @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  batchNo     String
+  mfgDate     DateTime
+  expiryDate  DateTime
+  qtyReceived Int
+  qtyOnHand   Int
+  costPaise   Int?              // purchase / production cost per unit for this batch
+  // Set when the batch was received against a purchase order
+  purchaseOrderItemId String?
+  purchaseOrderItem   PurchaseOrderItem? @relation(fields: [purchaseOrderItemId], references: [id])
+  // Recall: a recalled batch is never picked for new orders
+  recalledAt  DateTime?
+  recallReason String?
+  // Set when the batch came out of one of our own production runs
+  productionItemId String?
+  productionItem   ProductionRunItem? @relation(fields: [productionItemId], references: [id])
+  createdAt   DateTime          @default(now())
+  allocations BatchAllocation[]
+  movements   StockMovement[]
+  transferItems StockTransferItem[]
+  // Where the units are. The same batch number can sit in several warehouses (one row each);
+  // (variantId, batchNo, warehouseId) is kept unique by the code that creates batches.
+  warehouseId String    @default("main")
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+
+  @@index([variantId, batchNo])
+  @@index([variantId, expiryDate])
+  @@index([warehouseId])
+}
+
+model Coupon {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  description    String
+  // PERCENT | FLAT
+  type           String
+  value          Int // percent (e.g. 10) or paise for FLAT
+  minOrderPaise  Int       @default(0)
+  maxDiscountPaise Int?
+  startsAt       DateTime?
+  endsAt         DateTime?
+  usageLimit     Int?
+  usedCount      Int       @default(0)
+  isActive       Boolean   @default(true)
+  affiliate      Affiliate?
+}
+
+// Influencer / affiliate partner (Admin → Affiliates, src/lib/affiliates.ts). Their code is a normal coupon:
+// the customer gets its discount and the partner earns commissionPct of the order's goods value on orders that used it.
+model Affiliate {
+  id            String    @id @default(cuid())
+  name          String
+  handle        String? // e.g. @priyacooks on Instagram
+  phone         String? // 10-digit; also used to skip their own orders
+  email         String?
+  couponId      String    @unique
+  coupon        Coupon    @relation(fields: [couponId], references: [id])
+  commissionPct Float
+  isActive      Boolean   @default(true)
+  // Secret part of their private stats page /partner/<token>; staff can change it to cut off an old link.
+  statsToken    String    @unique
+  payoutDetails String? // UPI id or bank details as free text (staff only)
+  notes         String?
+  createdBy     String
+  createdAt     DateTime  @default(now())
+  commissions   AffiliateCommission[]
+  payouts       AffiliatePayout[]
+}
+
+model AffiliateCommission {
+  id          String    @id @default(cuid())
+  affiliateId String
+  affiliate   Affiliate @relation(fields: [affiliateId], references: [id])
+  orderId     String    @unique
+  orderNumber String
+  orderDate   DateTime
+  basePaise   Int // goods value after discounts (GST included, no delivery/COD/gift-wrap fees), less refunds once approved
+  pct         Float // commission % at the time of the order
+  amountPaise Int
+  // PENDING (order not delivered + return window not over) | APPROVED (earned, unpaid) | PAID | VOID (cancelled, returned, own order)
+  status      String    @default("PENDING")
+  voidReason  String?
+  approvedAt  DateTime?
+  payoutId    String?
+  payout      AffiliatePayout? @relation(fields: [payoutId], references: [id])
+  updatedAt   DateTime  @updatedAt
+
+  @@index([affiliateId, status])
+}
+
+model AffiliatePayout {
+  id          String    @id @default(cuid())
+  affiliateId String
+  affiliate   Affiliate @relation(fields: [affiliateId], references: [id])
+  amountPaise Int
+  reference   String? // UPI / bank transaction reference
+  note        String?
+  paidAt      DateTime  @default(now())
+  createdBy   String
+  commissions AffiliateCommission[]
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  number          String      @unique // NFZ-100001
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  // PENDING_PAYMENT | COD_CONFIRM | CONFIRMED | PACKED | SHIPPED | DELIVERED | CANCELLED | RTO | RETURN_REQUESTED | REFUNDED
+  status          String
+  // ONLINE | COD
+  paymentMethod   String
+  // PENDING | PAID | FAILED | REFUNDED | COD_DUE
+  paymentStatus   String
+  paymentRef      String?
+  gatewayOrderId  String? // Razorpay order id
+  // Cashfree order id (our own, e.g. NFZ-100001-cfa1b2c3), when the customer paid or tried to pay with Cashfree
+  cashfreeOrderId String?
+  shipName        String
+  shipPhone       String
+  shipLine1       String
+  shipLine2       String?
+  shipCity        String
+  shipState       String
+  shipPincode     String
+  gstin           String?
+  subtotalPaise   Int // sum of line totals (tax inclusive)
+  discountPaise   Int         @default(0)
+  shippingPaise   Int         @default(0)
+  codFeePaise     Int         @default(0)
+  totalPaise      Int
+  taxPaise        Int // GST included in total
+  couponCode      String?
+  courier         String?
+  awb             String?
+  notes           String?
+  // RETAIL | B2B
+  channel         String      @default("RETAIL")
+  businessId      String?
+  business        BusinessAccount? @relation(fields: [businessId], references: [id])
+  poNumber        String?
+  dueDate         DateTime? // credit orders
+  amountPaidPaise Int         @default(0)
+  needsEwayBill   Boolean     @default(false)
+  ewayBillNo      String?
+  irn             String? // e-invoice reference number
+  quoteId         String?     @unique
+  quote           Quote?      @relation(fields: [quoteId], references: [id])
+  payments        B2BPayment[]
+  pointsRedeemed  Int         @default(0)
+  pointsValuePaise Int        @default(0)
+  referrerId      String? // set when a referral code gave the first-order discount
+  subscriptionId  String?
+  subscription    Subscription? @relation(fields: [subscriptionId], references: [id])
+  // Where the order came from: WEB | PHONE | WHATSAPP | STORE (manual orders entered by staff)
+  source          String      @default("WEB")
+  createdBy       String? // staff phone for manual orders
+  // Money returned to the customer (can be partial), with the gateway/UPI/bank reference
+  refundedPaise   Int         @default(0)
+  refundRef       String?
+  // Courier (Shiprocket or the built-in test courier)
+  shipProvider    String? // SHIPROCKET | TEST
+  shipmentId      String? // provider's shipment/order id
+  trackingUrl     String?
+  shippedAt       DateTime?
+  deliveredAt     DateTime?
+  lastTrackedAt   DateTime?
+  // Failed delivery (NDR): OPEN while the courier waits for our instruction, then REATTEMPT | RTO_REQUESTED | RESOLVED
+  ndrStatus       String?
+  ndrReason       String?
+  ndrAttempts     Int         @default(0)
+  ndrAt           DateTime?
+  rtoReason       String?
+  // Partial COD: an advance paid online at checkout, the rest collected on delivery
+  codAdvancePaise Int         @default(0)
+  codAdvancePaid  Boolean     @default(false)
+  codAdvanceRef   String?
+  // COD risk check at checkout: 0–100 and the reasons (comma-separated codes)
+  riskScore       Int?
+  riskFlags       String?
+  // Set on a replacement/exchange order: the return it was created for
+  replacesReturnId String?
+  // Gifting: wrap the parcel, add a printed message card, hide prices on the packing slip
+  giftWrap        Boolean     @default(false)
+  giftWrapPaise   Int         @default(0)
+  giftMessage     String?
+  giftFrom        String?
+  // Automatic offers (no code needed) applied to this order
+  offerDiscountPaise Int    @default(0)
+  offersApplied   String? // JSON [{ id, name, discountPaise }]
+  // Automatic follow-ups after delivery
+  // Store wallet money used to pay for this order (paise; part of the payment, not a discount)
+  walletPaise     Int         @default(0)
+  // Cancellation: who cancelled (CUSTOMER | STAFF | SYSTEM), the reason (CANCEL_REASONS in src/lib/orderSelfService.ts)
+  // and an optional note; cancelRefundTo is the customer's refund choice when money was received (WALLET | ORIGINAL)
+  cancelledBy     String?
+  cancelReason    String?
+  cancelNote      String?
+  cancelRefundTo  String?
+  // Set when the customer changed the delivery address themselves (before packing)
+  addressChangedAt DateTime?
+  // Campaign attribution at checkout (last non-direct click within 30 days, from the mc_utm cookie; see src/lib/utm.ts).
+  // Sanitised lowercase codes only, never full URLs or personal data. Empty on staff-entered orders.
+  utmSource       String?
+  utmMedium       String?
+  utmCampaign     String?
+  landingRef      String? // referring site's host only, e.g. "instagram.com" (only with analytics consent)
+  hasGclid        Boolean     @default(false) // landed from a Google Ads click (only with analytics consent)
+  hasFbclid       Boolean     @default(false) // landed from a Facebook/Instagram click (only with analytics consent)
+  // Local delivery by our own riders (src/lib/localDelivery.ts). COURIER | LOCAL.
+  // LOCAL orders carry a booked slot: IST date "YYYY-MM-DD", the slot template id and a snapshot of its times
+  // (minutes after midnight IST) so a later template edit never changes what the customer was promised.
+  deliveryMode    String      @default("COURIER")
+  slotDate        String?
+  slotId          String?
+  slotStartMin    Int?
+  slotEndMin      Int?
+  riderId         String? // User id of the DELIVERY-role staff member carrying it
+  outForDeliveryAt DateTime?
+  // 4-digit code the customer gives the rider (plain: low value; never logged). Cleared on delivery.
+  deliveryOtp     String?
+  deliveryOtpTries Int        @default(0)
+  deliveryAttempts Int        @default(0) // failed local attempts
+  needsReschedule Boolean     @default(false) // last attempt failed; staff to pick a new slot
+  deliveryLogs    DeliveryAttempt[]
+  creditNotes     CreditNote[]
+  reviewRequestedAt DateTime?
+  reorderRemindedAt DateTime?
+  // Failed-payment recovery (src/lib/paymentRecovery.ts): "finish paying" reminder, and the "order not placed" message after the unpaid order expired
+  payReminderAt     DateTime?
+  payLapsedAt       DateTime?
+  returns         ReturnRequest[]
+  shipmentEvents  ShipmentEvent[]
+  gatewayPayments GatewayPayment[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  items           OrderItem[]
+  events          OrderEvent[]
+  // Staff priority for packing: 0 = normal, 1 = high, 2 = urgent (src/lib/orderTags.ts). Queues sort by this, then oldest.
+  priority        Int         @default(0)
+  // Duplicate check at order creation (src/lib/duplicateOrders.ts): the earlier order this one looks like,
+  // and FLAGGED (staff to check) | CLEARED ("Not a duplicate"). A cancelled duplicate keeps FLAGGED for the record.
+  duplicateOfId   String?
+  duplicateCheck  String?
+  tags            OrderTagLink[]
+  // Set when the customer deleted their account. The order and its shipping snapshot stay as issued
+  // (GST invoice records), but nothing may message or market to this order's contact details again.
+  customerDeletedAt DateTime?
+
+  @@index([slotDate, slotId])
+  @@index([status, priority, createdAt])
+  @@index([duplicateCheck])
+
+  @@index([cashfreeOrderId])
+}
+
+/**
+ * Staff-defined order labels ("Gift", "VIP", "Call before delivery"). Rows with an `auto` key are added by
+ * rules at order creation (src/lib/orderTags.ts): FIRST_ORDER | VIP | GIFT | SUBSCRIPTION | B2B | LOCAL | HIGH_VALUE | DUPLICATE.
+ */
+model OrderTag {
+  id        String         @id @default(cuid())
+  name      String         @unique
+  // Colour key from TAG_COLORS in src/lib/orderTags.ts
+  color     String         @default("grey")
+  auto      String?        @unique
+  createdAt DateTime       @default(now())
+  orders    OrderTagLink[]
+}
+
+model OrderTagLink {
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  tagId     String
+  tag       OrderTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  addedBy   String // "system" or staff phone
+  createdAt DateTime @default(now())
+
+  @@id([orderId, tagId])
+  @@index([tagId])
+}
+
+model OrderItem {
+  id           String            @id @default(cuid())
+  orderId      String
+  order        Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId    String
+  variant      Variant           @relation(fields: [variantId], references: [id])
+  productName  String
+  variantLabel String
+  sku          String
+  hsnCode      String
+  gstRatePct   Int
+  qty          Int
+  unitPaise    Int
+  mrpPaise     Int
+  linePaise    Int
+  isFreeGift   Boolean           @default(false) // added by a free-gift offer at ₹0
+  // Build-your-own box: lines bought as part of a box share bundleId + bundleKey (one key per box in the cart)
+  bundleId     String?
+  bundleKey    String?
+  allocations  BatchAllocation[]
+}
+
+model BatchAllocation {
+  id          String    @id @default(cuid())
+  orderItemId String
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  batchId     String
+  batch       Batch     @relation(fields: [batchId], references: [id])
+  qty         Int
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String?
+  actor     String // "system", "customer", or staff phone
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  rating    Int
+  title     String?
+  body      String
+  approved  Boolean  @default(false)
+  verifiedPurchase Boolean @default(false)
+  pointsAwarded Boolean @default(false)
+  createdAt DateTime @default(now())
+  photos    ReviewPhoto[]
+}
+
+model ReviewPhoto {
+  id        String   @id @default(cuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  fileName  String   @unique // random name in the uploads store
+  mimeType  String
+  sizeBytes Int
+  createdAt DateTime @default(now())
+}
+
+// ---- Local delivery (own riders) ----
+// Pincodes our own riders deliver to (Admin → Local delivery).
+model LocalPincode {
+  pincode   String   @id
+  area      String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// A repeating delivery window, e.g. 16:00–19:00 Mon–Sat, up to 20 orders, booking closes 60 min before it starts.
+model DeliverySlot {
+  id          String   @id @default(cuid())
+  startMin    Int // minutes after midnight IST
+  endMin      Int
+  days        String   @default("1,2,3,4,5,6") // days of week, 0 = Sunday
+  capacity    Int      @default(20)
+  leadMinutes Int      @default(60) // booking closes this long before the slot starts
+  active      Boolean  @default(true)
+  // Bumped inside the order transaction to lock the slot row while its bookings are counted.
+  bookSeq     Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+// Dates with no local deliveries (IST "YYYY-MM-DD").
+model DeliveryHoliday {
+  date String  @id
+  note String?
+}
+
+// Each local delivery outcome: DELIVERED (with proof) or FAILED (with reason). Cash rows are reconciled per rider per day.
+model DeliveryAttempt {
+  id           String    @id @default(cuid())
+  orderId      String
+  order        Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  riderId      String // User id
+  outcome      String // DELIVERED | FAILED
+  method       String? // DELIVERED: OTP | PHOTO | STAFF
+  reason       String? // FAILED: NOT_AVAILABLE | REFUSED | WRONG_ADDRESS · PHOTO: why no code
+  note         String?
+  photoFile    String?   @unique // private upload, staff only (/api/admin/delivery-photo/...)
+  collectedPaise Int     @default(0) // COD money collected at the door
+  collectedVia String? // CASH | UPI
+  dayIst       String // IST "YYYY-MM-DD" of the attempt (cash summary)
+  handedOverAt DateTime?
+  handedOverBy String?
+  createdAt    DateTime  @default(now())
+
+  @@index([riderId, dayIst])
+  @@index([orderId])
+}
+
+model Serviceable {
+  pincodePrefix String  @id // first 3 digits, e.g. "637"
+  zone          String // LOCAL | REGIONAL | NATIONAL
+  codAllowed    Boolean @default(true)
+  etaDays       Int
+}
+
+// Location-based shipping rules (src/lib/shippingRules.ts): a delivery fee, free-delivery threshold and COD
+// switch for some pincodes or states. The most specific active rule wins (longest pincode prefix, then state).
+model ShippingRule {
+  id             String   @id @default(cuid())
+  name           String // e.g. "North-east" (staff only)
+  kind           String // PINCODE | STATE
+  matches        String // newline-separated: pincode prefixes (1–6 digits) or state names
+  feePaise       Int // courier delivery fee for these places
+  freeAbovePaise Int? // free delivery at or above this; null = the store's usual threshold
+  codOff         Boolean  @default(false) // no cash on delivery here
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// Developer API (src/lib/apiKeys.ts, /api/v1/*): read-only keys for your own tools (ERP, Tally, Zapier...).
+// Only a SHA-256 hash of the key is stored; staff see the full key once, when it's made.
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  prefix     String // first characters, shown in the list to tell keys apart
+  keyHash    String    @unique
+  scopes     String // comma-separated: products:read, stock:read, orders:read
+  createdBy  String // staff phone
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+// Webhooks (src/lib/webhooks.ts): we POST signed JSON to your URL when orders are created or change status.
+model Webhook {
+  id          String            @id @default(cuid())
+  url         String
+  events      String // comma-separated: order.created, order.status_changed
+  secret      String // signs each delivery (HMAC-SHA256); needed to sign, so stored as is
+  active      Boolean           @default(true)
+  failCount   Int               @default(0) // consecutive failures; switched off at 20
+  createdBy   String
+  createdAt   DateTime          @default(now())
+  deliveries  WebhookDelivery[]
+}
+
+model WebhookDelivery {
+  id         String   @id @default(cuid())
+  webhookId  String
+  webhook    Webhook  @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  event      String
+  ref        String? // order number
+  status     Int // HTTP status, 0 = no answer
+  error      String?
+  ms         Int
+  createdAt  DateTime @default(now())
+
+  @@index([webhookId, createdAt])
+}
+
+// What staff did in the admin panel, for accountability. Order status changes also live in OrderEvent.
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actor     String // staff phone
+  area      String // orders | products | categories | coupons | customers | settings | shipping | content | users ...
+  action    String // short verb phrase, e.g. "updated product"
+  target    String? // human label, e.g. order number or product name
+  targetId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([area, createdAt])
+}
+
+// Courier tracking timeline for an order
+model ShipmentEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String // provider status text, e.g. "In transit", "Out for delivery", "Undelivered"
+  code      String? // normalised: PICKED | IN_TRANSIT | OUT_FOR_DELIVERY | DELIVERED | NDR | RTO_INITIATED | RTO_DELIVERED
+  location  String?
+  note      String?
+  at        DateTime
+  createdAt DateTime @default(now())
+
+  @@index([orderId, at])
+}
+
+// Every change to stock, so stock on hand can always be explained
+model StockMovement {
+  id        String   @id @default(cuid())
+  batchId   String
+  batch     Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  qty       Int // + in, - out
+  // RECEIVE | SALE | RELEASE | ADJUST | RECALL | EXPIRE | RETURN | DAMAGE | TRANSFER_OUT | TRANSFER_IN
+  reason    String
+  orderId   String?
+  note      String?
+  actor     String // staff phone, "system" or "customer"
+  createdAt DateTime @default(now())
+
+  @@index([batchId, createdAt])
+  @@index([createdAt])
+}
+
+// One captured gateway payment (or refund) with fees, matched to a settlement
+model GatewayPayment {
+  id            String   @id @default(cuid())
+  gateway       String   @default("RAZORPAY") // RAZORPAY | CASHFREE | TEST
+  paymentId     String   @unique // pay_xxx or rfnd_xxx
+  kind          String   @default("PAYMENT") // PAYMENT | REFUND
+  orderId       String?
+  order         Order?   @relation(fields: [orderId], references: [id])
+  amountPaise   Int
+  feePaise      Int      @default(0)
+  taxPaise      Int      @default(0) // GST on the fee
+  method        String? // upi | card | netbanking | wallet
+  status        String // captured | refunded | failed
+  settlementId  String?
+  settlement    Settlement? @relation(fields: [settlementId], references: [id])
+  capturedAt    DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([settlementId])
+}
+
+// A gateway payout to the bank account
+model Settlement {
+  id          String   @id @default(cuid())
+  gateway     String   @default("RAZORPAY")
+  settlementId String  @unique // setl_xxx
+  amountPaise Int // net amount paid out
+  feesPaise   Int      @default(0)
+  taxPaise    Int      @default(0)
+  utr         String?
+  settledAt   DateTime
+  // MATCHED when the sum of its payments − fees − refunds equals the payout; MISMATCH otherwise
+  status      String   @default("PENDING")
+  note        String?
+  payments    GatewayPayment[]
+  createdAt   DateTime @default(now())
+}
+
+// Customer return / exchange / replacement request for a delivered order
+model ReturnRequest {
+  id            String   @id @default(cuid())
+  number        String   @unique // RET-10001
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id])
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  // RETURN (refund) | EXCHANGE (different product/pack) | REPLACEMENT (same item again)
+  type          String
+  // DAMAGED | WRONG_ITEM | MISSING_ITEM | EXPIRED | QUALITY | CHANGED_MIND | OTHER
+  reason        String
+  note          String?
+  // REQUESTED | APPROVED | REJECTED | PICKUP_SCHEDULED | PICKED_UP | RECEIVED | REFUNDED | REPLACED | CLOSED | CANCELLED
+  status        String   @default("REQUESTED")
+  // How the customer is made whole: REFUND_SOURCE (original payment) | REFUND_BANK (UPI/bank for COD) | POINTS | REPLACEMENT
+  resolution    String?
+  refundPaise   Int      @default(0)
+  refundUpi     String? // UPI id for COD refunds
+  pickupNeeded  Boolean  @default(true) // false for "keep it" refunds (e.g. low-value damaged food)
+  pickupAwb     String?
+  pickupCourier String?
+  pickupDate    DateTime?
+  qcResult      String? // PASS | FAIL
+  qcNote        String?
+  restocked     Boolean  @default(false)
+  replacementOrderId String?
+  staffNote     String?
+  decidedBy     String?
+  decidedAt     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  items         ReturnItem[]
+  photos        ReturnPhoto[]
+
+  @@index([status, createdAt])
+}
+
+model ReturnItem {
+  id          String        @id @default(cuid())
+  returnId    String
+  request     ReturnRequest @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  orderItemId String
+  qty         Int
+  // For EXCHANGE: the variant the customer wants instead
+  exchangeVariantId String?
+}
+
+model ReturnPhoto {
+  id        String        @id @default(cuid())
+  returnId  String
+  request   ReturnRequest @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  fileName  String        @unique
+  mimeType  String
+  sizeBytes Int
+  createdAt DateTime      @default(now())
+}
+
+// Saved-for-later products. productId (not variant) so a price/pack change doesn't break it.
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+// Automatic offer: applies by itself when the cart qualifies (no code to type)
+model Offer {
+  id              String    @id @default(cuid())
+  name            String // staff-facing
+  label           String // shown to customers, e.g. "Buy 2 Get 1 Free on noodles"
+  // CART_PERCENT | CART_FLAT | BUY_X_GET_Y | FREE_GIFT | PRODUCT_PERCENT
+  type            String
+  value           Int       @default(0) // percent, or paise for CART_FLAT
+  maxDiscountPaise Int?
+  minCartPaise    Int       @default(0)
+  // What the offer looks at: ALL | CATEGORY | PRODUCT | VARIANT, with comma-separated ids
+  appliesTo       String    @default("ALL")
+  targetIds       String    @default("")
+  buyQty          Int       @default(0) // BUY_X_GET_Y
+  getQty          Int       @default(0)
+  giftVariantId   String? // FREE_GIFT: the pack added at ₹0
+  stackWithCoupon Boolean   @default(true)
+  firstOrderOnly  Boolean   @default(false)
+  tiers           String    @default("") // comma-separated loyalty tiers allowed; empty = everyone
+  priority        Int       @default(0) // higher runs first
+  usageLimit      Int?
+  usedCount       Int       @default(0)
+  startsAt        DateTime?
+  endsAt          DateTime?
+  isActive        Boolean   @default(true)
+  // Flash sale: show a live countdown to endsAt on the home page, cards and product page
+  showCountdown   Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// "Tell me when it's back" request for an out-of-stock pack
+model StockAlert {
+  id         String    @id @default(cuid())
+  variantId  String
+  variant    Variant   @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  phone      String
+  createdAt  DateTime  @default(now())
+  notifiedAt DateTime?
+
+  @@unique([variantId, phone])
+  @@index([variantId, notifiedAt])
+}
+
+// One row per staff sign-in, used for login history and "sign out other devices"
+model StaffSession {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip         String?
+  userAgent  String?
+  method     String // PASSWORD | PASSWORD+TOTP | PASSWORD+RECOVERY
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  revokedAt  DateTime?
+
+  @@index([userId, createdAt])
+}
+
+// Failed and successful staff sign-in attempts (no passwords stored), for the security log
+model StaffLoginAttempt {
+  id        String   @id @default(cuid())
+  phone     String
+  userId    String?
+  ok        Boolean
+  reason    String? // BAD_PASSWORD | LOCKED | INACTIVE | BAD_CODE | OK
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([phone, createdAt])
+}
+
+// A WhatsApp/SMS broadcast to a customer segment
+model Campaign {
+  id           String    @id @default(cuid())
+  name         String
+  channel      String    @default("WHATSAPP") // WHATSAPP | SMS
+  // Segment rules as JSON (see src/lib/segments.ts)
+  segment      String    @default("{}")
+  message      String // may contain {name}, {first_name}, {points}, {tier}, {coupon}, {link}
+  couponCode   String?
+  link         String?
+  // DRAFT | SCHEDULED | SENDING | SENT | CANCELLED
+  status       String    @default("DRAFT")
+  scheduledAt  DateTime?
+  startedAt    DateTime?
+  sentAt       DateTime?
+  audienceCount Int      @default(0)
+  sentCount    Int       @default(0)
+  failedCount  Int       @default(0)
+  skippedCount Int       @default(0)
+  createdBy    String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  recipients   CampaignRecipient[]
+
+  @@index([status, scheduledAt])
+}
+
+model CampaignRecipient {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId     String
+  phone      String
+  // PENDING | SENT | FAILED | SKIPPED
+  status     String   @default("PENDING")
+  error      String?
+  sentAt     DateTime?
+  orderedAfter Boolean @default(false) // ordered within 7 days of the message (conversion)
+
+  @@unique([campaignId, userId])
+  @@index([campaignId, status])
+}
+
+// A CSV import run (products, prices, stock) with its preview/result summary
+model ImportJob {
+  id         String   @id @default(cuid())
+  kind       String // PRODUCTS | PRICES | STOCK
+  fileName   String
+  // PREVIEWED | APPLIED | FAILED
+  status     String
+  rowCount   Int      @default(0)
+  summary    String   @default("{}") // JSON: created/updated/skipped counts and row errors
+  createdBy  String
+  createdAt  DateTime @default(now())
+  appliedAt  DateTime?
+}
+
+// Someone we buy from: raw materials, packaging or finished packs (co-packers)
+model Supplier {
+  id           String   @id @default(cuid())
+  name         String
+  contactName  String?
+  phone        String?
+  email        String?
+  gstin        String?
+  line1        String?
+  city         String?
+  state        String?
+  pincode      String?
+  paymentDays  Int      @default(0) // credit period given to us; 0 = pay on delivery
+  bankDetails  String? // free text: account name, bank, IFSC (shown to accounts staff only)
+  notes        String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  purchaseOrders PurchaseOrder[]
+  payments     SupplierPayment[]
+}
+
+model PurchaseOrder {
+  id           String   @id @default(cuid())
+  number       String   @unique // PO-10001
+  supplierId   String
+  supplier     Supplier @relation(fields: [supplierId], references: [id])
+  // DRAFT | SENT | PARTLY_RECEIVED | RECEIVED | CLOSED | CANCELLED
+  status       String   @default("DRAFT")
+  expectedAt   DateTime?
+  sentAt       DateTime?
+  notes        String?
+  // Totals in paise, GST-inclusive like the rest of the store
+  subtotalPaise Int     @default(0)
+  taxPaise     Int      @default(0)
+  freightPaise Int      @default(0)
+  totalPaise   Int      @default(0)
+  // Supplier's bill against this PO
+  invoiceNo    String?
+  invoiceDate  DateTime?
+  dueDate      DateTime?
+  paidPaise    Int      @default(0)
+  createdBy    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  items        PurchaseOrderItem[]
+  payments     SupplierPayment[]
+}
+
+model PurchaseOrderItem {
+  id          String   @id @default(cuid())
+  poId        String
+  po          PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  // Either a sellable pack (variantId) or a free-text material line (raw millet, packaging film, …)
+  variantId   String?
+  variant     Variant? @relation(fields: [variantId], references: [id])
+  description String
+  unit        String   @default("units") // units | kg | g | litre | rolls | boxes
+  qty         Int
+  receivedQty Int      @default(0)
+  unitCostPaise Int // excluding GST
+  gstRatePct  Int      @default(0)
+  hsnCode     String?
+  batches     Batch[]
+}
+
+model SupplierPayment {
+  id          String   @id @default(cuid())
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id])
+  poId        String?
+  po          PurchaseOrder? @relation(fields: [poId], references: [id])
+  amountPaise Int
+  method      String // NEFT | RTGS | UPI | CHEQUE | CASH
+  reference   String
+  paidAt      DateTime
+  recordedBy  String
+  createdAt   DateTime @default(now())
+}
+
+// GST credit note issued against an invoice (order) for a refund, return or price correction
+model CreditNote {
+  id          String   @id @default(cuid())
+  number      String   @unique // CN-0001 (financial-year series handled in code)
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id])
+  returnId    String?
+  // RETURN | REFUND | CANCELLATION | PRICE_ADJUSTMENT
+  reason      String
+  note        String?
+  // Amounts in paise, GST-inclusive like invoices; tax split stored as JSON lines per GST rate
+  totalPaise  Int
+  taxPaise    Int
+  lines       String   @default("[]") // [{ description, hsn, gstRatePct, qty, taxablePaise, taxPaise }]
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Store wallet ledger. Balance = sum of amountPaise. Money, not points (1 = ₹0.01).
+model WalletEntry {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  amountPaise Int // + credit, - debit
+  // GIFT_CARD | REFUND | SPEND | SPEND_REVERSAL | ADJUST | EXPIRE
+  type        String
+  orderId     String?
+  giftCardId  String?
+  note        String?
+  createdBy   String? // staff phone for ADJUST/REFUND, else null
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// A prepaid gift card (voucher). Bought online; redeemed into the recipient's wallet.
+model GiftCard {
+  id             String   @id @default(cuid())
+  codeHash       String   @unique // sha256 of the code; the code itself is only shown/sent once
+  last4          String
+  amountPaise    Int
+  // PENDING_PAYMENT | ACTIVE | REDEEMED | CANCELLED | EXPIRED
+  status         String   @default("PENDING_PAYMENT")
+  buyerId        String?
+  buyer          User?    @relation("GiftCardBuyer", fields: [buyerId], references: [id])
+  recipientName  String?
+  recipientPhone String?
+  message        String?
+  fromName       String?
+  sendAt         DateTime? // deliver later (e.g. on a birthday)
+  sentAt         DateTime?
+  gatewayOrderId String?
+  paymentRef     String?
+  paidAt         DateTime?
+  redeemedById   String?
+  redeemedBy     User?    @relation("GiftCardRedeemer", fields: [redeemedById], references: [id])
+  redeemedAt     DateTime?
+  expiresAt      DateTime
+  issuedBy       String? // staff phone when issued from the admin (goodwill / promotion)
+  createdAt      DateTime @default(now())
+
+  @@index([status, sendAt])
+}
+
+// A home-page block below the hero, managed from the admin (order, schedule, on/off)
+model HomeSection {
+  id        String    @id @default(cuid())
+  // BANNER | PRODUCTS | CATEGORIES | FLASH_SALE | TESTIMONIALS | RECIPES | NEWSLETTER | TEXT
+  type      String
+  title     String?
+  config    String    @default("{}") // JSON settings per type (see src/lib/homeSections.ts)
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  // null = the home page; otherwise the landing page this block belongs to
+  pageId    String?
+  page      LandingPage? @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([pageId, sortOrder])
+}
+
+// A standalone campaign page at /pages/<slug>, built from the same blocks as the home page
+// (Admin → Content → Landing pages; rules in src/lib/landingPageRules.ts).
+model LandingPage {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  title           String
+  showTitle       Boolean   @default(true) // big heading at the top (off when a banner already says it)
+  metaTitle       String?
+  metaDescription String?
+  noIndex         Boolean   @default(false) // keep out of Google (e.g. ad-only pages)
+  isActive        Boolean   @default(false)
+  startsAt        DateTime?
+  endsAt          DateTime?
+  createdBy       String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  sections        HomeSection[]
+}
+
+// Recipe or article (blog), linked to products
+model Article {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  kind        String    @default("RECIPE") // RECIPE | ARTICLE
+  title       String
+  excerpt     String?
+  body        String // simple Markdown (headings, lists, bold, links)
+  coverImage  String? // uploaded image path or https URL
+  tags        String    @default("") // comma-separated
+  productIds  String    @default("") // comma-separated linked products ("shop the recipe")
+  // Recipe fields
+  prepMinutes Int?
+  cookMinutes Int?
+  serves      Int?
+  ingredients String? // one per line
+  steps       String? // one per line
+  // DRAFT | PUBLISHED
+  status      String    @default("DRAFT")
+  publishedAt DateTime?
+  author      String?
+  seoTitle    String?
+  seoDesc     String?
+  views       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+// Customer question on a product, answered by staff
+model ProductQuestion {
+  id          String    @id @default(cuid())
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId      String?
+  askerName   String?
+  question    String
+  answer      String?
+  answeredBy  String?
+  answeredAt  DateTime?
+  // PENDING | PUBLISHED | REJECTED
+  status      String    @default("PENDING")
+  helpful     Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  @@index([productId, status])
+}
+
+// Tamil / Hindi (or other) text for a product. Missing fields fall back to English.
+model ProductTranslation {
+  id          String  @id @default(cuid())
+  productId   String
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  locale      String // ta | hi
+  name        String?
+  shortDesc   String?
+  description String?
+  ingredients String?
+  allergens   String?
+  howToCook   String?
+  storage     String?
+  seoTitle    String?
+  seoDesc     String?
+  updatedAt   DateTime @updatedAt
+
+  @@unique([productId, locale])
+}
+
+model CategoryTranslation {
+  id          String   @id @default(cuid())
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  locale      String
+  name        String?
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@unique([categoryId, locale])
+}
+
+// Translated recipe/article text (Article has no relation field to keep the model simple; join by articleId)
+model ArticleTranslation {
+  id          String   @id @default(cuid())
+  articleId   String
+  locale      String
+  title       String?
+  excerpt     String?
+  body        String?
+  ingredients String?
+  steps       String?
+  updatedAt   DateTime @updatedAt
+
+  @@unique([articleId, locale])
+}
+
+// "Build your own box": pick N packs from an eligible set for a fixed price or % off
+model Bundle {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  description  String?
+  image        String?
+  // FIXED_PRICE (value = box price in paise) | PERCENT_OFF (value = % off the packs' prices)
+  pricing      String   @default("PERCENT_OFF")
+  value        Int
+  boxSize      Int // number of packs in a box
+  // Eligible packs: by category ids and/or product ids (comma lists); variants must be active and visible
+  categoryIds  String   @default("")
+  productIds   String   @default("")
+  maxPerItem   Int      @default(0) // 0 = no limit on repeats of one pack
+  isActive     Boolean  @default(true)
+  startsAt     DateTime?
+  endsAt       DateTime?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+// 301 redirects from the old store's URLs (Admin → Redirects). Looked up by src/lib/redirects.ts for
+// /products, /collections, /blogs and /pages paths that no longer exist.
+model Redirect {
+  id        String   @id @default(cuid())
+  fromPath  String   @unique // lower-case path without query string or trailing slash, e.g. /products/ragi-noodles
+  toPath    String // relative path on this store, e.g. /p/ragi-noodles
+  hits      Int      @default(0)
+  lastHitAt DateTime?
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+// Store-edited wording for an email (Admin → Email templates). Without a row the built-in default
+// from src/lib/emailTemplates.ts is used.
+model EmailTemplate {
+  key        String   @id // e.g. welcome, order_shipped
+  subject    String
+  preheader  String   @default("")
+  body       String // markdown-lite with {{variables}}
+  buttonText String   @default("")
+  buttonLink String   @default("")
+  enabled    Boolean  @default(true)
+  updatedBy  String?
+  updatedAt  DateTime @updatedAt
+}
+
+// Store FAQ page (/faq), edited in Admin → Store FAQ. Tamil / Hindi fields are optional (empty = English).
+model FaqItem {
+  id         String   @id @default(cuid())
+  category   String // a key of FAQ_CATEGORIES in src/lib/faq.ts
+  question   String
+  answer     String // markdown-lite
+  questionTa String?
+  answerTa   String?
+  questionHi String?
+  answerHi   String?
+  sort       Int      @default(0)
+  published  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([published, category, sort])
+}
+
+// India Post pincode directory (data.gov.in "All India Pincode Directory"), loaded with
+// scripts/import-pincodes.ts. Used only to pre-fill city, state and area in address forms.
+model PincodeArea {
+  id         String  @id @default(cuid())
+  pincode    String
+  office     String // post office name without the B.O / S.O / H.O suffix
+  officeType String // HO | SO | BO | PO
+  delivery   Boolean @default(true)
+  district   String
+  state      String // one of INDIAN_STATES
+
+  @@unique([pincode, office])
+  @@index([pincode])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  channel   String // WHATSAPP | SMS | EMAIL
+  to        String
+  template  String
+  body      String
+  status    String   @default("LOGGED") // LOGGED in dev; SENT/FAILED with a real provider
+  createdAt DateTime @default(now())
+}
+
+// ---------- B2B (Phase 2) ----------
+
+model BusinessAccount {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  businessName    String
+  contactName     String
+  email           String
+  gstin           String   @unique
+  fssaiNo         String?
+  // DISTRIBUTOR | RETAILER | CORPORATE | INSTITUTION
+  tier            String
+  // PENDING | APPROVED | REJECTED | SUSPENDED
+  status          String   @default("PENDING")
+  statusNote      String?
+  line1           String
+  line2           String?
+  city            String
+  state           String
+  pincode         String
+  creditLimitPaise Int     @default(0)
+  creditDays      Int      @default(0) // 0 = prepaid only
+  salesNotes      String?
+  createdAt       DateTime @default(now())
+  approvedAt      DateTime?
+  approvedBy      String?
+  orders          Order[]
+  quotes          Quote[]
+  payments        B2BPayment[]
+  members         BusinessMember[]
+}
+
+// Extra people who can use a business account. The owner is BusinessAccount.userId.
+model BusinessMember {
+  id         String   @id @default(cuid())
+  businessId String
+  business   BusinessAccount @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  userId     String   @unique // a person belongs to one business
+  user       User     @relation(fields: [userId], references: [id])
+  // BUYER (order, quotes, statement) | ACCOUNTS (statement, invoices, payments only)
+  role       String
+  invitedBy  String
+  createdAt  DateTime @default(now())
+}
+
+model TierPrice {
+  id         String  @id @default(cuid())
+  variantId  String
+  variant    Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  tier       String
+  pricePaise Int // per unit, GST inclusive
+
+  @@unique([variantId, tier])
+}
+
+model Quote {
+  id            String      @id @default(cuid())
+  number        String      @unique // Q-10001
+  businessId    String
+  business      BusinessAccount @relation(fields: [businessId], references: [id])
+  // REQUESTED | SENT | ACCEPTED | DECLINED | EXPIRED
+  status        String      @default("REQUESTED")
+  buyerNote     String?
+  salesNote     String?
+  validUntil    DateTime?
+  freightPaise  Int         @default(0)
+  createdAt     DateTime    @default(now())
+  sentAt        DateTime?
+  sentBy        String? // staff phone who last sent (priced) the quote; credited in Reports → Sales by staff member
+  items         QuoteItem[]
+  order         Order?
+}
+
+model QuoteItem {
+  id        String  @id @default(cuid())
+  quoteId   String
+  quote     Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   Variant @relation(fields: [variantId], references: [id])
+  qty       Int // units
+  unitPaise Int? // set by sales when the quote is sent
+}
+
+model B2BPayment {
+  id          String   @id @default(cuid())
+  businessId  String
+  business    BusinessAccount @relation(fields: [businessId], references: [id])
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id])
+  amountPaise Int
+  method      String // NEFT | UPI | CHEQUE | ONLINE
+  reference   String
+  receivedAt  DateTime
+  recordedBy  String
+  createdAt   DateTime @default(now())
+}
+
+model Lead {
+  id        String   @id @default(cuid())
+  // DISTRIBUTOR | RETAILER | CORPORATE_GIFTING | INSTITUTION
+  type      String
+  name      String
+  phone     String
+  email     String?
+  company   String
+  city      String
+  state     String
+  message   String?
+  // NEW | CONTACTED | CONVERTED | CLOSED
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+}
+
+// ---------- Subscriptions & loyalty (Phase 2) ----------
+
+model Subscription {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  // ACTIVE | PAUSED | CANCELLED | PAYMENT_ISSUE
+  status         String   @default("ACTIVE")
+  frequencyDays  Int
+  discountPct    Int
+  nextRunAt      DateTime
+  pausedUntil    DateTime?
+  reminderSentFor DateTime? // the nextRunAt the 2-day reminder was sent for
+  // How renewals are paid: AUTOPAY (UPI AutoPay / card mandate) or PAY_LINK (customer pays each time)
+  payMode        String   @default("AUTOPAY")
+  // NONE | PENDING | ACTIVE | FAILED
+  mandateStatus  String   @default("PENDING")
+  mandateRef     String?
+  shipName       String
+  shipPhone      String
+  shipLine1      String
+  shipLine2      String?
+  shipCity       String
+  shipState      String
+  shipPincode    String
+  cancelledAt    DateTime?
+  cancelReason   String?
+  createdAt      DateTime @default(now())
+  items          SubscriptionItem[]
+  orders         Order[]
+}
+
+model SubscriptionItem {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  variantId      String
+  variant        Variant      @relation(fields: [variantId], references: [id])
+  qty            Int
+
+  @@unique([subscriptionId, variantId])
+}
+
+// Points ledger. Balance = sum of points. 1 point = ₹1 off.
+model LoyaltyEntry {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  points     Int // + earned, - redeemed/expired
+  // EARN | REDEEM | REFERRAL | REVERSAL | EXPIRE | ADJUST
+  type       String
+  orderId    String?
+  note       String?
+  expiresAt  DateTime? // for credits
+  expired    Boolean   @default(false) // credit already processed by the expiry job
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// Server copy of a logged-in customer's cart, used for cross-device carts and cart-recovery reminders.
+model CartSnapshot {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lines        String    @default("[]") // JSON [{variantId, qty}]
+  valuePaise   Int       @default(0)
+  token        String    @unique // used in the recovery link
+  changedAt    DateTime  @default(now()) // last time the customer changed the cart
+  updatedAt    DateTime  @updatedAt
+  reminder1At  DateTime?
+  reminder2At  DateTime?
+  recoveredAt  DateTime?
+  recoveredOrderId String?
+}
+
+// ---------- Privacy rights (DPDP Act 2023; src/lib/privacy.ts, rules in src/lib/privacyRules.ts) ----------
+
+// A privacy request: data download, correction, account deletion, or a grievance / other question.
+// From the customer's account (source CUSTOMER), the public /privacy-request form (PUBLIC) or entered by staff (STAFF).
+model DataRequest {
+  id           String    @id @default(cuid())
+  number       String    @unique // PR-7K3Q9D (random, not a sequence)
+  // EXPORT | CORRECTION | DELETION | GRIEVANCE | OTHER
+  type         String
+  // OPEN | SCHEDULED (deletion waiting for its grace period) | DONE | REJECTED | CANCELLED (by the customer)
+  status       String    @default("OPEN")
+  source       String    @default("CUSTOMER")
+  userId       String?
+  user         User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  // Contact details typed on the public form (people without an account); blanked if the account is deleted
+  name         String?
+  phone        String?
+  email        String?
+  message      String?
+  dueAt        DateTime // created + privacyResponseDays
+  scheduledFor DateTime? // DELETION: when the daily job deletes the account
+  // DELETION: wallet balance the customer chose to give up (paise), recorded at the time of the request
+  walletWaivedPaise Int  @default(0)
+  staffNote    String?   // staff-only
+  resolution   String?   // sent to the customer when marked done or rejected
+  handledBy    String?   // staff phone, "customer" or "system"
+  closedAt     DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status, dueAt])
+  @@index([userId, createdAt])
+}
+
+// History of what a customer agreed to or withdrew (marketing messages). Analytics cookies are a
+// browser-side choice (mc_consent cookie) and are not stored here.
+model ConsentEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // MARKETING_WHATSAPP
+  purpose   String
+  granted   Boolean
+  // PROFILE | DASHBOARD | PRIVACY_PAGE | UNSUBSCRIBE_LINK | STAFF
+  source    String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// Store chat widget (src/lib/chat.ts). A visitor's thread is found by a random token kept in the
+// httpOnly mc_chat cookie; only its SHA-256 hash is stored here.
+model ChatThread {
+  id             String        @id @default(cuid())
+  tokenHash      String        @unique
+  userId         String? // signed-in customer when the chat started (or signed in later)
+  name           String?
+  phone          String? // 10-digit mobile the visitor gave (or their login number)
+  status         String        @default("OPEN") // OPEN | CLOSED
+  awaitingReply  Boolean       @default(true) // last message is from the customer
+  page           String? // path the chat started on
+  locale         String        @default("en")
+  lastMessageAt  DateTime      @default(now())
+  customerSeenAt DateTime? // last time the visitor's widget fetched the thread
+  staffSeenAt    DateTime?
+  replyAlertAt   DateTime? // last "we've replied" WhatsApp to the visitor
+  closedAt       DateTime?
+  closedBy       String?
+  createdAt      DateTime      @default(now())
+  messages       ChatMessage[]
+
+  @@index([status, lastMessageAt])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id        String     @id @default(cuid())
+  threadId  String
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  from      String // CUSTOMER | STAFF
+  body      String
+  staffName String?
+  createdAt DateTime   @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+// Custom product attributes (Admin → Catalogue → Product attributes, src/lib/attributes.ts): extra details staff
+// define once ("Cooking time", "Spice level", "Suitable for") and fill in per product. Shown in a "Product details"
+// table on the product page and in Compare; CHOICE / MULTI / YES_NO ones can be store filters (?f_<key>=<code>).
+model ProductAttribute {
+  id            String   @id @default(cuid())
+  key           String   @unique // URL-safe, fixed once created (used in filter links)
+  name          String
+  nameTa        String?
+  nameHi        String?
+  type          String // TEXT | NUMBER | YES_NO | CHOICE | MULTI
+  unit          String? // NUMBER only, e.g. "minutes"
+  unitTa        String?
+  unitHi        String?
+  // CHOICE / MULTI: JSON [{ "code": "mild", "en": "Mild", "ta": "…", "hi": "…" }]; codes never change
+  options       String   @default("[]")
+  showOnProduct Boolean  @default(true)
+  filterable    Boolean  @default(false)
+  categoryIds   String   @default("") // comma-separated; empty = every category
+  sort          Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  values        ProductAttributeValue[]
+}
+
+model ProductAttributeValue {
+  id          String           @id @default(cuid())
+  productId   String
+  product     Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attributeId String
+  attribute   ProductAttribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  // TEXT: the text; NUMBER: the number; YES_NO: "yes" | "no"; CHOICE: one code; MULTI: codes joined by commas
+  value       String
+  valueTa     String? // TEXT only
+  valueHi     String?
+
+  @@unique([productId, attributeId])
+  @@index([attributeId, value])
+}
+
+// Production batch planning (Admin → Inventory → Production): our own production runs.
+// PLANNED → IN_PRODUCTION → DONE, or CANCELLED. Receiving a line creates a Batch (stock).
+model ProductionRun {
+  id          String   @id @default(cuid())
+  number      String   @unique // PR-0001
+  status      String   @default("PLANNED")
+  plannedFor  DateTime? // day production is planned
+  notes       String?
+  createdBy   String
+  startedAt   DateTime?
+  doneAt      DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  items       ProductionRunItem[]
+
+  @@index([status])
+}
+
+model ProductionRunItem {
+  id          String        @id @default(cuid())
+  runId       String
+  run         ProductionRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  variantId   String
+  variant     Variant       @relation(fields: [variantId], references: [id])
+  plannedQty  Int
+  producedQty Int           @default(0)
+  batches     Batch[]
+
+  @@unique([runId, variantId])
+}
+
+// Media library (Admin → Content → Media library): store pictures uploaded once and reused in sections,
+// product photos and recipe covers. Served at /api/media/library/<fileName> while the row exists.
+model MediaAsset {
+  id         String   @id @default(cuid())
+  fileName   String   @unique // random name in storage, e.g. 3f…a1.webp
+  title      String
+  alt        String   @default("") // description for screen readers and Google
+  mimeType   String
+  sizeBytes  Int
+  width      Int?
+  height     Int?
+  uploadedBy String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([createdAt])
+}
+
+// A place stock is kept. Every batch sits in one warehouse; the "main" warehouse always exists.
+model Warehouse {
+  id        String   @id @default(cuid())
+  code      String   @unique // short code shown on lists and transfers, e.g. MAIN, CHN
+  name      String
+  address   String?
+  city      String?
+  pincode   String?
+  phone     String?
+  // Comma-separated state names. Orders to these states take stock from here first.
+  states    String?
+  sortOrder Int      @default(0) // after the states rule, lower ships first
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  batches   Batch[]
+  transfersOut StockTransfer[] @relation("TransferFrom")
+  transfersIn  StockTransfer[] @relation("TransferTo")
+}
+
+// Stock moved from one warehouse to another. DRAFT → IN_TRANSIT → RECEIVED, or CANCELLED.
+model StockTransfer {
+  id           String    @id @default(cuid())
+  number       String    @unique // TR-1001
+  fromId       String
+  from         Warehouse @relation("TransferFrom", fields: [fromId], references: [id])
+  toId         String
+  to           Warehouse @relation("TransferTo", fields: [toId], references: [id])
+  status       String    @default("DRAFT")
+  note         String?
+  createdBy    String
+  dispatchedAt DateTime?
+  dispatchedBy String?
+  receivedAt   DateTime?
+  receivedBy   String?
+  createdAt    DateTime  @default(now())
+  items        StockTransferItem[]
+
+  @@index([status, createdAt])
+}
+
+model StockTransferItem {
+  id          String        @id @default(cuid())
+  transferId  String
+  transfer    StockTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  batchId     String // the batch the units leave from
+  batch       Batch         @relation(fields: [batchId], references: [id])
+  qty         Int // units sent
+  qtyReceived Int? // units that arrived (set when received)
+  receivedBatchId String? // the batch in the destination warehouse they were added to
+}
+
+// Admin → Message templates: per message key, what overrides the defaults in src/lib/messageTemplates.ts.
+// Empty fields fall back to the code default.
+model MessageTemplate {
+  key           String   @id // notify() template key, e.g. order_shipped
+  waName        String? // approved WhatsApp template name in Meta
+  waLanguage    String? // its language code, e.g. en, en_US
+  taName        String? // approved Tamil (ta) template with the same variables
+  hiName        String? // approved Hindi (hi) template with the same variables
+  smsTemplateId String? // MSG91 template id
+  dltTemplateId String? // DLT template id linked to it
+  wording       String? // wording as submitted / approved, with {{1}}, {{2}}… (also used for the Messages log)
+  isOff         Boolean  @default(false) // stop sending this message (optional messages only)
+  updatedBy     String
+  updatedAt     DateTime @updatedAt
+}
+
+// Packaging material kept in stock (pouches, boxes, tape, labels, thank-you cards). Admin → Packaging.
+model PackagingMaterial {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  unit        String   @default("pcs") // pcs, m, roll, sheet…
+  onHand      Int      @default(0) // can go below zero when orders were packed without it being recorded
+  reorderAt   Int      @default(0) // alert at or below this
+  costPaise   Int? // cost per unit
+  perOrder    Int      @default(0) // used once per parcel (box, tape, card), whatever is inside
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  uses        PackagingUse[]
+  movements   PackagingMovement[]
+}
+
+// How much of a material one pack of a variant uses (e.g. 1 printed pouch per 200 g pack).
+model PackagingUse {
+  id          String            @id @default(cuid())
+  materialId  String
+  material    PackagingMaterial @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  variantId   String
+  qtyPerUnit  Int
+
+  @@unique([materialId, variantId])
+  @@index([variantId])
+}
+
+// Every change to packaging stock. USE rows are written once per order when it is packed.
+model PackagingMovement {
+  id          String            @id @default(cuid())
+  materialId  String
+  material    PackagingMaterial @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  qty         Int // + in, - out
+  reason      String // RECEIVE | USE | ADJUST | DAMAGE
+  orderId     String?
+  note        String?
+  actor       String
+  createdAt   DateTime          @default(now())
+
+  @@index([materialId, createdAt])
+  @@index([orderId])
+}
+
+// Product approval workflow (Admin → Products → Approvals; src/lib/productApproval.ts). When switched on,
+// staff other than admins can't change what customers see directly: making a product or pack size live, and
+// changes to a live product's details, photo or prices, wait here until an admin approves them.
+model ProductChange {
+  id          String    @id @default(cuid())
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId   String? // set for a pack-size change
+  changes     String // JSON { field: new value } (dates as ISO strings)
+  before      String // JSON { field: value when first asked }
+  status      String    @default("PENDING") // PENDING | APPROVED | REJECTED | WITHDRAWN
+  submittedBy String
+  submittedAt DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  decidedBy   String?
+  decidedAt   DateTime?
+  note        String? // reason when rejected
+
+  @@index([status, submittedAt])
+  @@index([productId, status])
+}
+
+// Product videos (YouTube, Vimeo or an MP4 link), shown under the photo on the product page.
+// approved = false: added by a manager to a live product while product approval is on; hidden until an admin approves.
+model ProductVideo {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  provider  String // YOUTUBE | VIMEO | MP4
+  ref       String // video id ("123456" or "123456:hash" for unlisted Vimeo), or the https MP4 address
+  title     String
+  sortOrder Int      @default(0)
+  approved  Boolean  @default(true)
+  addedBy   String
+  createdAt DateTime @default(now())
+
+  @@index([productId, sortOrder])
+  @@index([approved])
+}
+
+// Browser push notifications (src/lib/webPush.ts). One row per browser that said yes.
+model PushSubscription {
+  id         String    @id @default(cuid())
+  endpoint   String    @unique // the browser's push service address (Google, Mozilla, Apple, Microsoft)
+  p256dh     String
+  auth       String
+  userId     String? // signed-in customer when they subscribed: gets their order updates
+  orders     Boolean   @default(true) // order updates (needs userId)
+  offers     Boolean   @default(true) // offers and news sent from Admin → Push notifications
+  device     String? // "Chrome on Android" (from the user agent, for the customer's own list)
+  createdAt  DateTime  @default(now())
+  lastSentAt DateTime?
+  failures   Int       @default(0)
+
+  @@index([userId])
+}
+
+// Every push sent (order updates, offers, tests): counts only, never the device addresses.
+model PushMessage {
+  id        String   @id @default(cuid())
+  kind      String // ORDER | CAMPAIGN | TEST
+  title     String
+  body      String
+  url       String
+  sent      Int      @default(0)
+  failed    Int      @default(0)
+  removed   Int      @default(0) // subscriptions the push service said no longer exist
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
+}
