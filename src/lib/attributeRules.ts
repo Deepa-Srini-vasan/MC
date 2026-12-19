@@ -20,7 +20,8 @@ export const FILTERABLE_TYPES: readonly AttributeType[] = ["YES_NO", "CHOICE", "
 
 export const ATTRIBUTE_LIMITS = { nameMax: 40, unitMax: 20, textMax: 200, optionsMax: 30, optionMax: 40, maxAttributes: 40 } as const;
 
-export type Locale3 = "en" | "ta" | "hi";
+/** Storefront language. Attribute names and options have Tamil and Hindi text; other languages show English. */
+export type Locale3 = "en" | "ta" | "hi" | "te" | "ml" | "kn";
 export type AttrOption = { code: string; en: string; ta?: string; hi?: string };
 export type AttrDef = {
   id: string; key: string; type: string; name: string; nameTa?: string | null; nameHi?: string | null;

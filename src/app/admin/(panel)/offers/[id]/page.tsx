@@ -35,7 +35,7 @@ export default async function EditOffer({ params, searchParams }: { params: Prom
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href="/admin/offers" className="text-sm text-leaf-700 underline">← All offers</Link>
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">{o.name} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
+          <h1 className="flex flex-wrap items-center gap-2 page-title">{o.name} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <ActionForm action={toggleOffer}><input type="hidden" name="id" value={o.id} /><button className="btn-ghost">{o.isActive ? "Turn off" : "Turn on"}</button></ActionForm>

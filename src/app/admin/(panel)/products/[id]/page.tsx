@@ -59,7 +59,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
     <div className="grid max-w-4xl gap-6">
       <div>
         <Link href="/admin/products" className="text-sm text-ink-soft hover:underline">← Products</Link>
-        <h1 className="text-2xl font-bold">{product ? product.name : "New product"}</h1>
+        <h1 className="page-title">{product ? product.name : "New product"}</h1>
         {product && (
           <p className="flex flex-wrap items-center gap-2 text-sm">
             <ScheduleBadges p={product} />

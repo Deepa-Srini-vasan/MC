@@ -43,6 +43,52 @@ export function SessionList({ sessions, currentSid, action }: { sessions: Sessio
   );
 }
 
+/** Signed-in devices as tiles (My account): this device first, then the six most recent; the rest fold away. */
+export function SessionGrid({ sessions, currentSid, action }: { sessions: Session[]; currentSid?: string; action: (fd: FormData) => Promise<void> }) {
+  if (!sessions.length) return <p className="text-sm text-ink-soft">No signed-in devices.</p>;
+  const sorted = [...sessions].sort((a, b) => Number(b.id === currentSid) - Number(a.id === currentSid));
+  const shown = sorted.slice(0, 6);
+  const rest = sorted.slice(6);
+  const tile = (s: Session) => {
+    const mine = s.id === currentSid;
+    const active = ago(s.lastSeenAt);
+    return (
+      <li key={s.id} className={`grid content-between gap-3 rounded-2xl p-4 ring-1 ${mine ? "bg-gradient-to-br from-[#f4faee] to-[#dff0d2] ring-leaf-200" : "bg-white ring-line"}`}>
+        <div className="grid gap-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-extrabold text-[#1f3318]">{describeDevice(s.userAgent)}</p>
+            {mine
+              ? <span className="pill bg-leaf-700 text-white">This device</span>
+              : <span className={`pill ${active === "Active now" ? "bg-leaf-100 text-leaf-800" : "bg-[#f1f3ee] text-ink-soft"}`}>{active}</span>}
+          </div>
+          <p className="text-xs text-ink-soft"><span className="tnum">{s.ip ?? "Unknown IP"}</span> · {METHOD_LABEL[s.method] ?? s.method}</p>
+          <p className="text-xs text-ink-faint">Signed in {when(s.createdAt)}{mine && <> · {active.toLowerCase()}</>}</p>
+        </div>
+        {!mine && (
+          <form action={action} className="justify-self-end">
+            <input type="hidden" name="id" value={s.id} />
+            <button className="btn-ghost py-1.5 text-sm">Sign out</button>
+          </form>
+        )}
+      </li>
+    );
+  };
+  return (
+    <div className="grid gap-3">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{shown.map(tile)}</ul>
+      {rest.length > 0 && (
+        <details className="group">
+          <summary className="cursor-pointer list-none text-sm font-bold text-leaf-700 hover:underline">
+            <span className="group-open:hidden">Show {rest.length} more device{rest.length === 1 ? "" : "s"}</span>
+            <span className="hidden group-open:inline">Show fewer</span>
+          </summary>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{rest.map(tile)}</ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
 type Attempt = { id: string; phone: string; ok: boolean; reason: string | null; ip: string | null; userAgent: string | null; createdAt: Date };
 
 export function AttemptTable({ attempts, maskPhones }: { attempts: Attempt[]; maskPhones?: boolean }) {

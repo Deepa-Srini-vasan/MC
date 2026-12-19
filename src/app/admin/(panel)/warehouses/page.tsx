@@ -58,7 +58,7 @@ export default async function Warehouses() {
     <div className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Warehouses</h1>
+          <h1 className="page-title">Warehouses</h1>
           <p className="mt-1 text-sm text-ink-soft">
             Every batch sits in one warehouse. Customers can buy the total across all warehouses; each order takes its stock from the
             warehouses that ship to its state first, then by order, and within a warehouse from the batch that expires first.

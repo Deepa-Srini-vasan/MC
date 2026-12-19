@@ -15,6 +15,7 @@ const account: NS<"account"> = {
   dash: {
     myOrders: "मेरे ऑर्डर",
     noOrders: "आपने अभी तक कोई ऑर्डर नहीं किया है।",
+    oldOrders: "हमारी पुरानी वेबसाइट के ऑर्डर ({n})",
     startShopping: "शॉपिंग शुरू करें",
     buyAgain: "फिर से खरीदें",
     returnsTitle: "रिटर्न और रिप्लेसमेंट",

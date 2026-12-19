@@ -1,6 +1,14 @@
 /** Pure rules for the B2B account statement and overdue reminders (no database). */
 
-export type StatementOrder = { number: string; createdAt: Date; poNumber: string | null; status: string; totalPaise: number; dueDate: Date | null };
+export type StatementOrder = {
+  number: string; createdAt: Date; poNumber: string | null; status: string; totalPaise: number; dueDate: Date | null;
+  /** Money received other than recorded payments (paid online at checkout), shown as a payment. */
+  otherPaidPaise?: number;
+  /** Money given back (refunds), shown as a debit. */
+  refundedPaise?: number; refundedAt?: Date;
+  /** GST credit notes against this invoice (returns, price corrections), shown as credits. */
+  creditNotes?: { number: string; createdAt: Date; totalPaise: number }[];
+};
 export type StatementPayment = { orderNumber: string; receivedAt: Date; amountPaise: number; method: string; reference: string };
 
 const csvCell = (v: string | number) => {
@@ -21,6 +29,12 @@ export function statementCsv(orders: StatementOrder[], payments: StatementPaymen
   for (const o of orders) {
     if (["CANCELLED", "REFUNDED", "PENDING_PAYMENT"].includes(o.status)) continue;
     rows.push({ date: o.createdAt, type: "Invoice", ref: o.number, po: o.poNumber ?? "", due: o.dueDate ? day(o.dueDate) : "", debit: o.totalPaise, credit: 0, note: "" });
+    for (const c of o.creditNotes ?? []) rows.push({ date: c.createdAt, type: "Credit note", ref: o.number, po: "", due: "", debit: 0, credit: c.totalPaise, note: c.number });
+  }
+  for (const o of orders) {
+    // Paid online and refunds count whatever the order's status (a cancelled paid order nets to zero once refunded).
+    if ((o.otherPaidPaise ?? 0) > 0) rows.push({ date: o.createdAt, type: "Payment", ref: o.number, po: "", due: "", debit: 0, credit: o.otherPaidPaise!, note: "Paid online" });
+    if ((o.refundedPaise ?? 0) > 0) rows.push({ date: o.refundedAt ?? o.createdAt, type: "Refund", ref: o.number, po: "", due: "", debit: o.refundedPaise!, credit: 0, note: "Refund to you" });
   }
   for (const p of payments) rows.push({ date: p.receivedAt, type: "Payment", ref: p.orderNumber, po: "", due: "", debit: 0, credit: p.amountPaise, note: `${p.method} ${p.reference}`.trim() });
   rows.sort((a, b) => +a.date - +b.date || (a.type === "Invoice" ? -1 : 1));

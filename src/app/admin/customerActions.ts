@@ -104,6 +104,12 @@ export async function adjustCustomerPoints(_prev: Result, fd: FormData): Promise
     if (!raw || !Number.isInteger(points) || points === 0) return { error: "Enter a whole number of points, like 50 (or -20 to remove)" };
     if (Math.abs(points) > 100000) return { error: "That's too many points for one adjustment" };
     if (!note) return { error: "Add a reason, e.g. \"Goodwill for late delivery\"" };
+    // Support staff: goodwill points count like a refund (1 point = ₹1), so the Support refund limit applies.
+    if (points > 0) {
+      const { refundLimitFor, refundLimitMessage } = await import("@/lib/refundLimits");
+      const cap = refundLimitFor(staff.role, await (await import("@/lib/settings")).getSettings());
+      if (cap != null && points * 100 > cap) return { error: refundLimitMessage(cap, 0) };
+    }
     const { pointsBalance } = await import("@/lib/loyalty");
     const balance = await pointsBalance(c.id);
     if (points < 0 && balance + points < 0) return { error: `They only have ${balance} points, so you can remove at most ${balance}` };

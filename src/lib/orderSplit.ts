@@ -5,6 +5,7 @@ import { itemNetAmounts, orderTaxLines } from "./tax";
 import { nextOrderNumber } from "./orders";
 import { mergeMoney, mergeProblem, movedLinePaise, movedNet, splitMoney, splitPickProblem, splitProblem, type OrderForRules } from "./orderSplitRules";
 import { parseOffersApplied } from "./offers";
+import { moveWalletSpend } from "./wallet";
 
 /** Order split and merge (rules and the money maths are in orderSplitRules.ts). */
 export class SplitError extends Error {}
@@ -59,11 +60,16 @@ export async function splitOrder(orderId: string, picks: Record<string, number>,
         number, userId: o.userId, status: o.status, paymentMethod: o.paymentMethod, paymentStatus: o.paymentStatus, paymentRef: o.paymentRef,
         shipName: o.shipName, shipPhone: o.shipPhone, shipLine1: o.shipLine1, shipLine2: o.shipLine2, shipCity: o.shipCity, shipState: o.shipState, shipPincode: o.shipPincode,
         gstin: o.gstin, channel: o.channel, source: o.source, createdBy: actor, riskScore: o.riskScore, riskFlags: o.riskFlags, priority: o.priority,
+        // Business terms carry over (QA-133); the quote stays linked to the original order only.
+        businessId: o.businessId, poNumber: o.poNumber, dueDate: o.dueDate, needsEwayBill: o.needsEwayBill,
         ...money.child, taxPaise: 0, shippingPaise: 0, codFeePaise: 0,
         notes: `Split from ${o.number}${o.couponCode ? ` (coupon ${o.couponCode} on the original order)` : ""}`,
         events: { create: { status: o.status, actor, note: `Split from ${o.number}: ${plan.map((p) => `${p.item.productName} ${p.item.variantLabel} × ${p.moveQty}`).join(", ")}` } },
       },
     });
+
+    // Wallet money follows its share of the order, so cancelling either one returns the right amount.
+    await moveWalletSpend(tx, o.userId, o.id, child.id, money.child.walletPaise, `Split: ${o.number} → ${number}`);
 
     for (const { item, moveQty, line } of plan) {
       if (moveQty === item.qty) {
@@ -96,10 +102,13 @@ export async function splitOrder(orderId: string, picks: Record<string, number>,
     const fromDiscount = Math.min(childDiscount, o.discountPaise);
     const discountPaise = o.discountPaise - fromDiscount;
     const pointsValuePaise = Math.max(0, o.pointsValuePaise - (childDiscount - fromDiscount));
+    // Redeemed points move with their value share, so a cancel gives back each order's own points (not all twice).
+    const movedPoints = o.pointsValuePaise > 0 ? Math.round((o.pointsRedeemed * (o.pointsValuePaise - pointsValuePaise)) / o.pointsValuePaise) : 0;
+    if (movedPoints > 0) await tx.order.update({ where: { id: child.id }, data: { pointsRedeemed: movedPoints } });
     await tx.order.update({
       where: { id: o.id },
       data: {
-        subtotalPaise: o.subtotalPaise - movedSubtotal, discountPaise, pointsValuePaise,
+        subtotalPaise: o.subtotalPaise - movedSubtotal, discountPaise, pointsValuePaise, pointsRedeemed: o.pointsRedeemed - movedPoints,
         offerDiscountPaise: Math.min(o.offerDiscountPaise, discountPaise),
         ...money.parent,
         events: { create: { status: o.status, actor, note: `Split: ${plan.map((p) => `${p.item.productName} ${p.item.variantLabel} × ${p.moveQty}`).join(", ")} moved to ${number}` } },
@@ -127,6 +136,8 @@ export async function mergeOrders(orderIds: string[], waive: boolean, actor: str
     const offers = orders.flatMap((o) => parseOffersApplied(o.offersApplied));
     for (const o of rest) {
       await tx.orderItem.updateMany({ where: { orderId: o.id }, data: { orderId: target.id } });
+      // Wallet spends move with the money, so cancelling the merged order returns all of it.
+      await tx.walletEntry.updateMany({ where: { orderId: o.id, type: { in: ["SPEND", "SPEND_REVERSAL"] } }, data: { orderId: target.id } });
       await tx.order.update({
         where: { id: o.id },
         data: {

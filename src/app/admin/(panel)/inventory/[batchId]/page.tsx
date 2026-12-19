@@ -37,7 +37,7 @@ export default async function BatchHistory({ params }: { params: Promise<{ batch
     <div className="grid gap-6">
       <div className="grid gap-1">
         <Link href="/admin/inventory" className="text-sm text-leaf-700 underline">← Inventory</Link>
-        <h1 className="text-2xl font-bold">
+        <h1 className="page-title">
           Batch <span className="font-mono">{batch.batchNo}</span>{" "}
           {batch.recalledAt && <span className="pill bg-red-100 align-middle text-red-800">Recalled</span>}
           {batch.expiryDate <= now && <span className="pill ml-1 bg-red-100 align-middle text-red-800">Expired</span>}

@@ -61,6 +61,11 @@ export function AdminTour() {
     if (params.get("tour")) router.replace("/admin");
   }, [params, router]);
 
+  // Open every sidebar group while the tour runs (closed drop-downs would hide its menu targets).
+  useEffect(() => {
+    document.dispatchEvent(new CustomEvent("admin-nav-show-all", { detail: open }));
+  }, [open]);
+
   // Start: ?tour=1, or first visit to the dashboard on this browser.
   useEffect(() => {
     if (path !== "/admin") return;

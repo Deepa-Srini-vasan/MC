@@ -38,6 +38,7 @@ const auth: NS<"auth"> = {
   continue: "आगे बढ़ें",
   skip: "अभी छोड़ें",
   useEmail: "ईमेल और पासवर्ड से लॉग इन करें",
+  whatsappOffers: "WhatsApp पर ऑफ़र और नए प्रोडक्ट भेजें (वैकल्पिक, कभी भी बंद करें)",
   useMobile: "मोबाइल नंबर से लॉग इन करें",
   passwordLabel: "पासवर्ड",
   logIn: "लॉग इन करें",

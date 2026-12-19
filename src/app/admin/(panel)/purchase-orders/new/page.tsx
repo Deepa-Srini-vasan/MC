@@ -14,7 +14,7 @@ export default async function NewPO({ searchParams }: { searchParams: Promise<Re
     <div className="grid max-w-6xl gap-5">
       <div>
         <Link href="/admin/purchase-orders" className="text-sm text-ink-soft hover:underline">← Purchase orders</Link>
-        <h1 className="text-2xl font-bold">New purchase order</h1>
+        <h1 className="page-title">New purchase order</h1>
         <p className="text-sm text-ink-soft">Rates are before GST. Pack sizes start at their last purchase cost.</p>
       </div>
       {data.suppliers.length === 0 ? (

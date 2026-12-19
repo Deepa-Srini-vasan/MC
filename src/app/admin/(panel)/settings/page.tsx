@@ -111,16 +111,16 @@ export default async function Settings() {
     ["giftCardValidityMonths", "Gift card validity (months)", "How long a gift card can be redeemed after it is delivered. Kept at 12 or more (values below 12 are treated as 12). Money already in a wallet never expires."],
   ];
   return (
-    <div className="grid max-w-2xl gap-5">
-      <h1 className="text-2xl font-bold">Store settings</h1>
-      <form action={saveSettings} className="card grid gap-4 p-5">
+    <div className="grid max-w-6xl gap-5">
+      <h1 className="page-title">Store settings</h1>
+      <form action={saveSettings} className="card grid gap-x-10 gap-y-4 p-6 xl:grid-cols-2">
         {rows.map(([k, l, hint]) => (
           <div key={k} className="grid gap-1 sm:grid-cols-[1fr_160px] sm:items-center">
             <div><label htmlFor={k} className="font-semibold">{l}</label><p className="text-xs text-ink-soft">{hint}</p></div>
             <input id={k} name={k} type="number" step="0.01" min={0} defaultValue={k.endsWith("Paise") ? s[k] / 100 : s[k]} className="input tnum" />
           </div>
         ))}
-        <button className="btn-primary justify-self-start">Save settings</button>
+        <button className="btn-primary justify-self-start xl:col-span-2">Save settings</button>
       </form>
       <p className="text-sm text-ink-soft">Payment gateway, SMS, WhatsApp and courier keys are set in the server’s environment file, not here, so they never reach the browser.</p>
     </div>

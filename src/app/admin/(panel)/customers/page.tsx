@@ -30,11 +30,12 @@ export default async function Customers({ searchParams }: { searchParams: Promis
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Customers</h1>
+        <h1 className="page-title">Customers</h1>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/customers/privacy" className="btn-ghost py-1.5">Privacy requests</Link>
           <Link href="/admin/notifications" className="btn-ghost py-1.5">Messages sent</Link>
           <a href={`/api/admin/customers/export${exportQs}`} className="btn-ghost py-1.5" download>Export CSV</a>
+          <Link href="/admin/customers/newsletter" className="btn-ghost py-1.5">Newsletter sign-ups</Link>
         </div>
       </div>
 

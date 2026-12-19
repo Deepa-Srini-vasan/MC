@@ -63,16 +63,23 @@ export function tierUnitPrice(
   return Math.round((v.pricePaise * (100 - pct)) / 100);
 }
 
+/** What is still owed on an order: total less money received less GST credit notes (returns, corrections). */
+export function orderBalance(o: { totalPaise: number; amountPaidPaise: number; creditNotes?: { totalPaise: number }[] }) {
+  const credited = (o.creditNotes ?? []).reduce((s, c) => s + c.totalPaise, 0);
+  return Math.max(0, o.totalPaise - o.amountPaidPaise - credited);
+}
+
 /** Amount a business owes on credit orders, and how much of that is past due. */
-export async function creditPosition(business: Pick<BusinessAccount, "id" | "creditLimitPaise">) {
-  const open = await db.order.findMany({
+export async function creditPosition(business: Pick<BusinessAccount, "id" | "creditLimitPaise">, client: Pick<typeof db, "order"> = db) {
+  const open = await client.order.findMany({
     // Credit orders, and part-advance orders once confirmed (their balance is on terms too).
     where: { businessId: business.id, status: { notIn: ["CANCELLED", "REFUNDED"] }, paymentStatus: { not: "PAID" }, OR: [{ paymentMethod: "CREDIT" }, { paymentMethod: "ADVANCE", status: { not: "PENDING_PAYMENT" } }] },
-    select: { totalPaise: true, amountPaidPaise: true, dueDate: true },
+    select: { totalPaise: true, amountPaidPaise: true, dueDate: true, creditNotes: { select: { totalPaise: true } } },
   });
   const now = new Date();
-  const outstandingPaise = open.reduce((s, o) => s + o.totalPaise - o.amountPaidPaise, 0);
-  const overduePaise = open.filter((o) => o.dueDate && o.dueDate < now).reduce((s, o) => s + o.totalPaise - o.amountPaidPaise, 0);
+  const owed = (o: (typeof open)[number]) => orderBalance(o);
+  const outstandingPaise = open.reduce((s, o) => s + owed(o), 0);
+  const overduePaise = open.filter((o) => o.dueDate && o.dueDate < now).reduce((s, o) => s + owed(o), 0);
   return { outstandingPaise, overduePaise, availablePaise: Math.max(0, business.creditLimitPaise - outstandingPaise) };
 }
 

@@ -12,7 +12,7 @@ export default async function NewBundle() {
     <div className="grid max-w-4xl gap-6">
       <div>
         <Link href="/admin/bundles" className="text-sm text-leaf-700 underline">← All boxes</Link>
-        <h1 className="text-2xl font-bold">New box</h1>
+        <h1 className="page-title">New box</h1>
       </div>
       <BundleForm
         options={options}

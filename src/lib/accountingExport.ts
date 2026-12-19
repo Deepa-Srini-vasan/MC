@@ -53,7 +53,8 @@ export async function loadAccountingData(range: Range, opts: { receipts?: boolea
         status: { in: ["PARTLY_RECEIVED", "RECEIVED", "CLOSED"] },
         OR: [
           { invoiceDate: { gte: istStart(range.from), lt: dayAfter(range.to) } },
-          { invoiceDate: null, updatedAt: { gte: istStart(range.from), lt: dayAfter(range.to) } },
+          { invoiceDate: null, sentAt: { gte: istStart(range.from), lt: dayAfter(range.to) } },
+          { invoiceDate: null, sentAt: null, createdAt: { gte: istStart(range.from), lt: dayAfter(range.to) } },
         ],
       },
       include: { supplier: true, items: true },
@@ -80,7 +81,7 @@ export async function loadAccountingData(range: Range, opts: { receipts?: boolea
       const intra = isIntraStateSupplier(po.supplier.state);
       const lines = po.items.filter((i) => i.receivedQty > 0).map((i) => ({ ...lineAmounts(i.receivedQty, i.unitCostPaise, i.gstRatePct), i }));
       const freight = lines.length ? po.freightPaise : 0;
-      return { po, intra, lines, freight, total: lines.reduce((s, l) => s + l.total, 0) + freight, date: po.invoiceDate ?? po.updatedAt };
+      return { po, intra, lines, freight, total: lines.reduce((s, l) => s + l.total, 0) + freight, date: po.invoiceDate ?? po.sentAt ?? po.createdAt };
     })
     .filter((p) => p.lines.length > 0);
   return { range, invoices, creditNotes, purchases, gateway, b2b };
@@ -96,7 +97,7 @@ function dayAfter(day: string) {
 /** Escapes text for XML (and drops control characters XML 1.0 doesn't allow). */
 export function xmlEscape(v: string) {
   return v
-    // eslint-disable-next-line no-control-regex
+     
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }

@@ -19,6 +19,8 @@
     "db:pg:migrate": "prisma migrate deploy --schema prisma/schema.postgres.prisma",
     "build:pg": "node scripts/make-postgres-schema.mjs && prisma generate --schema prisma/schema.postgres.prisma && next build",
     "backup:db": "bash scripts/backup-db.sh",
+    "release": "node updater/make-release.mjs",
+    "release:key": "node updater/keygen.mjs",
     "test": "tsx --test \"src/**/*.test.ts\"",
     "test:sigv4": "tsx --test src/lib/storage/sigv4.test.ts",
     "pincodes:import": "tsx scripts/import-pincodes.ts"

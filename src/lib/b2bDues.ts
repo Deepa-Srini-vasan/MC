@@ -5,6 +5,7 @@ import { rupees } from "./money";
 import { dueReminderNeeded } from "./b2bStatement";
 import { TERMS_METHODS } from "./b2bAdvance";
 import { escapeHtml } from "./emailTemplates";
+import { orderBalance } from "./b2b";
 
 /**
  * Overdue dues reminders (QA-194): for each business credit order past its due date with money still owed,
@@ -15,12 +16,12 @@ export async function runB2BDueReminders(now: Date, everyDays: number) {
   if (everyDays <= 0) return { sent: 0 };
   const open = await db.order.findMany({
     where: { paymentMethod: { in: [...TERMS_METHODS] }, businessId: { not: null }, status: { notIn: ["CANCELLED", "REFUNDED"] }, paymentStatus: { not: "PAID" }, dueDate: { lt: now } },
-    select: { id: true, number: true, totalPaise: true, amountPaidPaise: true, dueDate: true, dueRemindedAt: true, business: { select: { businessName: true, email: true, user: { select: { phone: true } } } } },
+    select: { id: true, number: true, totalPaise: true, amountPaidPaise: true, dueDate: true, dueRemindedAt: true, creditNotes: { select: { totalPaise: true } }, business: { select: { businessName: true, email: true, user: { select: { phone: true } } } } },
     take: 500,
   });
   let sent = 0;
   for (const o of open) {
-    const balancePaise = o.totalPaise - o.amountPaidPaise;
+    const balancePaise = orderBalance(o);
     if (!o.business || !dueReminderNeeded({ dueDate: o.dueDate, balancePaise, dueRemindedAt: o.dueRemindedAt }, everyDays, now)) continue;
     // Claim it first so two overlapping runs can't both send.
     const claimed = await db.order.updateMany({ where: { id: o.id, dueRemindedAt: o.dueRemindedAt }, data: { dueRemindedAt: now } });

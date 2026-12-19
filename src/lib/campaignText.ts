@@ -25,7 +25,7 @@ export function renderMessage(template: string, d: PersonalData) {
 
 /** SMS parts: 160/153 characters for plain text, 70/67 when the text has Indian-language or other non-GSM characters. */
 export function smsParts(text: string) {
-  // eslint-disable-next-line no-control-regex
+   
   const unicode = /[^\x00-\x7F₹]/.test(text) || text.includes("₹");
   const single = unicode ? 70 : 160;
   const multi = unicode ? 67 : 153;

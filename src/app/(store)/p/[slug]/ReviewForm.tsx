@@ -58,7 +58,7 @@ export function ReviewForm({ productId, loggedIn, photoPoints }: { productId: st
       <div className="flex gap-1" role="radiogroup" aria-label={t("product.reviewForm.rating")}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={t("product.reviewForm.stars", { count: n })} onClick={() => setRating(n)}
-            className={`grid h-11 w-11 place-items-center text-2xl ${n <= rating ? "text-grain-500" : "text-line"}`}>★</button>
+            className={`grid h-11 w-11 place-items-center text-2xl ${n <= rating ? "text-grain-600" : "text-line"}`}>★</button>
         ))}
       </div>
       <label htmlFor="rt" className="sr-only">{t("product.reviewForm.titleLabel")}</label>

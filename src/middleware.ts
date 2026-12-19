@@ -129,5 +129,6 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   // Everything except Next's static build files and image optimiser output.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // The update upload streams a large file: keep it out of middleware, which copies (and cuts) request bodies over 10 MB.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/admin/updates/upload).*)"],
 };

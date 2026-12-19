@@ -1,3 +1,4 @@
+import { itemNetAmounts } from "./tax";
 import { emitOrderEvent } from "./webhooks";
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
@@ -120,7 +121,10 @@ type OrderForPolicy = {
   pointsValuePaise: number;
   pointsRedeemed: number;
   shippingPaise: number;
-  items: { id: string; qty: number; unitPaise: number; linePaise: number; variantId: string; productName: string; variantLabel: string }[];
+  /** Automatic offers on specific packs (part of discountPaise), so their discount comes off only those packs. */
+  offerDiscountPaise?: number;
+  offersApplied?: string | null;
+  items: { id: string; qty: number; unitPaise: number; linePaise: number; variantId: string; productName: string; variantLabel: string; isFreeGift?: boolean; bundleKey?: string | null }[];
 };
 
 /** When the order was delivered: the courier's delivery time, else the DELIVERED status event. */
@@ -193,18 +197,24 @@ export type RefundBreakdown = {
  * `alreadyClaimed` is quantity per line in earlier (non-void) requests, to decide "whole order".
  */
 export function refundFor(
-  order: Pick<OrderForPolicy, "subtotalPaise" | "discountPaise" | "pointsValuePaise" | "pointsRedeemed" | "shippingPaise" | "items">,
+  order: Pick<OrderForPolicy, "subtotalPaise" | "discountPaise" | "pointsValuePaise" | "pointsRedeemed" | "shippingPaise" | "items" | "offerDiscountPaise" | "offersApplied">,
   lines: { orderItemId: string; qty: number }[],
   reason: string,
   alreadyClaimed: Map<string, number> = new Map(),
 ): RefundBreakdown {
-  let goods = 0;
+  // Each line's amount after discounts, split exactly as on the invoice: an offer on one pack comes off that
+  // pack only, the coupon and points in proportion. The refund is that net amount for the units coming back.
+  const nets = itemNetAmounts({ ...order, items: order.items.map((i) => ({ ...i, sku: "", hsnCode: "", gstRatePct: 0 })) });
+  let goods = 0, net = 0;
   for (const l of lines) {
-    const item = order.items.find((i) => i.id === l.orderItemId);
-    if (item) goods += item.unitPaise * l.qty;
+    const idx = order.items.findIndex((i) => i.id === l.orderItemId);
+    if (idx < 0) continue;
+    const item = order.items[idx];
+    goods += item.unitPaise * l.qty;
+    net += item.qty > 0 ? Math.round((Math.max(0, nets[idx]) * Math.min(l.qty, item.qty)) / item.qty) : 0;
   }
   const sub = Math.max(1, order.subtotalPaise);
-  const share = Math.min(goods, Math.round(((order.discountPaise + order.pointsValuePaise) * goods) / sub));
+  const share = Math.min(goods, Math.max(0, goods - net));
   const pointsBack = order.pointsRedeemed > 0 ? Math.floor((order.pointsRedeemed * goods) / sub) : 0;
   const wholeOrder = order.items.every((i) => {
     const now = lines.filter((l) => l.orderItemId === i.id).reduce((s, l) => s + l.qty, 0);

@@ -1,5 +1,7 @@
 "use server";
 
+import { NO_ORDER_WORK, canWorkOrders } from "@/lib/refundLimits";
+
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/auth";
@@ -11,6 +13,7 @@ async function guard() {
   const u = await requireStaff("orders");
   if (!u) throw new Error("You don't have access to packing");
   if (u.mustChangePassword) throw new Error("Set your own password first");
+  if (!canWorkOrders(u.role)) throw new Error(NO_ORDER_WORK);
   return u;
 }
 

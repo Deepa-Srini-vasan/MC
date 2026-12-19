@@ -34,7 +34,7 @@ export default async function AffiliatePage({ params }: { params: Promise<{ id: 
     <div className="grid gap-5">
       <div>
         <Link href="/admin/affiliates" className="text-sm text-ink-soft hover:underline">← Affiliates</Link>
-        <h1 className="text-2xl font-bold">{a.name} {a.handle && <span className="text-lg font-normal text-ink-soft">{a.handle}</span>} {!a.isActive && <span className="pill ml-2 bg-line align-middle text-sm text-ink-soft">Off</span>}</h1>
+        <h1 className="page-title">{a.name} {a.handle && <span className="text-lg font-normal text-ink-soft">{a.handle}</span>} {!a.isActive && <span className="pill ml-2 bg-line align-middle text-sm text-ink-soft">Off</span>}</h1>
         <p className="text-sm text-ink-soft">Code <b className="font-mono">{c.code}</b> · {c.description}{c.minOrderPaise ? ` on orders of ${rupees(c.minOrderPaise)}+` : ""} · {a.commissionPct}% commission · used {c.usedCount} time{c.usedCount === 1 ? "" : "s"}</p>
       </div>
 

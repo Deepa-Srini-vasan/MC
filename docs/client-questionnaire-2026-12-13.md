@@ -207,3 +207,61 @@ Both were placeholders shown to customers. They are now hidden, so the QA checkl
 - **The app broke after the folder was copied over AirDrop:** `npm run dev`, `build` and `start` now first clear macOS's quarantine mark from `node_modules` and rebuild the Prisma engine if it's missing (`scripts/check-install.mjs`).
 
 The only bug row still open is the nutrition values, which need the real pack-label numbers from the client.
+
+## Partial items finished 15 Dec (QA checklist "Missing & partial" tab)
+
+All tested on the local store; the test data was removed afterwards.
+
+- **Import past orders and reviews (QA-119):** Admin → Import → Orders (Shopify order export) and Reviews (Judge.me export). Old orders show on the customer's account under "Orders from our old website" and in admin.
+- **Bulk invoices (QA-132):** Orders → tick orders → "Print invoices (PDF)", one invoice per page.
+- **Quote PDF (QA-145):** "Download PDF" on a priced quote, in the business portal and in admin.
+- **Expiry report and clearance (QA-109, QA-096):** Inventory → Expiry report (30/60/90/180 days, CSV too). "Start clearance" puts a % off offer on that pack, limited to the batch's stock.
+- **Shared rate limits (QA-159):** set `RATE_LIMIT_STORE=db` when the store runs on more than one server.
+- **B2B order file upload (QA-019):** CSV or Excel .xlsx on the business order sheet.
+- **B2B delivery sites (QA-028):** businesses save warehouses/outlets and pick one per order. Sites must be in the registered state (GST).
+- **B2B part shipments (QA-133):** staff can split a business order on credit (nothing paid yet) or fully paid.
+- **"3 for ₹299" offers (QA-135):** new offer type "N for ₹X (fixed price)" in Admin → Offers.
+- **Age-group filter (QA-076):** separate "Age group" filter; tag products age-toddlers, kids, age-teens, age-adults or age-seniors, only as the label says.
+- **Newsletter and WhatsApp opt-in (QA-093):** footer email sign-up with confirm-by-email and unsubscribe; list in Admin → Customers → Newsletter sign-ups. **Change to note:** WhatsApp offers are now opt-in for new sign-ups (an unticked box at login). Existing customers are unchanged. Tell us if you prefer the old opt-out way.
+- **Support tickets (QA-168):** Admin → Support tickets: numbers (T-1001…), category, priority with reply-time targets (Urgent 1 h, High 4 h, Normal 24 h, Low 48 h), assignee, linked order, staff notes, "Log a call or email".
+- **COD ₹189 (QA-051):** could not be reproduced; closed. Retest once COD is switched on.
+
+Still open because they need you or outside accounts: real nutrition values and photos, grievance officer, lawyer and accountant reviews, native-speaker translation review, GSTIN portal lookup, GSP (e-way bill API), Amazon/Flipkart order APIs, Zoho/Tally live sync, and the live keys (Razorpay, MSG91, Resend, Meta).
+
+---
+
+## 16 Dec 2026 — Accounts module, e-way bill, Amazon/Flipkart
+
+**Client said:** wants e-way bills; used Shopify before and Excel for accounts; wants an accounts software built for them, like Zoho Books; does not sell on Amazon or Flipkart.
+
+### Accounts (like Zoho Books) — built, Admin → Accounts
+- **Who can use it:** Admin, Manager and the Accounts staff role. Only an admin changes the start / lock dates.
+- **Automatic (no typing):** sales invoices and credit notes (with CGST/SGST/IGST), online payments and refunds, Razorpay payouts with fees and GST on fees, COD collected on delivery, business (B2B) payments, wallet and gift cards, received purchase orders (with input GST) and supplier payments.
+- **Typed by staff (vouchers):** Expense (rent, salary, packaging, ads… with GST credit when the supplier's GSTIN is on the bill), Payment, Receipt, Contra (bank ↔ cash, COD remitted by courier), Journal. Wrong entry → cancel and enter again; cancelled ones stay listed.
+- **Bank:** upload the bank statement (Excel or CSV from net banking); lines are matched to the books by amount and date; the rest become vouchers in one click. Re-uploading skips lines already there.
+- **Reports, each with an Excel download:** Profit & loss, Balance sheet, Trial balance, Ledger (any account, or one supplier / business), Day book, GST payable by month, Who owes us / whom we owe.
+- **Settings:** books start date (default 1 Apr 2026), lock date after a month is filed, closing stock value (typed, or worked out from batch costs).
+- The Tally / Zoho export files in Credit notes & exports are still there for the auditor.
+
+**What the client must give to start:** the closing figures from their Excel books on the start date — bank balance(s), cash in hand, stock value, what each supplier is owed, what each business owes, loans, capital. Enter them in Accounts → Chart of accounts (opening balances). Their CA should check the chart of accounts once.
+
+### E-way bill
+- Already: e-way bill JSON for one order (order page).
+- **New:** Orders → tick orders → **E-way bills (bulk file)** → one file for the portal's bulk upload (ewaybillgst.gov.in → e-Waybill → Generate Bulk). Then type the e-way bill numbers on the orders.
+- **Making e-way bills from the admin without the portal** needs an account with a GST Suvidha Provider (ClearTax, Masters India or IRIS — paid). Client to choose one and share sandbox login; placeholders are in `.env.example`.
+
+### Amazon / Flipkart
+Not needed — marked "Not needed" in the QA sheet (QA-103).
+
+---
+
+## 16 Dec 2026 — More languages
+
+**Asked:** add Hindi, Telugu, Malayalam and Kannada to the site.
+
+- The store is now in **6 languages**: English, தமிழ், हिन्दी, తెలుగు, മലയാളം, ಕನ್ನಡ (web addresses /ta, /hi, /te, /ml, /kn).
+- Customers pick the language from the drop-down in the header (desktop) or at the bottom of the menu (mobile); the choice is remembered.
+- All site text (menus, product pages, cart, checkout, account, emails shown on screen, privacy text) is translated. Category names are translated too.
+- **Product descriptions, ingredients and allergens** for Telugu, Malayalam and Kannada must be typed in Admin → Translations (they show in English until then). Ingredients and allergens must match the pack label word for word.
+- **Before launch:** every translation is a draft. A native speaker of each language should read the site once and send corrections.
+- **Image needed from you:** the small icon for the language button (`public/brand/icons/ui-language.webp`, 256×256, transparent, "millet world" 3D style). Until it's added the button shows only the language name.

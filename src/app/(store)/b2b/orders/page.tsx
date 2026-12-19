@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { rupees } from "@/lib/money";
 import { ORDER_STATUS_LABEL } from "@/lib/orders";
-import { requireApprovedBusiness, creditPosition, B2B_PAYMENT_LABEL } from "@/lib/b2b";
+import { requireApprovedBusiness, creditPosition, B2B_PAYMENT_LABEL, orderBalance } from "@/lib/b2b";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 
@@ -18,7 +18,7 @@ const PAY_LABEL: Record<string, string> = {
 export default async function B2BOrders() {
   const b = await requireApprovedBusiness();
   const [orders, pos] = await Promise.all([
-    db.order.findMany({ where: { businessId: b.id }, orderBy: { createdAt: "desc" }, include: { user: { select: { name: true, phone: true } } } }),
+    db.order.findMany({ where: { businessId: b.id }, orderBy: { createdAt: "desc" }, include: { user: { select: { name: true, phone: true } }, creditNotes: { select: { totalPaise: true } } } }),
     creditPosition(b),
   ]);
   const now = new Date();
@@ -32,19 +32,21 @@ export default async function B2BOrders() {
         <Tile label={t("b2b.orders.available")} value={rupees(pos.availablePaise)} sub={b.creditDays ? t("b2b.orders.terms", { count: b.creditDays }) : t("b2b.orders.askCredit")} />
       </div>
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="w-full min-w-[640px] text-sm lg:min-w-[760px]">
           <thead className="border-b border-line text-left text-xs uppercase text-ink-soft">
-            <tr><th className="px-4 py-3">{t("b2b.orders.colOrder")}</th><th>{t("b2b.orders.colDate")}</th><th>{t("b2b.orders.colPo")}</th><th>{t("b2b.orders.colStatus")}</th><th>{t("b2b.orders.colPayment")}</th><th>{t("b2b.orders.colDue")}</th><th className="text-right">{t("b2b.orders.colTotal")}</th><th className="px-4 text-right">{t("b2b.orders.colBalance")}</th></tr>
+            <tr><th className="px-4 py-3">{t("b2b.orders.colOrder")}</th><th>{t("b2b.orders.colDate")}</th><th className="hidden lg:table-cell">{t("b2b.orders.colPo")}</th><th>{t("b2b.orders.colStatus")}</th><th>{t("b2b.orders.colPayment")}</th><th>{t("b2b.orders.colDue")}</th><th className="text-right">{t("b2b.orders.colTotal")}</th><th className="px-4 text-right">{t("b2b.orders.colBalance")}</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {orders.map((o) => {
-              const balance = ["CANCELLED", "REFUNDED"].includes(o.status) ? 0 : o.totalPaise - o.amountPaidPaise;
+              const balance = ["CANCELLED", "REFUNDED"].includes(o.status) ? 0 : orderBalance(o);
               const overdue = o.dueDate && o.dueDate < now && balance > 0;
               return (
                 <tr key={o.id}>
-                  <td className="px-4 py-3"><Link href={`/b2b/orders/${o.number}`} className="font-semibold text-leaf-700 hover:underline">{o.number}</Link></td>
+                  <td className="px-4 py-3"><Link href={`/b2b/orders/${o.number}`} className="font-semibold text-leaf-700 hover:underline">{o.number}</Link>
+                    {/* Below laptop width the PO sits under the order number instead of its own column. */}
+                    <span className="block text-xs text-ink-faint lg:hidden">{o.poNumber ?? "—"} · {t("b2b.orders.by", { name: o.user.name ?? o.user.phone })}</span></td>
                   <td>{formatDate(o.createdAt, locale)}</td>
-                  <td className="text-xs">{o.poNumber ?? "—"}<span className="block text-ink-faint">{t("b2b.orders.by", { name: o.user.name ?? o.user.phone })}</span></td>
+                  <td className="hidden text-xs lg:table-cell">{o.poNumber ?? "—"}<span className="block text-ink-faint">{t("b2b.orders.by", { name: o.user.name ?? o.user.phone })}</span></td>
                   <td><span className="pill bg-leaf-100 text-leaf-800">{t.dyn(`order.status.${o.status}`, undefined, ORDER_STATUS_LABEL[o.status] ?? o.status)}</span></td>
                   <td className="text-xs">{t.dyn(`b2b.payment.${o.paymentMethod}`, undefined, B2B_PAYMENT_LABEL[o.paymentMethod] ?? o.paymentMethod)}<span className="block text-ink-faint">{t.dyn(`order.payStatus.${o.paymentStatus}`, undefined, PAY_LABEL[o.paymentStatus] ?? o.paymentStatus)}</span></td>
                   <td className={overdue ? "font-semibold text-red-700" : ""}>{o.dueDate ? formatDate(o.dueDate, locale) : "—"}</td>

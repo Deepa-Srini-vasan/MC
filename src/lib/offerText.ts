@@ -1,9 +1,10 @@
 /** Browser-safe offer constants and wording (no database imports), shared by the engine and the admin form. */
 
-export const OFFER_TYPES = ["BUY_X_GET_Y", "PRODUCT_PERCENT", "CART_PERCENT", "CART_FLAT", "FREE_GIFT"] as const;
+export const OFFER_TYPES = ["BUY_X_GET_Y", "BUNDLE_PRICE", "PRODUCT_PERCENT", "CART_PERCENT", "CART_FLAT", "FREE_GIFT"] as const;
 export type OfferType = (typeof OFFER_TYPES)[number];
 export const OFFER_TYPE_LABEL: Record<OfferType, string> = {
   BUY_X_GET_Y: "Buy X get Y free",
+  BUNDLE_PRICE: "N for ₹X (fixed price)",
   PRODUCT_PERCENT: "% off products",
   CART_PERCENT: "% off the cart",
   CART_FLAT: "₹ off the cart",
@@ -28,6 +29,7 @@ export function describeOffer(o: Partial<RuleFields> & { type: string }, names: 
   let s: string;
   switch (o.type) {
     case "BUY_X_GET_Y": s = `Buy ${o.buyQty || "?"}, get ${o.getQty || "?"} free${on} — the cheapest units are free, repeats for every ${(o.buyQty || 0) + (o.getQty || 0) || "?"} units`; break;
+    case "BUNDLE_PRICE": s = `Any ${o.buyQty || "?"} for ${r(o.value ?? 0)}${on} — mixed packs count together; repeats for every ${o.buyQty || "?"} units (the dearest units are grouped first, so customers save the most)`; break;
     case "PRODUCT_PERCENT": s = `${o.value ?? 0}% off${on || " every product"}${cap}`; break;
     case "CART_PERCENT": s = `${o.value ?? 0}% off ${scope}${cap}`; break;
     case "CART_FLAT": s = `${r(o.value ?? 0)} off ${scope}`; break;

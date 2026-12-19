@@ -1,8 +1,9 @@
 /**
  * Order split and merge rules (pure; tested in orderSplit.test.ts). The database work is in orderSplit.ts.
  *
- * Split: some items of a confirmed, unshipped retail order move to a new order (e.g. one part ships now,
- * the rest later). Each item keeps its after-discount amount, so the two totals add up to the original.
+ * Split: some items of a confirmed, unshipped order move to a new order (e.g. one part ships now, the rest
+ * later). Business orders can be split too (part shipments, QA-133) when on credit with nothing paid yet, or
+ * fully paid; the new order keeps the business, PO number, credit due date and e-way bill flag. Each item keeps its after-discount amount, so the two totals add up to the original.
  * Shipping, COD and gift-wrap charges stay on the original order. A prepaid order's payment is shared in
  * proportion; both orders refund against the same payment.
  *
@@ -25,6 +26,7 @@ export type OrderForRules = {
   awb: string | null;
   shipmentId: string | null;
   codAdvancePaise: number;
+  advancePaise?: number; // B2B part advance
   refundedPaise: number;
   giftWrap: boolean;
   totalPaise: number;
@@ -36,7 +38,7 @@ export type OrderForRules = {
 };
 
 function common(o: OrderForRules, action: "split" | "merge"): string | null {
-  if (o.channel !== "RETAIL") return `${o.number} is a business order; ${action} isn't available for those`;
+  if (o.channel !== "RETAIL" && action === "merge") return `${o.number} is a business order; merge isn't available for those`;
   if (o.deliveryMode !== "COURIER") return `${o.number} is a local delivery with a booked slot`;
   if (o.awb || o.shipmentId) return `${o.number} already has a shipment booked; cancel the shipment first`;
   if (o.codAdvancePaise > 0) return `${o.number} has a COD advance`;
@@ -49,6 +51,15 @@ export function splitProblem(o: OrderForRules): string | null {
   const c = common(o, "split");
   if (c) return c;
   const prepaid = o.paymentStatus === "PAID" && o.amountPaidPaise >= o.totalPaise;
+  if (o.channel === "B2B") {
+    const credit = o.paymentStatus === "CREDIT_DUE" && o.amountPaidPaise === 0 && !(o.advancePaise ?? 0);
+    if (!prepaid && !credit) {
+      // Nothing received yet (e.g. waiting for a bank transfer): splitting would leave the buyer two amounts for one transfer.
+      if (o.amountPaidPaise === 0 && !(o.advancePaise ?? 0)) return `${o.number} is waiting for payment. Split it once the payment is received (or if it is on credit)`;
+      return `${o.number} has part payments recorded. Split a business order before recording payments, or once it is fully paid`;
+    }
+    return null;
+  }
   const cod = o.paymentMethod === "COD" && o.paymentStatus === "COD_DUE";
   if (!prepaid && !cod) return `${o.number} must be fully paid, or cash on delivery`;
   return null;

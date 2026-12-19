@@ -18,7 +18,7 @@ export default async function Translations({ searchParams }: { searchParams: Pro
   return (
     <div className="grid max-w-5xl gap-5">
       <div>
-        <h1 className="text-2xl font-bold">Translations <span className="font-semibold text-ink-soft">(தமிழ் / हिन्दी)</span></h1>
+        <h1 className="page-title">Translations <span className="font-semibold text-ink-soft">(தமிழ் / हिन्दी)</span></h1>
         <p className="max-w-3xl text-sm text-ink-soft">
           Tamil and Hindi text for the storefront at <span className="font-mono">/ta</span> and <span className="font-mono">/hi</span>. Any field left empty shows the English text.
           Product names normally stay in English. Draft translations should be checked by a native speaker before launch.

@@ -59,7 +59,7 @@ export default async function PurchaseOrders({ searchParams }: { searchParams: P
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Purchase orders</h1>
+          <h1 className="page-title">Purchase orders</h1>
           <p className="text-sm text-ink-soft">Order from suppliers, receive deliveries into stock as batches, and track what you owe.</p>
         </div>
         <nav aria-label="Purchasing tools" className="flex flex-wrap gap-2">

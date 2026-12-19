@@ -56,7 +56,7 @@ export default async function Returns({ searchParams }: { searchParams: Promise<
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Returns & exchanges</h1>
+        <h1 className="page-title">Returns & exchanges</h1>
         <form className="flex gap-2" aria-label="Search returns">
           {tab !== "OPEN" && <input type="hidden" name="status" value={tab} />}
           <label htmlFor="rq" className="sr-only">Search</label>

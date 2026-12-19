@@ -33,7 +33,7 @@ export default async function Articles({ searchParams }: { searchParams: SP }) {
     <div className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Recipes & blog</h1>
+          <h1 className="page-title">Recipes & blog</h1>
           <p className="text-sm text-ink-soft">
             Recipes and articles on the store at <Link href="/recipes" className="text-leaf-700 underline" target="_blank">/recipes</Link>. Link products to show “Shop this recipe” and “Recipes with this product”.
           </p>

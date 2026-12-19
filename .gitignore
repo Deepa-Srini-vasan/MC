@@ -48,3 +48,7 @@ prisma/*.db-journal
 
 # database backups (scripts/backup-db.sh)
 /backups
+
+# in-app updater: built packages (never commit) and signing keys
+/release-packages/
+*.nfz

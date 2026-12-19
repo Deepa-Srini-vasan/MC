@@ -31,7 +31,7 @@ export function ProductForm({ categories, product }: { categories: { id: string;
         <F name="allergens" label="Allergen information" wide><input id="allergens" name="allergens" defaultValue={p?.allergens ?? ""} className="input" /></F>
         <F name="howToCook" label="How to cook"><textarea id="howToCook" name="howToCook" defaultValue={p?.howToCook ?? ""} className="input min-h-20" /></F>
         <F name="storage" label="Storage instructions"><textarea id="storage" name="storage" defaultValue={p?.storage ?? ""} className="input min-h-20" /></F>
-        <F name="tags" label="Tags (comma separated)"><input id="tags" name="tags" defaultValue={p?.tags} className="input" placeholder="vegan,no-maida,no-palm-oil,kids,high-fibre" /></F>
+        <F name="tags" label="Tags (comma separated)"><input id="tags" name="tags" defaultValue={p?.tags} className="input" placeholder="vegan,no-maida,no-palm-oil,kids,high-fibre" /><span className="mt-1 block text-xs text-ink-soft">Age groups (one filter on the store): age-toddlers, kids (3–12), age-teens, age-adults, age-seniors. Set only what the label says.</span></F>
         <F name="shelfLifeDays" label="Shelf life (days)"><input id="shelfLifeDays" name="shelfLifeDays" type="number" defaultValue={p?.shelfLifeDays ?? 180} className="input" required /></F>
         <F name="countryOfOrigin" label="Country of origin"><input id="countryOfOrigin" name="countryOfOrigin" defaultValue={p?.countryOfOrigin ?? "India"} className="input" required /></F>
         <F name="specSheetUrl" label="Spec sheet link (for business buyers)"><input id="specSheetUrl" name="specSheetUrl" type="url" defaultValue={p?.specSheetUrl ?? ""} className="input" placeholder="https://… (PDF)" /></F>

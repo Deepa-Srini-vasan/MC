@@ -1,4 +1,5 @@
 "use server";
+import { staffLimitShared } from "@/lib/rateLimit";
 
 import bcrypt from "bcryptjs";
 import QRCode from "qrcode";
@@ -11,7 +12,7 @@ import { createSession, isStaff, readSession, requireStaff, REQUIRE_2FA_ADMINS, 
 import { encryptSecret, totpKeyAvailable } from "@/lib/crypto";
 import { generateSecret, generateRecoveryCodes, groupKey, otpauthUri } from "@/lib/totp";
 import {
-  checkTotpForUser, clientIp, forgetTotpStep, hashRecoveryCodes, rateLimit, revokeAllSessions, spendRecoveryCode, userAgentOf,
+  checkTotpForUser, clientIp, forgetTotpStep, hashRecoveryCodes, revokeAllSessions, spendRecoveryCode, userAgentOf,
 } from "@/lib/staffSecurity";
 
 type Result = { error?: string; ok?: string } | undefined;
@@ -31,8 +32,8 @@ async function admin() {
 const msg = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
 /** Slows down guessing of codes from inside a signed-in session. */
-function codeGuard(userId: string) {
-  if (!rateLimit(`acct-code:${userId}`, 10)) throw new Error("Too many tries. Please wait 15 minutes and try again.");
+async function codeGuard(userId: string) {
+  if (!(await staffLimitShared(`acct-code:${userId}`, 10))) throw new Error("Too many tries. Please wait 15 minutes and try again.");
 }
 
 /** A 6-digit app code or a recovery code (used up if it matches). */
@@ -62,7 +63,7 @@ export async function beginTwoStepSetup(): Promise<SetupState> {
 export async function confirmTwoStepSetup(_prev: CodesState, fd: FormData): Promise<CodesState> {
   try {
     const u = await me();
-    codeGuard(u.id);
+    await codeGuard(u.id);
     if (u.totpEnabled) return { error: "Two-step login is already on." };
     if (!u.totpSecret) return { error: "Set-up has expired. Please start again." };
     const code = String(fd.get("code") ?? "").replace(/\s/g, "");
@@ -88,7 +89,7 @@ export async function cancelTwoStepSetup() {
 export async function turnOffTwoStep(_prev: Result, fd: FormData): Promise<Result> {
   try {
     const u = await me();
-    codeGuard(u.id);
+    await codeGuard(u.id);
     if (!u.totpEnabled) return { error: "Two-step login is already off." };
     const password = String(fd.get("password") ?? "");
     if (!u.password || !(await bcrypt.compare(password, u.password))) return { error: "Your password is not correct" };
@@ -106,7 +107,7 @@ export async function turnOffTwoStep(_prev: Result, fd: FormData): Promise<Resul
 export async function regenerateRecoveryCodes(_prev: CodesState, fd: FormData): Promise<CodesState> {
   try {
     const u = await me();
-    codeGuard(u.id);
+    await codeGuard(u.id);
     if (!u.totpEnabled) return { error: "Turn on two-step login first." };
     if (!(await checkAnyCode(u, String(fd.get("code") ?? "")))) return { error: "That code didn’t work. Use the newest code from your app." };
     const codes = generateRecoveryCodes();

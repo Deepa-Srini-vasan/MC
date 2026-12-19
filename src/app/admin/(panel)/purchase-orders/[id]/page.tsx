@@ -50,7 +50,7 @@ export default async function PODetail({ params }: { params: Promise<{ id: strin
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href="/admin/purchase-orders" className="text-sm text-ink-soft hover:underline">← Purchase orders</Link>
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
+          <h1 className="flex flex-wrap items-center gap-2 page-title">
             {po.number} <span className={`pill ${PO_STATUS_PILL[po.status]}`}>{PO_STATUS_LABEL[po.status]}</span>
           </h1>
           <p className="text-sm text-ink-soft">

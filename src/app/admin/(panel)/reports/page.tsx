@@ -70,6 +70,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const range = parseRange(sp);
   const [rep, creditNotes, cancels, campaigns, staffSales] = await Promise.all([buildReport(range), creditNotesInRange(range), cancellationReasons(), salesByCampaign(range), salesByStaff(range)]);
+  const campTotal = campaigns.reduce((t, g) => ({ orders: t.orders + g.orders, revenue: t.revenue + g.revenue }), { orders: 0, revenue: 0 });
   const cnTotal = creditNotes.reduce((s, c) => s + c.totalPaise, 0);
   const cnTax = creditNotes.reduce((s, c) => s + c.taxPaise, 0);
   const q = new URLSearchParams({ from: range.from, to: range.to, channel: range.channel }).toString();
@@ -89,7 +90,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Reports</h1>
+          <h1 className="page-title">Reports</h1>
           <p className="text-sm text-ink-soft">{fmtDay(range.from)} – {fmtDay(range.to)} · {range.channel === "ALL" ? "All sales" : range.channel === "B2B" ? "Business (B2B) only" : "Retail only"} · Indian time</p>
         </div>
         <a href="#downloads" className="btn-ghost">Downloads & GST files ↓</a>
@@ -144,7 +145,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </section>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
         <section className="card overflow-hidden">
           <h2 className="border-b border-line px-5 py-3 font-bold">Top products</h2>
           <div className="overflow-x-auto">
@@ -207,10 +208,15 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               ))}
               {campaigns.length === 0 && <tr><td colSpan={4} className="px-5 py-6 text-center text-ink-soft">No orders in this period.</td></tr>}
             </tbody>
+            {campaigns.length > 0 && (
+              <tfoot className="border-t border-line font-semibold">
+                <tr><td className="px-5 py-2 font-sans">Total</td><td className="text-right">{campTotal.orders}</td><td className="text-right">{rupees(campTotal.revenue)}</td><td className="px-5 text-right">{rupees(campTotal.orders ? Math.round(campTotal.revenue / campTotal.orders) : 0)}</td></tr>
+              </tfoot>
+            )}
           </table>
         </div>
         <div className="grid gap-3 border-t border-line p-5">
-          <p className="text-xs text-ink-faint">Orders placed in this period except cancelled and unpaid online orders. Each order is credited to the last campaign link or other website the customer came from in the 30 days before ordering. Ad click and referring-site details are only kept for customers who accepted analytics cookies.</p>
+          <p className="max-w-[120ch] text-xs text-ink-faint">Orders placed in this period except cancelled and unpaid online orders.{campTotal.orders !== c.orders && <> This is {campTotal.orders} orders while the Orders figure at the top is {c.orders}: the top figure counts confirmed sales only, so it leaves out orders still waiting for confirmation and those already returned or refunded.</>} Each order is credited to the last campaign link or other website the customer came from in the 30 days before ordering. Ad click and referring-site details are only kept for customers who accepted analytics cookies.</p>
           <UtmLinkBuilder siteUrl={siteUrl()} />
         </div>
       </section>
@@ -241,7 +247,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             </table>
           </div>
         )}
-        <p className="border-t border-line px-5 py-3 text-xs text-ink-faint">Orders a staff member entered (phone, WhatsApp, store) or business orders from a quote they sent, placed in this period; revenue leaves out cancelled orders. COD confirmed counts cash-on-delivery orders they confirmed in this period (customers’ own “YES” replies are not counted).</p>
+        <p className="max-w-[120ch] border-t border-line px-5 py-3 text-xs text-ink-faint">Orders a staff member entered (phone, WhatsApp, store) or business orders from a quote they sent, placed in this period; revenue leaves out cancelled orders. COD confirmed counts cash-on-delivery orders they confirmed in this period (customers’ own “YES” replies are not counted).</p>
       </section>
 
       <section className="card overflow-x-auto" aria-labelledby="cancel-reasons-h">
@@ -282,7 +288,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             { kind: "gstr1-cdnur", t: "GSTR-1 · Credit notes (unregistered)", d: "Credit notes against B2C large invoices (table 9B, CDNUR)." },
             { kind: "gstr1-hsn", t: "GSTR-1 · HSN summary", d: "Quantity, taxable value and tax by HSN/SAC and rate, net of credit notes (table 12)." },
             { kind: "gst-summary", t: "GST summary by rate", d: "Taxable value, CGST, SGST and IGST totals by rate, for your accountant." },
-            { kind: "stock", t: "Stock valuation (today)", d: "Units on hand per batch with expiry, valued at selling price and MRP." },
+            { kind: "stock", t: "Stock valuation (today)", d: "Units on hand per batch with expiry, valued at cost (where entered), selling price and MRP." },
+            { kind: "expiry", t: "Expiry report (next 90 days)", d: "Batches expiring soon or expired, with days left, units, value at cost and selling price, and any clearance offer." },
             { kind: "customers", t: "Customers", d: "Everyone who bought in this period, with orders and amount spent." },
             { kind: "campaigns", t: "Sales by campaign", d: "Orders, revenue and average order by utm source, medium and campaign." },
             { kind: "staff", t: "Sales by staff member", d: "Orders, revenue, cancellations and COD confirmations per staff member." },
@@ -313,7 +320,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           )}
           <p className="mt-2 text-xs text-ink-soft"><Link href={`/admin/accounting?from=${range.from}&to=${range.to}`} className="text-leaf-700 underline">All credit notes and accounting exports</Link></p>
         </div>
-        <p className="text-xs text-ink-faint">GSTR-1 files follow the column layout of the GST offline tool. Each invoice stays in the month it was issued (even if refunded later); credit notes reduce the month they were issued in: CDNR for registered buyers, CDNUR for B2C large, and netted into B2C small and the HSN summary. The GST summary shows them as negative rows. The sales tiles above still leave out refunded and cancelled orders. Have your accountant check the files before filing.</p>
+        <p className="max-w-[120ch] text-xs text-ink-faint">GSTR-1 files follow the column layout of the GST offline tool. Each invoice stays in the month it was issued (even if refunded later); credit notes reduce the month they were issued in: CDNR for registered buyers, CDNUR for B2C large, and netted into B2C small and the HSN summary. The GST summary shows them as negative rows. The sales tiles above still leave out refunded and cancelled orders. Have your accountant check the files before filing.</p>
       </section>
     </div>
   );

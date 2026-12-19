@@ -45,7 +45,7 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-const HERO_IMAGE = "/world/hero-back.webp";
+const HERO_IMAGE = "/world/bg-1200.webp"; // share preview when there is no product photo
 
 /**
  * Visible products for everyone. With ?preview=1, staff who can manage products also see
@@ -216,7 +216,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
           {tags.length > 0 && (
             <ul className="flex flex-wrap gap-2">
-              {tags.map((tag) => <li key={tag} className="pill gap-1.5 border border-leaf-200 bg-leaf-50 py-1 text-leaf-700">{TAG_ICONS[tag] && <img src={TAG_ICONS[tag]} alt="" className="h-6 w-6 object-contain" />}{t.dyn(`catalog.tags.${tag}`, undefined, TAG_LABELS[tag] ?? tag)}</li>)}
+              {tags.map((tag) => <li key={tag} className="pill gap-1.5 border border-leaf-200 bg-leaf-50 py-1 text-leaf-700">{TAG_ICONS[tag] && /* eslint-disable-line @next/next/no-img-element -- 24px icon, already small */ <img src={TAG_ICONS[tag]} alt="" className="h-6 w-6 object-contain" />}{t.dyn(`catalog.tags.${tag}`, undefined, TAG_LABELS[tag] ?? tag)}</li>)}
             </ul>
           )}
         </div>
@@ -330,7 +330,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       {related.length > 1 && (
         <section className="mt-14 grid gap-5">
           <h2 className="text-2xl font-bold">{t("product.page.related")}</h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 md:max-lg:[&>*:nth-child(n+4)]:hidden">
             {related.filter((r) => r.id !== p.id).slice(0, 4).map((r) => <ProductCard key={r.id} p={r} />)}
           </div>
         </section>

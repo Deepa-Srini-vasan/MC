@@ -15,7 +15,7 @@ export default async function NewCampaign() {
     <div className="grid max-w-6xl gap-5">
       <div>
         <Link href="/admin/campaigns" className="text-sm text-ink-soft hover:underline">← Broadcasts</Link>
-        <h1 className="text-2xl font-bold">New broadcast</h1>
+        <h1 className="page-title">New broadcast</h1>
       </div>
       <CampaignEditor
         initial={{ name: "", channel: "WHATSAPP", segment: structuredClone(SEGMENT_PRESETS[0]!.segment), message: "", couponCode: "", link: "", status: "DRAFT", scheduledAt: "" }}

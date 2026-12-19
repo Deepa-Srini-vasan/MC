@@ -19,7 +19,7 @@ export default async function B2BAccounts({ searchParams }: { searchParams: Prom
   const chip = (s?: string) => `pill border px-3 py-1 ${status === s ? "border-leaf-700 bg-leaf-700 text-white" : "border-line bg-white"}`;
   return (
     <div className="grid gap-5">
-      <h1 className="text-2xl font-bold">Business (B2B)</h1>
+      <h1 className="page-title">Business (B2B)</h1>
       <B2BTabs active="accounts" counts={counts} />
       <div className="flex flex-wrap gap-2">
         <Link href="/admin/b2b" className={chip(undefined)}>All</Link>

@@ -27,7 +27,7 @@ export default async function StaffDetail({ params }: { params: Promise<{ id: st
     <div className="grid max-w-3xl gap-6">
       <div>
         <Link href="/admin/users" className="text-sm text-ink-soft hover:underline">← Staff & roles</Link>
-        <h1 className="text-2xl font-bold">{u.name ?? u.phone}{isSelf && <span className="ml-2 text-base font-normal text-ink-faint">(you)</span>}</h1>
+        <h1 className="page-title">{u.name ?? u.phone}{isSelf && <span className="ml-2 text-base font-normal text-ink-faint">(you)</span>}</h1>
         <p className="text-sm text-ink-soft">
           Signs in with <span className="tnum font-semibold">{u.phone}</span> · {u.staffActive ? "Active" : "Switched off"} · last sign-in {u.lastLoginAt ? u.lastLoginAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "never"}
           {creator && <> · added by {creator.name ?? creator.phone} on {u.createdAt.toLocaleDateString("en-IN")}</>}

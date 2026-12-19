@@ -22,7 +22,7 @@ export default async function EditArticle({ params, searchParams }: { params: Pr
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href="/admin/articles" className="text-sm text-leaf-700 underline">← Recipes & blog</Link>
-          <h1 className="text-2xl font-bold">{a.title}</h1>
+          <h1 className="page-title">{a.title}</h1>
           <p className="text-xs text-ink-soft"><span className="tnum">{a.views}</span> views · created {a.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}{a.publishedAt ? ` · first published ${a.publishedAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}` : ""}</p>
         </div>
         <ActionForm action={deleteArticle} confirm={`Delete “${a.title}”? This can't be undone.`} className="grid max-w-xs gap-1">

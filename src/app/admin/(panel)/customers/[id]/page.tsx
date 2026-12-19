@@ -64,6 +64,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
     c.deletedAt ? null : checkDeletion(id),
   ]);
   const isAdmin = staff.role === "ADMIN";
+  const legacy = await db.legacyOrder.findMany({ where: { userId: id }, orderBy: { placedAt: "desc" }, take: 100 });
   const broadcasts = await db.campaignRecipient.findMany({
     where: { userId: id, status: { in: ["SENT", "FAILED", "SKIPPED"] } },
     orderBy: { campaign: { createdAt: "desc" } },
@@ -79,7 +80,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
     <div className="grid gap-6">
       <div>
         <Link href="/admin/customers" className="text-sm text-ink-soft hover:underline">← Customers</Link>
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
+        <h1 className="flex flex-wrap items-center gap-2 page-title">
           {c.deletedAt ? "Deleted account" : c.name ?? "Unnamed customer"}
           {c.deletedAt && <span className="pill bg-line text-ink-soft">Deleted {date(c.deletedAt)}</span>}
           <TierBadge tier={c.loyaltyTier} />
@@ -112,8 +113,8 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
         <Stat label="Last order" value={<span className="text-base">{date(stats._max.createdAt)}</span>} />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="card grid gap-4 p-5">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <section className="card grid content-start gap-4 p-5">
           <h2 className="font-bold">Profile</h2>
           <dl className="grid gap-3 sm:grid-cols-2">
             <Field label="Mobile"><span className="tnum">{c.deletedAt ? "—" : c.phone}</span>{c.altPhone && <span className="block text-xs text-ink-faint">Alternate: <span className="tnum">{c.altPhone}</span></span>}</Field>
@@ -197,11 +198,29 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
             {orders.length === 0 && <tr><td colSpan={6} className="px-5 py-6 text-center text-ink-soft">No orders yet.</td></tr>}
           </tbody>
         </table>
+        {legacy.length > 0 && (
+          <>
+            <h3 className="px-5 pt-4 text-sm font-bold">From the old store <span className="font-normal text-ink-faint">(imported; no invoice or stock here)</span></h3>
+            <table className="mt-2 w-full min-w-[640px] text-sm">
+              <tbody className="divide-y divide-line">
+                {legacy.map((o) => (
+                  <tr key={o.id}>
+                    <td className="px-5 py-2.5 font-semibold">{o.number}</td>
+                    <td>{dateTime(o.placedAt)}</td>
+                    <td className="max-w-[22rem] truncate text-ink-soft" title={o.items}>{o.items || "–"}</td>
+                    <td>{o.status ?? ""}</td>
+                    <td className="tnum px-5 text-right font-semibold">{rupees(o.totalPaise)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
       </section>
 
       <CustomerWalletCard userId={c.id} canAdjust={["ADMIN", "MANAGER"].includes(staff.role)} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
         <section className="card grid content-start gap-4 p-5">
           <h2 className="font-bold">Club points <span className="tnum ml-1 text-leaf-700">{balance}</span></h2>
           <div className="grid gap-2 rounded-lg border border-line p-3 text-sm">
@@ -255,7 +274,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
         </section>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <section className="card grid content-start gap-3 p-5">
           <h2 className="font-bold">Reviews</h2>
           {reviews.length === 0 && <p className="text-sm text-ink-soft">No reviews written.</p>}

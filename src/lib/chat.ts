@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { db } from "./db";
+import type { Prisma } from "@prisma/client";
+import { guessCategory, orderNumberIn } from "./ticketRules";
 import { notify } from "./notify";
 import { WA_CHAT_PAGE } from "./waBotRules";
 import { siteUrl } from "./site";
@@ -93,8 +95,9 @@ export async function postVisitorMessage(input: VisitorInput, user: VisitorUser,
           ...(!t.name && name ? { name } : {}),
         },
       })
-    : await db.chatThread.create({
-        data: { tokenHash: await newToken(), userId: user?.id ?? null, name, phone, page: input.page ?? null, locale: input.locale, lastMessageAt: now, customerSeenAt: now },
+    : await createTicketThread({
+        tokenHash: await newToken(), userId: user?.id ?? null, name, phone, page: input.page ?? null, locale: input.locale, lastMessageAt: now, customerSeenAt: now,
+        category: guessCategory(body), orderNumber: orderNumberIn(body),
       });
   const m = await db.chatMessage.create({ data: { threadId: thread.id, from: "CUSTOMER", body, createdAt: now } });
 
@@ -104,6 +107,25 @@ export async function postVisitorMessage(input: VisitorInput, user: VisitorUser,
       `New chat on the store from ${name ?? "a visitor"}: “${body.slice(0, 160)}${body.length > 160 ? "…" : ""}” Answer it: ${siteUrl()}/admin/chats/${thread.id}`).catch(() => {});
   }
   return { ok: true, message: messageView(m), isNew };
+}
+
+/** The next ticket number (T-1001 up). Numbers are unique; a clash on a busy second gets the next one. */
+export async function nextTicketNo() {
+  const top = await db.chatThread.aggregate({ _max: { ticketNo: true } });
+  return Math.max(1000, top._max.ticketNo ?? 0) + 1;
+}
+
+/** Creates a thread with a ticket number, retrying once if two start at the same moment. */
+export async function createTicketThread(data: Omit<Prisma.ChatThreadUncheckedCreateInput, "ticketNo">) {
+  const first = (body: string) => ({ category: guessCategory(body), orderNumber: orderNumberIn(body) });
+  const text = typeof data.messages?.create === "object" && !Array.isArray(data.messages.create) ? String(data.messages.create.body ?? "") : "";
+  for (let i = 0; ; i++) {
+    try {
+      return await db.chatThread.create({ data: { ...(text ? first(text) : {}), ...data, ticketNo: await nextTicketNo() } });
+    } catch (e) {
+      if (i >= 2 || !(e instanceof Error) || !/Unique constraint/i.test(e.message)) throw e;
+    }
+  }
 }
 
 /** A staff reply. Reopens a closed chat; tells the visitor on WhatsApp if they've left (see shouldAlertReply). */
@@ -120,7 +142,7 @@ export async function postStaffReply(threadId: string, staff: { name: string | n
   const alert = !sentAsText && (fromWa || shouldAlertReply(t, now));
   await db.chatThread.update({
     where: { id: threadId },
-    data: { awaitingReply: false, lastMessageAt: now, staffSeenAt: now, status: "OPEN", closedAt: null, closedBy: null, ...(alert ? { replyAlertAt: now } : {}) },
+    data: { awaitingReply: false, lastMessageAt: now, staffSeenAt: now, status: "OPEN", closedAt: null, closedBy: null, ...(alert ? { replyAlertAt: now } : {}), ...(t.firstReplyAt ? {} : { firstReplyAt: now }) },
   });
   if (alert && t.phone) {
     const snippet = body.length > 300 ? `${body.slice(0, 297)}…` : body;

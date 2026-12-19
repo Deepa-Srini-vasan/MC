@@ -32,7 +32,7 @@ export default async function Movements({ searchParams }: { searchParams: Promis
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
           <Link href="/admin/inventory" className="text-sm text-leaf-700 underline">← Inventory</Link>
-          <h1 className="text-2xl font-bold">Stock movements</h1>
+          <h1 className="page-title">Stock movements</h1>
           <p className="text-sm text-ink-soft">Every unit received, sold, released, adjusted or recalled, newest first.</p>
         </div>
         <a href={`/api/admin/inventory/export${qs ? `?${qs}` : ""}`} className="btn-ghost">Download CSV</a>

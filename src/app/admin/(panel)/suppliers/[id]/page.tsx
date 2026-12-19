@@ -36,7 +36,7 @@ export default async function SupplierDetail({ params }: { params: Promise<{ id:
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href="/admin/suppliers" className="text-sm text-ink-soft hover:underline">← Suppliers</Link>
-          <h1 className="text-2xl font-bold">
+          <h1 className="page-title">
             {s.name} {!s.isActive && <span className="pill ml-1 align-middle bg-line text-ink-soft">Deactivated</span>}
           </h1>
           <p className="text-sm text-ink-soft">

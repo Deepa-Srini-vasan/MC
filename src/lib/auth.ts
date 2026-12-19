@@ -7,6 +7,8 @@ import { SESSION_COOKIE as COOKIE } from "./cookieList";
 const secret = () => {
   const s = process.env.SESSION_SECRET;
   if (!s || s.length < 32) throw new Error("SESSION_SECRET must be set (32+ characters)");
+  // The example value from .env.example (or any "change-me" placeholder) must never sign live sessions.
+  if (process.env.NODE_ENV === "production" && /change-?me|dev-only|example/i.test(s)) throw new Error("SESSION_SECRET is still the example value: set a long random secret (e.g. openssl rand -hex 32)");
   return new TextEncoder().encode(s);
 };
 
@@ -110,13 +112,13 @@ export function isStaff(role?: string | null) {
 
 /** Which admin areas each staff role may use. */
 export const ROLE_ACCESS: Record<string, string[]> = {
-  ADMIN: ["dashboard", "reports", "orders", "products", "inventory", "coupons", "customers", "subscriptions", "reviews", "b2b", "settings", "users", "delivery"],
-  MANAGER: ["dashboard", "reports", "orders", "products", "inventory", "coupons", "customers", "subscriptions", "reviews", "b2b", "delivery"],
+  ADMIN: ["dashboard", "reports", "books", "orders", "products", "inventory", "coupons", "customers", "subscriptions", "reviews", "b2b", "settings", "users", "delivery"],
+  MANAGER: ["dashboard", "reports", "books", "orders", "products", "inventory", "coupons", "customers", "subscriptions", "reviews", "b2b", "delivery"],
   SALES: ["dashboard", "orders", "customers", "b2b"],
   WAREHOUSE: ["dashboard", "orders", "inventory", "delivery"],
   SUPPORT: ["dashboard", "orders", "customers", "subscriptions", "reviews"],
   // Accounts: invoices (via orders), payments and refunds, GST reports, credit notes and business dues; no products, stock or settings.
-  ACCOUNTS: ["dashboard", "reports", "orders", "b2b"],
+  ACCOUNTS: ["dashboard", "reports", "books", "orders", "b2b"],
   // Riders: only their own assigned local deliveries (Orders → Local deliveries shows them the rider screen).
   DELIVERY: ["delivery"],
 };
@@ -128,7 +130,7 @@ export const ROLE_INFO: Record<string, { label: string; can: string }> = {
   SALES: { label: "Sales", can: "Business accounts, quotes and leads, plus orders and customers" },
   WAREHOUSE: { label: "Warehouse", can: "Orders (pick, pack, ship) and inventory" },
   SUPPORT: { label: "Support", can: "Orders, customers, subscriptions and reviews (refunds up to the Support refund limit in Settings)" },
-  ACCOUNTS: { label: "Accounts", can: "Invoices, payments and refunds, GST reports, credit notes and business dues; no product, stock or settings changes" },
+  ACCOUNTS: { label: "Accounts", can: "Accounts books (expenses, vouchers, bank, P&L, balance sheet), invoices, payments and refunds, GST reports, credit notes and business dues (credit terms); can't pack, ship or cancel orders, approve businesses or price quotes; no product, stock or settings changes" },
   DELIVERY: { label: "Delivery rider", can: "Only their own local deliveries for the day: call the customer, open the map, collect COD, record proof of delivery" },
 };
 

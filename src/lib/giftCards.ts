@@ -89,7 +89,7 @@ export function checkAmount(paise: number): string | null {
 
 /** Plain text, one line, no control or bidi characters. */
 export function cleanLine(raw: unknown, max: number) {
-  // eslint-disable-next-line no-control-regex
+   
   const t = String(raw ?? "").normalize("NFC").replace(/[\u0000-\u001F\u007F​‪-‮⁦-⁩]/g, " ").replace(/\s+/g, " ").trim();
   return t.slice(0, max);
 }

@@ -51,7 +51,7 @@ export default async function Suppliers({ searchParams }: { searchParams: Promis
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Suppliers</h1>
+          <h1 className="page-title">Suppliers</h1>
           <p className="text-sm text-ink-soft">Who you buy packs and materials from, what&apos;s on order and what you owe them.</p>
         </div>
         <nav aria-label="Supplier tools" className="flex flex-wrap gap-2">

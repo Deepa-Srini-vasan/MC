@@ -17,7 +17,7 @@ export default async function AdminFaq() {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Store FAQ</h1>
+          <h1 className="page-title">Store FAQ</h1>
           <p className="text-sm text-ink-soft">Questions and answers on the <Link href="/faq" target="_blank" className="underline">FAQ page</Link> (linked in the footer). {rows.length} question{rows.length === 1 ? "" : "s"}{hidden ? `, ${hidden} hidden` : ""}.</p>
         </div>
         {hidden > 0 && (

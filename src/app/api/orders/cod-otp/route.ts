@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { normalisePhone, readSession } from "@/lib/auth";
 import { notify } from "@/lib/notify";
-import { limitRequest } from "@/lib/rateLimit";
+import { limitRequestShared } from "@/lib/rateLimit";
 import { issueOtp } from "@/lib/otp";
 import { COD_OTP_PURPOSE } from "@/lib/codOtp";
 
 /** Sends the high-value COD code to the delivery number. COD needs a logged-in customer. */
 export async function POST(req: Request) {
-  const limited = limitRequest(req, "otpSend");
+  const limited = await limitRequestShared(req, "otpSend");
   if (limited) return limited;
   if (!(await readSession())) return NextResponse.json({ error: "Please log in first" }, { status: 401 });
   const body = await req.json().catch(() => ({}));

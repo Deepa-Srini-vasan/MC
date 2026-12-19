@@ -12,7 +12,7 @@ export default async function Leads() {
   const [leads, counts] = await Promise.all([db.lead.findMany({ orderBy: { createdAt: "desc" }, take: 300 }), b2bCounts()]);
   return (
     <div className="grid gap-5">
-      <h1 className="text-2xl font-bold">Business (B2B)</h1>
+      <h1 className="page-title">Business (B2B)</h1>
       <B2BTabs active="leads" counts={counts} />
       <ul className="grid gap-3">
         {leads.map((l) => (

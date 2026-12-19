@@ -20,7 +20,7 @@ export default async function ContentPage() {
   return (
     <div className="grid max-w-3xl gap-5">
       <div>
-        <h1 className="text-2xl font-bold">Store info & banner</h1>
+        <h1 className="page-title">Store info & banner</h1>
         <p className="mt-1 text-sm text-ink-soft">Contact details customers see, an optional announcement at the top of the store, and the welcome pop-up for first-time shoppers. Changes show on the storefront as soon as you save.</p>
       </div>
       <ContentForm values={c} colors={colors} defaultAddress={CONTENT_DEFAULTS.address} />

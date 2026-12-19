@@ -97,8 +97,9 @@ export async function buildReport(r: Range) {
     db.order.findMany({ where: whereFor(prev), select: { totalPaise: true, taxPaise: true, discountPaise: true, pointsValuePaise: true } }),
     db.orderEvent.findMany({
       where: { status: "REFUNDED", createdAt: { gte: istStart(r.from), lt: istStart(addDays(r.to, 1)) }, ...(r.channel === "ALL" ? {} : { order: { channel: r.channel } }) },
-      select: { order: { select: { totalPaise: true } } },
-    }),
+      // The money actually given back (a partial refund is not the whole order total), each order once.
+      select: { orderId: true, order: { select: { totalPaise: true, refundedPaise: true } } },
+    }).then((es) => [...new Map(es.map((e) => [e.orderId, e])).values()]),
   ]);
 
   // Daily series (weekly buckets for long ranges so the chart stays readable).
@@ -162,7 +163,7 @@ export async function buildReport(r: Range) {
     range: r,
     days,
     bucketDays,
-    current: { ...kpis(orders), newCustomers, refunds: refunds.reduce((s, e) => s + e.order.totalPaise, 0), refundCount: refunds.length },
+    current: { ...kpis(orders), newCustomers, refunds: refunds.reduce((s, e) => s + (e.order.refundedPaise || e.order.totalPaise), 0), refundCount: refunds.length },
     previous: kpis(prevOrders),
     buckets,
     products: [...products.values()].sort((a, b) => b.revenue - a.revenue),

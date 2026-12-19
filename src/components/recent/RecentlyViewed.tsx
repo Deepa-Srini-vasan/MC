@@ -52,7 +52,7 @@ export function RecentlyViewed({ excludeId, className = "" }: { excludeId?: stri
       </div>
       <ul className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
         {cards.map((c) => (
-          <li key={c.id} className="[&>article]:h-full w-[46%] shrink-0 snap-start sm:w-[30%] md:w-[23%] lg:w-[18%]">
+          <li key={c.id} className="[&>article]:h-full w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%] xl:w-[18%]">
             <ProductCardView c={c} />
           </li>
         ))}

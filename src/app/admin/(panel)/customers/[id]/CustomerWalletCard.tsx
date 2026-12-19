@@ -24,7 +24,7 @@ export async function CustomerWalletCard({ userId, canAdjust }: { userId: string
   return (
     <section className="card grid content-start gap-4 p-5" aria-labelledby="wallet-h">
       <h2 id="wallet-h" className="font-bold">Store wallet <span className="tnum ml-1 text-leaf-700">{rupees(balance, { decimals: true })}</span></h2>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
         <div className="grid content-start gap-3">
           {canAdjust ? <WalletAdjustForm id={userId} /> : <p className="text-sm text-ink-soft">Only an admin or manager can add or take away wallet money.</p>}
           <div className="overflow-x-auto">

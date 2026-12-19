@@ -35,7 +35,7 @@ export default async function MaterialPage({ params, searchParams }: { params: P
     <div className="grid max-w-5xl gap-6">
       <div>
         <Link href="/admin/packaging" className="text-sm text-leaf-700 underline">← Packaging</Link>
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">{m.name} <span className={`pill text-sm ${st.cls}`}>{m.onHand} {m.unit} · {st.label}</span></h1>
+        <h1 className="flex flex-wrap items-center gap-2 page-title">{m.name} <span className={`pill text-sm ${st.cls}`}>{m.onHand} {m.unit} · {st.label}</span></h1>
       </div>
       {created && <p role="status" className="text-sm text-leaf-700">Material added. Now choose which pack sizes use it below, or set a per-parcel amount.</p>}
 

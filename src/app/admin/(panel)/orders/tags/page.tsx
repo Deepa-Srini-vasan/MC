@@ -25,7 +25,7 @@ export default async function OrderTagsPage({ searchParams }: { searchParams: Pr
     <div className="grid max-w-3xl gap-5">
       <div>
         <Link href="/admin/orders" className="text-sm text-ink-soft hover:underline">← Orders</Link>
-        <h1 className="text-2xl font-bold">Order tags</h1>
+        <h1 className="page-title">Order tags</h1>
         <p className="text-sm text-ink-soft">
           Labels for orders, e.g. “Fragile” or “Call before delivery”. Add them on the order page or in bulk from the orders list, and filter the list by tag.
           Automatic tags are added when an order is placed ({s.orderAutoTagsOn === 1 ? "on" : "off"}; change it in <Link href="/admin/settings" className="underline">Settings</Link>).

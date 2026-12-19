@@ -44,7 +44,7 @@ const toRupees = (p: number | null) => (p == null ? "" : String(p / 100));
 export function OfferForm({ initial, options, minDate }: { initial: OfferFormValues; options: OfferFormOptions; minDate?: string }) {
   const [state, onSubmit, pending] = useServerForm(saveOffer);
   const [type, setType] = useState<OfferType>(initial.type);
-  const [value, setValue] = useState(initial.type === "CART_FLAT" ? toRupees(initial.value) : initial.value ? String(initial.value) : "");
+  const [value, setValue] = useState(initial.type === "CART_FLAT" || initial.type === "BUNDLE_PRICE" ? toRupees(initial.value) : initial.value ? String(initial.value) : "");
   const [maxDiscount, setMaxDiscount] = useState(toRupees(initial.maxDiscountPaise));
   const [minCart, setMinCart] = useState(initial.minCartPaise ? toRupees(initial.minCartPaise) : "");
   const [appliesTo, setAppliesTo] = useState(initial.appliesTo);
@@ -59,7 +59,10 @@ export function OfferForm({ initial, options, minDate }: { initial: OfferFormVal
   const [endDate, setEndDate] = useState(initial.endsAt);
   const [countdown, setCountdown] = useState(initial.showCountdown);
 
-  const list = appliesTo === "CATEGORY" ? options.categories : appliesTo === "PRODUCT" ? options.products : appliesTo === "VARIANT" ? options.variants : [];
+  const list = useMemo(
+    () => (appliesTo === "CATEGORY" ? options.categories : appliesTo === "PRODUCT" ? options.products : appliesTo === "VARIANT" ? options.variants : []),
+    [appliesTo, options],
+  );
   const shown = filter ? list.filter((x) => x.name.toLowerCase().includes(filter.toLowerCase()) || targets.includes(x.id)) : list;
   const targetName = useMemo(() => {
     const names = targets.map((id) => list.find((x) => x.id === id)?.name).filter(Boolean) as string[];
@@ -68,7 +71,7 @@ export function OfferForm({ initial, options, minDate }: { initial: OfferFormVal
   const preview = describeOffer(
     {
       type,
-      value: type === "CART_FLAT" ? Math.round(Number(value || 0) * 100) : Number(value || 0),
+      value: type === "CART_FLAT" || type === "BUNDLE_PRICE" ? Math.round(Number(value || 0) * 100) : Number(value || 0),
       maxDiscountPaise: isPct(type) && maxDiscount ? Math.round(Number(maxDiscount) * 100) : null,
       minCartPaise: Math.round(Number(minCart || 0) * 100),
       appliesTo, buyQty: Number(buyQty || 0), getQty: Number(getQty || 0), stackWithCoupon: stack, firstOrderOnly: firstOnly,
@@ -104,6 +107,13 @@ export function OfferForm({ initial, options, minDate }: { initial: OfferFormVal
               <div><label className="label" htmlFor={f("buy")}>Buy (units)</label><input id={f("buy")} name="buyQty" type="number" min={1} max={20} value={buyQty} onChange={(e) => setBuyQty(e.target.value)} className="input tnum" required /></div>
               <div><label className="label" htmlFor={f("get")}>Get free (units)</label><input id={f("get")} name="getQty" type="number" min={1} max={20} value={getQty} onChange={(e) => setGetQty(e.target.value)} className="input tnum" required /></div>
               <p className="text-xs text-ink-soft sm:col-span-2">Mixed packs count together; the cheapest units in each group are the free ones. Repeats (Buy 4 get 2, …).</p>
+            </>
+          )}
+          {type === "BUNDLE_PRICE" && (
+            <>
+              <div><label className="label" htmlFor={f("set")}>Units in the set</label><input id={f("set")} name="buyQty" type="number" min={2} max={20} value={buyQty} onChange={(e) => setBuyQty(e.target.value)} className="input tnum" required /></div>
+              <div><label className="label" htmlFor={f("setp")}>Price for the set ₹</label><input id={f("setp")} name="value" type="number" min={1} step="0.01" value={value} onChange={(e) => setValue(e.target.value)} className="input tnum" required /></div>
+              <p className="text-xs text-ink-soft sm:col-span-2">E.g. 3 and ₹299: any 3 of the chosen packs cost ₹299 together; 6 cost ₹598. Choose the range under “Applies to”. A set is only cheaper if its packs cost more than the set price.</p>
             </>
           )}
           {(isPct(type) || type === "CART_FLAT") && (

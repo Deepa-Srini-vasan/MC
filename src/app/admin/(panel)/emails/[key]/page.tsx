@@ -25,7 +25,7 @@ export default async function EditEmail({ params }: { params: Promise<{ key: str
     <div className="grid gap-5">
       <div>
         <Link href="/admin/emails" className="text-sm text-ink-soft hover:underline">← Email templates</Link>
-        <h1 className="text-2xl font-bold">{def.label} email</h1>
+        <h1 className="page-title">{def.label} email</h1>
         <p className="text-sm text-ink-soft">{def.when} {def.marketing ? "Counts as offers: not sent to customers who opted out, and has an unsubscribe link." : "A service message: sent to every customer with an email address."}</p>
       </div>
       <EmailEditor

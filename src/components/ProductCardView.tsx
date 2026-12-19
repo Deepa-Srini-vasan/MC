@@ -56,7 +56,7 @@ export function ProductCardView({ c, showStock = false, children }: { c: PublicC
             {offerText(t, c.offer.text)}<span className="sr-only">: {c.offer.label}</span>
           </span>
         )}
-        {c.isCombo && <span className={`${badge} bottom-2.5 right-2.5 bg-grain-600`}>{t("common.combo")}</span>}
+        {c.isCombo && <span className={`${badge} bottom-2.5 right-2.5 bg-grain-700`}>{t("common.combo")}</span>}
         <WishlistHeart productId={c.id} name={c.name} className="absolute right-2.5 top-2.5 !h-9 !w-9 !ring-0" />
         {/* Quick view stays available, but only shows on hover / keyboard focus so the picture stays clean. */}
         <QuickViewButton slug={c.slug} name={c.name} className="absolute right-2.5 top-[3.25rem] opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100" />

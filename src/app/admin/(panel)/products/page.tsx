@@ -27,7 +27,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Products</h1>
+        <h1 className="page-title">Products</h1>
         <div className="flex flex-wrap gap-2">
           {(approvalOn || waiting > 0) && (
             <Link href="/admin/products/approvals" className={waiting ? "btn-primary" : "btn-ghost"}>Approvals{waiting ? ` (${waiting})` : ""}</Link>

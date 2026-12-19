@@ -43,6 +43,7 @@ export function OtpLogin({ onDone }: { onDone: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [devCode, setDevCode] = useState<string | null>(null);
   const [whatsapp, setWhatsapp] = useState(false);
+  const [offers, setOffers] = useState(false);
   const [timers, setTimers] = useState({ resend: 0, expires: 0, n: 0 });
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -83,7 +84,7 @@ export function OtpLogin({ onDone }: { onDone: () => void }) {
     if (busy || value.length !== OTP.length) return;
     setBusy(true);
     setError(null);
-    const res = await post("/api/auth/otp/verify", { phone, code: value });
+    const res = await post("/api/auth/otp/verify", { phone, code: value, whatsappOffers: offers });
     const j = await res?.json().catch(() => null);
     setBusy(false);
     if (!res) return setError(t("common.networkError"));
@@ -142,6 +143,10 @@ export function OtpLogin({ onDone }: { onDone: () => void }) {
           </button>
         )}
         <p id="ph-help" className="text-xs text-ink-faint">{t("auth.smsNote")}</p>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-leaf-700" checked={offers} onChange={(e) => setOffers(e.target.checked)} />
+          <span>{t("auth.whatsappOffers")}</span>
+        </label>
         <button type="button" className="justify-self-start text-sm text-leaf-700 underline" onClick={() => { setStep("email"); setError(null); }}>{t("auth.useEmail")}</button>
         <p className="text-xs text-ink-faint">
           {rich(t("auth.consent"), {

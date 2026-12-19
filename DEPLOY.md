@@ -155,6 +155,10 @@ Email is not sent yet: sales-team emails (B2B leads, quotes) are only stored in 
 
 ---
 
+> **Updates from the admin:** on a Linux VPS, run the store under the update launcher instead of
+> `node server.js`; the owner then installs new versions from Admin → Software updates, with automatic
+> backup and rollback. Setup and the release steps: [docs/software-updates.md](docs/software-updates.md).
+
 ## 4. Scheduled jobs (cron)
 
 Each job is a `POST` with the header `x-cron-secret: <CRON_SECRET>`. All are safe to run more often than listed.

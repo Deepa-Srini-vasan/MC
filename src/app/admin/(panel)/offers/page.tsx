@@ -23,7 +23,7 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
     <div className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Automatic offers</h1>
+          <h1 className="page-title">Automatic offers</h1>
           <p className="text-sm text-ink-soft">Discounts that apply in the cart without a code (retail only). The customer always gets the best combination: one discount offer, plus one free gift.</p>
         </div>
         <Link href="/admin/offers/new" className="btn-primary">New offer</Link>
@@ -48,7 +48,7 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
                   <p className="text-sm font-semibold">“{o.label}”</p>
                   <p className="text-xs text-ink-soft">{describeOffer(o, { target: targetNames(o, options), gift: giftName(o.giftVariantId) })}</p>
                   <p className="tnum text-xs text-ink-soft">
-                    Used {o.usedCount}{o.usageLimit ? ` of ${o.usageLimit}` : " times"} · {o.startsAt ? `from ${nice(o.startsAt)}` : "no start date"} · {o.endsAt ? `until ${nice(o.endsAt)}` : "no end date"} · priority {o.priority}
+                    Used {o.usedCount}{o.usageLimit ? ` of ${o.usageLimit}` : " times"}{o.maxUnits != null ? ` · ${o.unitsUsed} of ${o.maxUnits} units sold` : ""} · {o.startsAt ? `from ${nice(o.startsAt)}` : "no start date"} · {o.endsAt ? `until ${nice(o.endsAt)}` : "no end date"} · priority {o.priority}
                   </p>
                   <p className="tnum text-xs">
                     <b>{s?.orders ?? 0}</b> sold order{s?.orders === 1 ? "" : "s"} · {o.type === "FREE_GIFT" ? <><b>{s?.gifts ?? 0}</b> gifts given</> : <><b>{rupees(s?.discountPaise ?? 0)}</b> discount given</>} · <b>{rupees(s?.revenuePaise ?? 0)}</b> revenue with this offer

@@ -31,7 +31,7 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Subscriptions</h1>
+        <h1 className="page-title">Subscriptions</h1>
         <form action={runRenewalsNow}><button className="btn-primary">Run due renewals now</button></form>
       </div>
       {result && (

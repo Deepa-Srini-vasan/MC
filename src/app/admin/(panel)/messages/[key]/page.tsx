@@ -40,7 +40,7 @@ export default async function MessageTemplatePage({ params }: { params: Promise<
     <div className="grid max-w-4xl gap-5">
       <div>
         <Link href="/admin/messages" className="text-sm text-ink-soft hover:underline">← Message templates</Link>
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
+        <h1 className="flex flex-wrap items-center gap-2 page-title">
           <span className="font-mono text-xl">{key}</span>
           {ov?.isOff ? <span className="pill bg-line text-sm text-ink-soft">Off</span> : <span className="pill bg-leaf-100 text-sm text-leaf-800">On</span>}
           {base.category === "MARKETING" && <span className="pill bg-grain-100 text-sm text-grain-700">Offers</span>}

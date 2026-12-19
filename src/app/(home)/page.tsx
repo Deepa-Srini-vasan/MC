@@ -98,8 +98,12 @@ async function Lead() {
   return (
     <section className="relative aspect-[1678/937] w-full overflow-hidden">
       <h1 className="sr-only">{t("home.lead.title")}</h1>
-      {/* unoptimized: served exactly as saved (no resizing or recompression), so it stays sharp. */}
-      <Image src="/world/bg.png" alt="" fill priority unoptimized className="object-cover" />
+      {/* WebP copies of the client's /world/bg.png (2.8 MB): 0.6 MB full size, 0.3 MB on phones; same look. */}
+      <picture>
+        <source media="(max-width: 768px)" srcSet="/world/bg-1200.webp" type="image/webp" />
+        <source srcSet="/world/bg.webp" type="image/webp" />
+        <img src="/world/bg.png" alt="" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      </picture>
     </section>
   );
 }

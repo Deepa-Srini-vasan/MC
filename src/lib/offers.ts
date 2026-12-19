@@ -8,6 +8,7 @@ import { expandCategoryList } from "./categories";
  *
  * Kinds:
  *  - BUY_X_GET_Y      among eligible units, every (buy + get) units give the cheapest `get` free (repeatable)
+ *  - BUNDLE_PRICE     "3 for ₹299": every `buyQty` eligible units cost `value` paise together (repeatable, QA-135)
  *  - PRODUCT_PERCENT  % off each eligible line
  *  - CART_PERCENT     % off the eligible subtotal once it reaches minCartPaise (capped by maxDiscountPaise)
  *  - CART_FLAT        ₹ off once the eligible subtotal reaches minCartPaise
@@ -27,7 +28,10 @@ export type OfferRule = Pick<
   Offer,
   | "id" | "name" | "label" | "type" | "value" | "maxDiscountPaise" | "minCartPaise" | "appliesTo" | "targetIds" | "buyQty" | "getQty"
   | "giftVariantId" | "stackWithCoupon" | "firstOrderOnly" | "tiers" | "priority" | "usageLimit" | "usedCount" | "startsAt" | "endsAt" | "isActive"
->;
+> & Partial<Pick<Offer, "maxUnits" | "unitsUsed">>;
+
+/** Units an offer with a units cap can still discount (Infinity when it has no cap). */
+export const unitsLeft = (o: Pick<OfferRule, "maxUnits" | "unitsUsed">) => (o.maxUnits == null ? Infinity : Math.max(0, o.maxUnits - (o.unitsUsed ?? 0)));
 
 export type OfferLine = { variantId: string; productId: string; categoryId: string; qty: number; unitPaise: number; linePaise: number };
 
@@ -42,6 +46,8 @@ export type AppliedOffer = {
   /** FREE_GIFT only. */
   giftVariantId?: string;
   stackWithCoupon: boolean;
+  /** Units discounted, for offers with a units cap (counted against maxUnits when the order is saved). */
+  units?: number;
 };
 
 export type OfferNudge = { offerId: string; label: string; needPaise?: number; needQty?: number; progressPct: number };
@@ -71,7 +77,7 @@ export const ids = (s: string) => s.split(",").map((x) => x.trim()).filter(Boole
 
 /** Live right now: switched on, inside its window, usage left. Customer-specific checks are separate. */
 export function isLive(o: OfferRule, now: Date) {
-  return o.isActive && (!o.startsAt || o.startsAt <= now) && (!o.endsAt || o.endsAt > now) && (o.usageLimit == null || o.usedCount < o.usageLimit);
+  return o.isActive && (!o.startsAt || o.startsAt <= now) && (!o.endsAt || o.endsAt > now) && (o.usageLimit == null || o.usedCount < o.usageLimit) && unitsLeft(o) > 0;
 }
 
 /** Customer-specific checks: first order, loyalty tier. */
@@ -111,7 +117,7 @@ export function apportion(amount: number, lines: { variantId: string; linePaise:
 const sumOf = (m: Record<string, number>) => Object.values(m).reduce((s, v) => s + v, 0);
 
 type Evaluated =
-  | { kind: "discount"; offer: OfferRule; discountPaise: number; lines: Record<string, number> }
+  | { kind: "discount"; offer: OfferRule; discountPaise: number; lines: Record<string, number>; units?: number }
   | { kind: "gift"; offer: OfferRule; variantId: string; valuePaise: number }
   | { kind: "nudge"; nudge: OfferNudge }
   | null;
@@ -144,19 +150,51 @@ export function evaluateOffer(o: OfferRule, ctx: Pick<OfferContext, "lines" | "g
       for (const u of units.slice(n - freeCount)) lines[u.id] = (lines[u.id] ?? 0) + u.unit;
       return { kind: "discount", offer: o, discountPaise: sumOf(lines), lines };
     }
+    case "BUNDLE_PRICE": {
+      const size = Math.max(2, o.buyQty), price = Math.max(0, o.value);
+      const units = eligible.flatMap((l) => Array.from({ length: l.qty }, () => ({ id: l.variantId, unit: l.unitPaise }))).sort((a, b) => b.unit - a.unit);
+      const n = units.length;
+      if (!n) return null;
+      if (belowMin) return valueNudge();
+      const sets = Math.floor(n / size);
+      if (sets === 0) return { kind: "nudge", nudge: { offerId: o.id, label: o.label, needQty: size - n, progressPct: Math.floor((n * 100) / size) } };
+      const lines: Record<string, number> = {};
+      // Dearest units form the sets, so the customer saves the most; each set's saving is shared by unit price.
+      for (let s = 0; s < sets; s++) {
+        const set = units.slice(s * size, (s + 1) * size);
+        const full = set.reduce((t, u) => t + u.unit, 0);
+        const save = Math.max(0, full - price);
+        let given = 0;
+        set.forEach((u, i) => {
+          const part = i === set.length - 1 ? save - given : Math.floor((save * u.unit) / Math.max(1, full));
+          given += part;
+          if (part > 0) lines[u.id] = (lines[u.id] ?? 0) + part;
+        });
+      }
+      const d = sumOf(lines);
+      return d > 0 ? { kind: "discount", offer: o, discountPaise: d, lines } : null;
+    }
     case "PRODUCT_PERCENT": {
       if (!eligible.length) return null;
       if (belowMin) return valueNudge();
       const pct = Math.min(100, Math.max(0, o.value));
+      // A units cap (clearance of one batch) discounts only that many units; the rest sell at the usual price.
+      let left = unitsLeft(o);
+      if (left <= 0) return null;
       let lines: Record<string, number> = {};
+      let units = 0;
       for (const l of eligible) {
-        const d = Math.floor((l.linePaise * pct) / 100);
+        const n = Math.min(l.qty, left);
+        if (n <= 0) break;
+        left -= n;
+        units += n;
+        const d = Math.floor(((n === l.qty ? l.linePaise : l.unitPaise * n) * pct) / 100);
         if (d > 0) lines[l.variantId] = (lines[l.variantId] ?? 0) + d;
       }
       const total = sumOf(lines);
       if (o.maxDiscountPaise != null && total > o.maxDiscountPaise) lines = apportion(Math.max(0, o.maxDiscountPaise), eligible);
       const d = sumOf(lines);
-      return d > 0 ? { kind: "discount", offer: o, discountPaise: d, lines } : null;
+      return d > 0 ? { kind: "discount", offer: o, discountPaise: d, lines, ...(o.maxUnits != null ? { units } : {}) } : null;
     }
     case "CART_PERCENT":
     case "CART_FLAT": {
@@ -209,7 +247,7 @@ export function resolveOffers(offers: OfferRule[], ctx: OfferContext): OfferResu
     const d = Math.min(bestDiscount.discountPaise, subtotal);
     for (const [k, v] of Object.entries(bestDiscount.lines)) perLineDiscount[k] = v;
     discountPaise = d;
-    applied.push({ id: bestDiscount.offer.id, name: bestDiscount.offer.name, label: bestDiscount.offer.label, type: bestDiscount.offer.type, discountPaise: d, lines: { ...bestDiscount.lines }, stackWithCoupon: bestDiscount.offer.stackWithCoupon });
+    applied.push({ id: bestDiscount.offer.id, name: bestDiscount.offer.name, label: bestDiscount.offer.label, type: bestDiscount.offer.type, discountPaise: d, lines: { ...bestDiscount.lines }, stackWithCoupon: bestDiscount.offer.stackWithCoupon, ...(bestDiscount.units != null ? { units: bestDiscount.units } : {}) });
   }
   const freeGifts: OfferResult["freeGifts"] = [];
   if (bestGift) {
@@ -292,6 +330,7 @@ export const emptyResult = (): OfferResult => ({ discountPaise: 0, perLineDiscou
 /** Short ribbon text for a card ("Buy 2 Get 1", "Extra 10% off"). Null when the offer isn't product-specific. */
 export function badgeText(o: OfferRule): string | null {
   if (o.type === "BUY_X_GET_Y") return `Buy ${o.buyQty} Get ${o.getQty}`;
+  if (o.type === "BUNDLE_PRICE") return `Any ${o.buyQty} for ₹${(o.value / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
   if (o.type === "PRODUCT_PERCENT") return `Extra ${o.value}% off`;
   if (o.appliesTo === "ALL") return null; // store-wide cart offers would sit on every card
   if (o.type === "CART_PERCENT") return `${o.value}% off in cart`;
@@ -345,6 +384,7 @@ export function parseOffersApplied(raw: string | null | undefined): AppliedOffer
           lines: x.lines && typeof x.lines === "object" ? Object.fromEntries(Object.entries(x.lines).map(([k, n]) => [k, Math.max(0, Math.round(Number(n) || 0))])) : {},
           ...(x.giftVariantId ? { giftVariantId: String(x.giftVariantId) } : {}),
           stackWithCoupon: x.stackWithCoupon !== false,
+          ...(Number(x.units) > 0 ? { units: Math.round(Number(x.units)) } : {}),
         }))
       : [];
   } catch {

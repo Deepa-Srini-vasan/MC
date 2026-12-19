@@ -20,7 +20,7 @@ type Client = PrismaClient | Prisma.TransactionClient;
 
 export const MAX_ROWS = 5000;
 export const MAX_BYTES = 2 * 1024 * 1024;
-export const IMPORT_KINDS = ["PRODUCTS", "PRICES", "STOCK", "CUSTOMERS"] as const;
+export const IMPORT_KINDS = ["PRODUCTS", "PRICES", "STOCK", "CUSTOMERS", "ORDERS", "REVIEWS"] as const;
 export type ImportKind = (typeof IMPORT_KINDS)[number];
 export const isImportKind = (k: string): k is ImportKind => (IMPORT_KINDS as readonly string[]).includes(k);
 
@@ -29,10 +29,12 @@ export const KIND_INFO: Record<ImportKind, { title: string; blurb: string; area:
   PRICES: { title: "Price list", blurb: "Quickly update MRP, selling price, cost and business tier prices by SKU.", area: ["products"] },
   STOCK: { title: "Stock batches", blurb: "Receive new batches with batch number, manufacture and expiry dates, into the main warehouse.", area: ["products", "inventory"] },
   CUSTOMERS: { title: "Customers", blurb: "Bring customers over from the old store: mobile number, name, email and a delivery address. They log in with their number as usual.", area: ["products", "customers"] },
+  ORDERS: { title: "Past orders", blurb: "Order history from the old store, so customers and staff can see it. Kept apart from new orders: no invoices, GST or stock changes. Reads Shopify's order export (one row per item).", area: ["products", "customers"] },
+  REVIEWS: { title: "Reviews", blurb: "Product reviews from the old store (e.g. a Judge.me export). Matched to products by SKU, web address or name; marked as imported, not as verified purchases.", area: ["products"] },
 };
 
 /** The column that identifies a row, for each kind. */
-export const KEY_COLUMN: Record<ImportKind, string> = { PRODUCTS: "sku", PRICES: "sku", STOCK: "sku", CUSTOMERS: "phone" };
+export const KEY_COLUMN: Record<ImportKind, string> = { PRODUCTS: "sku", PRICES: "sku", STOCK: "sku", CUSTOMERS: "phone", ORDERS: "number", REVIEWS: "product" };
 
 /* ------------------------------------------------------------------ */
 /* CSV parsing                                                          */
@@ -229,6 +231,27 @@ export const COLUMNS: Record<ImportKind, ColumnSpec[]> = {
     col("state", "State", ["province", "defaultaddressprovince", "provincename", "statename", "provincecode", "defaultaddressprovincecode"], "State name, e.g. Tamil Nadu (TN also works).", "Tamil Nadu"),
     col("pincode", "Pincode", ["zip", "zipcode", "postalcode", "postcode", "defaultaddresszip", "pin"], "6-digit pincode.", "600040"),
   ],
+  ORDERS: [
+    col("number", "Order number", ["name", "order", "ordername", "orderno", "ordernumber", "orderid"], "The old store's order number, e.g. #1042. Rows with the same number are one order (Shopify puts each item on its own row).", "#1042", { required: "always" }),
+    col("date", "Order date", ["createdat", "orderdate", "date", "placedat", "paidat"], "DD/MM/YYYY or YYYY-MM-DD (a time after it is fine).", "05/03/2025", { required: "always" }),
+    col("phone", "Mobile", ["phone", "mobile", "billingphone", "shippingphone", "customerphone", "contactnumber"], "Customer's 10-digit mobile. A new number becomes a customer (no offers until they agree).", "98765 43210", { required: "always" }),
+    col("customer", "Customer name", ["billingname", "shippingname", "customername", "customer"], "Used only when the customer is new.", "Priya Raman"),
+    col("total", "Total ₹", ["total", "ordertotal", "amount", "grandtotal", "totalprice"], "Order total in rupees (taken from the first row that has it).", "598"),
+    col("status", "Status", ["financialstatus", "fulfillmentstatus", "orderstatus", "paymentstatus"], "As in the old store, e.g. paid, fulfilled, refunded.", "fulfilled"),
+    col("item", "Item", ["lineitemname", "product", "productname", "itemname", "items"], "Item name (one per row), or the whole list in one cell.", "Ragi Noodles 200 g"),
+    col("qty", "Quantity", ["lineitemquantity", "qty", "quantity", "units"], "How many of that item. Default 1.", "2"),
+  ],
+  REVIEWS: [
+    col("product", "Product", ["producthandle", "handle", "productslug", "slug", "sku", "productsku", "producttitle", "productname", "productid"], "Product SKU, web address part (e.g. ragi-noodles) or exact name.", "ragi-noodles", { required: "always" }),
+    col("rating", "Rating", ["stars", "score", "reviewscore", "reviewrating"], "1 to 5.", "5", { required: "always" }),
+    col("title", "Title", ["reviewtitle", "headline", "subject"], "Optional short title.", "Kids love it"),
+    col("body", "Review", ["body", "reviewbody", "content", "comment", "text", "reviewtext", "reviewcontent"], "What the customer wrote (at least 3 characters).", "Tastes great and cooks in 4 minutes.", { required: "always" }),
+    col("name", "Reviewer name", ["reviewername", "author", "authorname", "name", "customername"], "Shown with the review.", "Priya R."),
+    col("phone", "Reviewer mobile", ["reviewerphone", "phone", "mobile"], "Optional: links the review to that customer's account.", ""),
+    col("email", "Reviewer email", ["revieweremail", "email", "authoremail"], "Optional: links the review to a customer with that email. Never shown.", ""),
+    col("date", "Review date", ["reviewdate", "createdat", "date", "submittedat"], "DD/MM/YYYY or YYYY-MM-DD.", "12/01/2025"),
+    col("approved", "Show on store", ["published", "approved", "curated", "visible", "status"], "yes (default) or no. no keeps it waiting in Admin → Reviews.", "yes"),
+  ],
 };
 
 /* ------------------------------------------------------------------ */
@@ -355,6 +378,9 @@ type Planned = { results: RowResult[]; summary: ImportSummary; ops: { row: numbe
 export function mapHeader(kind: ImportKind, header: string[]) {
   const specs = COLUMNS[kind];
   const index: Record<string, number> = {};
+  // Old-store exports (ORDERS, REVIEWS) repeat a meaning: every matching column, best alias first.
+  const alts: Record<string, number[]> = {};
+  const rank = (key: string, i: number) => specs.find((s) => s.key === key)!.aliases.indexOf(normaliseHeader(header[i]));
   const ignored: string[] = [];
   header.forEach((h, i) => {
     const n = normaliseHeader(h);
@@ -367,6 +393,14 @@ export function mapHeader(kind: ImportKind, header: string[]) {
       ignored.push(h);
       return;
     }
+    // Old-store exports repeat a meaning (Shopify: Paid at / Created at; Judge.me: product_id / product_handle).
+    // The column whose heading is higher in the alias list wins; a blank cell falls back to the next one.
+    if (kind === "ORDERS" || kind === "REVIEWS") {
+      (alts[spec.key] ??= []).push(i);
+      alts[spec.key].sort((a, b) => rank(spec.key, a) - rank(spec.key, b));
+      index[spec.key] = alts[spec.key][0];
+      return;
+    }
     if (spec.key in index) throw new CsvError(`Two columns mean “${spec.label}”: column ${colLetter(index[spec.key])} (“${header[index[spec.key]]}”) and column ${colLetter(i)} (“${h}”). Keep only one.`);
     index[spec.key] = i;
   });
@@ -375,7 +409,7 @@ export function mapHeader(kind: ImportKind, header: string[]) {
     const label = specs.find((s) => s.key === keyCol)!.label;
     throw new CsvError(`No ${label} column found. Row 1 must have the column headings, including “${label}”. Download the template to see the expected headings.`);
   }
-  return { index, ignored };
+  return { index, ignored, alts };
 }
 
 function summarise(results: RowResult[], ignored: string[], missing: string[]): ImportSummary {
@@ -389,12 +423,13 @@ function summarise(results: RowResult[], ignored: string[], missing: string[]): 
 }
 
 /** Reads a row's cells by column key: undefined = column absent or blank (keep), "-" = clear. */
-function reader(index: Record<string, number>, cells: string[]) {
+function reader(index: Record<string, number>, cells: string[], alts?: Record<string, number[]>) {
   return (key: string): string | undefined => {
-    const i = index[key];
-    if (i === undefined) return undefined;
-    const v = cells[i] ?? "";
-    return v === "" ? undefined : v;
+    for (const i of alts?.[key] ?? (index[key] === undefined ? [] : [index[key]])) {
+      const v = cells[i] ?? "";
+      if (v !== "") return v;
+    }
+    return undefined;
   };
 }
 
@@ -1141,6 +1176,159 @@ async function planCustomers(client: Client, parsed: ParsedCsv): Promise<Planned
 }
 
 /* ------------------------------------------------------------------ */
+/* ORDERS (past orders from the old store) and REVIEWS                 */
+/* ------------------------------------------------------------------ */
+
+/** Shopify's "2025-03-05 14:22:10 +0530" → a date parseDate understands. */
+export function historyDate(raw: string): Date | string {
+  return parseDate(raw.trim().replace(/\s*[+-]\d{2}:?\d{2}$/, "").replace(/\s+UTC$/i, ""));
+}
+
+/** One cell may hold "Ragi Noodles × 2"; separate rows give name + qty. */
+export function itemText(name: string, qty: number) {
+  return qty > 1 ? `${name} × ${qty}` : name;
+}
+
+async function planOrders(client: Client, parsed: ParsedCsv): Promise<Planned> {
+  const { index, ignored, alts } = mapHeader("ORDERS", parsed.header);
+  const missing = ["number", "date", "phone"].filter((k) => !(k in index)).map((k) => COLUMNS.ORDERS.find((c) => c.key === k)!.label);
+  // Group rows by order number: the first row carries date, phone and total; later rows add items.
+  type G = { rows: number[]; number: string; date?: string; phone?: string; customer?: string; total?: string; status?: string; items: string[]; badQty: string[] };
+  const groups = new Map<string, G>();
+  for (const r of parsed.rows) {
+    const get = reader(index, r.cells, alts);
+    const number = (get("number") ?? "").slice(0, 40);
+    const key = number || `row ${r.row}`;
+    const g = groups.get(key) ?? { rows: [], number, items: [], badQty: [] };
+    g.rows.push(r.row);
+    g.date ??= get("date"); g.phone ??= get("phone"); g.customer ??= get("customer"); g.total ??= get("total"); g.status ??= get("status");
+    const item = get("item");
+    if (item) {
+      const q = get("qty");
+      const qty = q === undefined ? 1 : Number(q.replace(/\.0+$/, ""));
+      if (!Number.isInteger(qty) || qty < 1 || qty > 9999) g.badQty.push(q ?? "");
+      g.items.push(itemText(item.slice(0, 120), Number.isInteger(qty) && qty > 0 ? qty : 1));
+    }
+    groups.set(key, g);
+  }
+  const numbers = [...groups.values()].map((g) => g.number).filter(Boolean);
+  const done = new Set((await client.legacyOrder.findMany({ where: { number: { in: numbers } }, select: { number: true } })).map((o) => o.number));
+  const phones = [...new Set([...groups.values()].map((g) => importPhone(g.phone ?? "")).filter((p): p is string => !!p))];
+  const users = new Map((await client.user.findMany({ where: { phone: { in: phones } }, select: { id: true, phone: true, role: true } })).map((u) => [u.phone, u]));
+
+  const results: RowResult[] = [];
+  const ops: Planned["ops"] = [];
+  const newUsers = new Map<string, string | null>(); // phone → name, created once per file
+  for (const g of groups.values()) {
+    const errors: string[] = [];
+    const warnings: string[] = [];
+    const row = g.rows[0];
+    if (!g.number) errors.push("Order number is missing.");
+    const when = g.date ? historyDate(g.date) : "Order date is missing.";
+    if (typeof when === "string") errors.push(when);
+    else if (when.getTime() > Date.now() + 86400000) errors.push("Order date is in the future.");
+    const phone = g.phone ? importPhone(g.phone) : null;
+    if (!g.phone) errors.push("Mobile number is missing.");
+    else if (!phone) errors.push(`“${g.phone}” isn't a 10-digit Indian mobile number.`);
+    const total = g.total ? parseRupees(g.total) : 0;
+    if (total === null) errors.push(`Total “${g.total}” isn't an amount in rupees.`);
+    if (g.badQty.length) warnings.push(`Quantity ${g.badQty.map((q) => `“${q}”`).join(", ")} isn't a whole number; counted as 1.`);
+    if (!g.items.length) warnings.push("No items listed.");
+    const u = phone ? users.get(phone) : undefined;
+    if (u && u.role !== "CUSTOMER") errors.push(`${phone} belongs to a staff or business login.`);
+    const dup = g.number && done.has(g.number);
+    const items = g.items.join("; ").slice(0, 2000);
+    const status: RowStatus = errors.length ? "error" : dup ? "skip" : "create";
+    const changes = status === "skip" ? ["Already imported"] : status === "create" ? [`${g.number} · ${typeof when === "string" ? "" : when.toISOString().slice(0, 10)} · ₹${((total ?? 0) / 100).toLocaleString("en-IN")}${u ? "" : " · new customer"}`, ...(items ? [items] : [])] : [];
+    if (g.rows.length > 1) warnings.push(`Rows ${g.rows.join(", ")} are one order.`);
+    results.push({ row, status, key: g.number, label: g.customer ?? phone ?? "", changes, errors, warnings });
+    if (status === "create" && phone && typeof when !== "string") {
+      if (!u && !newUsers.has(phone)) newUsers.set(phone, g.customer && g.customer.length >= 2 ? g.customer.slice(0, 80) : null);
+      ops.push({
+        row,
+        run: async (tx) => {
+          let userId = u?.id;
+          if (!userId) {
+            const found = await tx.user.findUnique({ where: { phone }, select: { id: true } });
+            userId = found?.id ?? (await tx.user.create({ data: { phone, name: newUsers.get(phone) ?? null, marketingOptOut: true }, select: { id: true } })).id;
+          }
+          await tx.legacyOrder.create({ data: { userId, number: g.number, placedAt: when, totalPaise: total ?? 0, status: g.status?.slice(0, 40) || null, items } });
+        },
+      });
+    }
+  }
+  return { results, summary: summarise(results, ignored, missing), ops };
+}
+
+/** Judge.me "curated" (ok / not-yet / spam), "published", or yes/no. Blank or unknown = shown. */
+export function reviewShown(raw: string | undefined) {
+  if (raw === undefined) return true;
+  const v = raw.trim().toLowerCase().replace(/[\s_]+/g, "-");
+  if (["not-yet", "pending", "unpublished", "hidden", "spam", "rejected", "draft"].includes(v)) return false;
+  if (["ok", "published", "approved", "visible"].includes(v)) return true;
+  return parseYesNo(raw) ?? true;
+}
+
+async function planReviews(client: Client, parsed: ParsedCsv): Promise<Planned> {
+  const { index, ignored, alts } = mapHeader("REVIEWS", parsed.header);
+  const missing = ["product", "rating", "body"].filter((k) => !(k in index)).map((k) => COLUMNS.REVIEWS.find((c) => c.key === k)!.label);
+  const products = await client.product.findMany({ select: { id: true, name: true, slug: true, variants: { select: { sku: true } } } });
+  const findProduct = (raw: string) => {
+    const t = raw.trim(), lo = t.toLowerCase();
+    return products.find((p) => p.slug === lo || p.id === t || p.variants.some((v) => v.sku.toUpperCase() === t.toUpperCase()))
+      ?? products.find((p) => p.name.toLowerCase() === lo) ?? products.find((p) => slugify(p.name) === slugify(t));
+  };
+  const existing = await client.review.findMany({ where: { importedFrom: { not: null } }, select: { productId: true, body: true } });
+  const seenBodies = new Set(existing.map((r) => `${r.productId}|${r.body.trim().toLowerCase()}`));
+  const phones = parsed.rows.map((r) => importPhone(reader(index, r.cells, alts)("phone") ?? "")).filter((p): p is string => !!p);
+  const emails = parsed.rows.map((r) => (reader(index, r.cells, alts)("email") ?? "").toLowerCase()).filter((e) => EMAIL_RE.test(e));
+  const byPhone = new Map((await client.user.findMany({ where: { phone: { in: phones } }, select: { id: true, phone: true } })).map((u) => [u.phone, u.id]));
+  const byEmail = new Map((await client.user.findMany({ where: { role: "CUSTOMER", email: { in: emails } }, select: { id: true, email: true } })).map((u) => [u.email!.toLowerCase(), u.id]));
+
+  const results: RowResult[] = [];
+  const ops: Planned["ops"] = [];
+  for (const r of parsed.rows) {
+    const errors: string[] = [];
+    const warnings: string[] = [];
+    const get = reader(index, r.cells, alts);
+    const raw = get("product") ?? "";
+    const p = raw ? findProduct(raw) : undefined;
+    if (!raw) errors.push("Product is missing.");
+    else if (!p) errors.push(`No product matches “${raw}” (by SKU, web address or name).`);
+    const rating = Number((get("rating") ?? "").replace(/\.0+$/, ""));
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) errors.push(`Rating “${get("rating") ?? ""}” should be 1 to 5.`);
+    const body = (get("body") ?? "").slice(0, 2000);
+    if (body.length < 3) errors.push("Review text is missing or too short.");
+    const title = get("title")?.slice(0, 120) || null;
+    const name = get("name")?.slice(0, 80) || null;
+    const d = get("date");
+    const when = d ? historyDate(d) : new Date();
+    if (typeof when === "string") warnings.push(`${when}; today's date is used.`);
+    const ap = get("approved");
+    const shown = reviewShown(ap);
+    const phone = importPhone(get("phone") ?? "");
+    const email = (get("email") ?? "").toLowerCase();
+    const userId = (phone && byPhone.get(phone)) || (email && byEmail.get(email)) || null;
+    const dup = p && seenBodies.has(`${p.id}|${body.trim().toLowerCase()}`);
+    if (p && !dup) seenBodies.add(`${p.id}|${body.trim().toLowerCase()}`);
+    const status: RowStatus = errors.length ? "error" : dup ? "skip" : "create";
+    const changes = status === "skip" ? ["Already imported"] : status === "create" ? [`${"★".repeat(rating)} on ${p!.name}${shown ? "" : " (waiting for approval)"}${userId ? " · linked to the customer" : ""}`] : [];
+    results.push({ row: r.row, status, key: raw, label: name ?? "", changes, errors, warnings });
+    if (status === "create") {
+      ops.push({
+        row: r.row,
+        run: async (tx) => {
+          // Reviews need an account: an unknown reviewer gets a placeholder that can never log in (phone "imported:…").
+          const uid = userId ?? (await tx.user.create({ data: { phone: `imported:${crypto.randomUUID().slice(0, 12)}`, name, marketingOptOut: true }, select: { id: true } })).id;
+          await tx.review.create({ data: { productId: p!.id, userId: uid, rating, title, body, approved: shown, importedFrom: "Old store", createdAt: typeof when === "string" ? new Date() : when } });
+        },
+      });
+    }
+  }
+  return { results, summary: summarise(results, ignored, missing), ops };
+}
+
+/* ------------------------------------------------------------------ */
 /* Public API                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -1148,6 +1336,8 @@ function plan(kind: ImportKind, client: Client, parsed: ParsedCsv, opts: ImportO
   if (kind === "PRODUCTS") return planProducts(client, parsed, opts);
   if (kind === "PRICES") return planPrices(client, parsed);
   if (kind === "CUSTOMERS") return planCustomers(client, parsed);
+  if (kind === "ORDERS") return planOrders(client, parsed);
+  if (kind === "REVIEWS") return planReviews(client, parsed);
   return planStock(client, parsed, opts);
 }
 
@@ -1186,6 +1376,7 @@ export function templateRows(kind: ImportKind): { header: string[]; rows: string
   const header = specs.map((s) => s.label);
   if (kind === "PRODUCTS") return { header, rows: [specs.map((s) => s.example), specs.map((s) => s.example2 ?? "")] };
   if (kind === "PRICES") return { header: ["Product (not imported)", ...header], rows: [["Ragi Noodles · 200 g (example)", ...specs.map((s) => (s.key === "sku" ? "EXAMPLE-RAGI-200" : s.example))]] };
-  if (kind === "CUSTOMERS") return { header, rows: [] }; // no example row: a made-up number could be someone's real phone
+  if (kind === "CUSTOMERS" || kind === "ORDERS") return { header, rows: [] }; // no example row: a made-up number could be someone's real phone
+  if (kind === "REVIEWS") return { header, rows: [] };
   return { header, rows: [specs.map((s) => (s.key === "sku" ? "EXAMPLE-RAGI-200" : s.example))] };
 }

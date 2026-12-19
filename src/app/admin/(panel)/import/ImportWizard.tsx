@@ -19,6 +19,8 @@ const KIND_ICON: Record<ImportKind, { icon: string; tint: string }> = {
   PRICES: { icon: "rupee", tint: "bg-grain-100 text-grain-700" },
   STOCK: { icon: "layers", tint: "bg-sky-100 text-sky-800" },
   CUSTOMERS: { icon: "users", tint: "bg-rose-100 text-rose-800" },
+  ORDERS: { icon: "box", tint: "bg-violet-100 text-violet-800" },
+  REVIEWS: { icon: "star", tint: "bg-amber-100 text-amber-800" },
 };
 
 export function ImportWizard({ kinds, initial }: { kinds: KindView[]; initial: ImportKind }) {

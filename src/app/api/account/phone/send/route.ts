@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { currentUser, normalisePhone } from "@/lib/auth";
 import { notify } from "@/lib/notify";
-import { limitRequest } from "@/lib/rateLimit";
+import { limitRequestShared } from "@/lib/rateLimit";
 import { changePurpose, issueOtp, isOtpChannel, whatsappOtpAvailable } from "@/lib/otp";
 
 /** Change mobile number, step 1: send a code to the new number. */
 export async function POST(req: Request) {
-  const limited = limitRequest(req, "otpSend");
+  const limited = await limitRequestShared(req, "otpSend");
   if (limited) return limited;
   const u = await currentUser();
   if (!u || u.role !== "CUSTOMER") return NextResponse.json({ error: "Please log in again", code: "login_required" }, { status: 401 });

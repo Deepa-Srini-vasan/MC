@@ -21,7 +21,7 @@ export async function GET() {
   }
   const body = {
     ok: dbOk,
-    version: pkg.version,
+    version: process.env.APP_VERSION || pkg.version,
     time: new Date().toISOString(),
     database: { ok: dbOk, kind: isPostgres ? "postgresql" : "sqlite", ms: Date.now() - started },
     storage: storageMode(),

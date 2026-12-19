@@ -33,13 +33,15 @@ export async function recordAttempt(a: { phone: string; userId?: string | null; 
 export const MAX_FAILS = 5;
 export const LOCK_MINUTES = 15;
 /** Adds one failure; returns true if the account is now locked. */
-export async function addFailure(user: { id: string; failedLogins: number }) {
-  const fails = user.failedLogins + 1;
-  await db.user.update({
-    where: { id: user.id },
-    data: fails >= MAX_FAILS ? { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000) } : { failedLogins: fails },
+export async function addFailure(user: { id: string; failedLogins?: number }) {
+  // Counted in the database (atomic), so many wrong tries sent at the same moment can't slip past the limit.
+  const u = await db.user.update({ where: { id: user.id }, data: { failedLogins: { increment: 1 } }, select: { failedLogins: true } });
+  if (u.failedLogins < MAX_FAILS) return false;
+  await db.user.updateMany({
+    where: { id: user.id, failedLogins: { gte: MAX_FAILS } },
+    data: { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000) },
   });
-  return fails >= MAX_FAILS;
+  return true;
 }
 
 // ---------- "Waiting for the code" cookie ----------

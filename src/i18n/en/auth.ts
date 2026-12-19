@@ -36,6 +36,7 @@ const auth = {
   continue: "Continue",
   skip: "Skip for now",
   useEmail: "Log in with email & password instead",
+  whatsappOffers: "Send me offers and new products on WhatsApp (optional, stop anytime)",
   useMobile: "Log in with mobile number instead",
   passwordLabel: "Password",
   logIn: "Log in",

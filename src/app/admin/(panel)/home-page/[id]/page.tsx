@@ -42,7 +42,7 @@ export default async function EditHomeSection({ params, searchParams }: { params
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href={back.href} className="text-sm text-leaf-700 underline">← {back.label}</Link>
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">{name} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
+          <h1 className="flex flex-wrap items-center gap-2 page-title">{name} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
           <p className="text-sm text-ink-soft">{SECTION_INFO[row.type].label}: {SECTION_INFO[row.type].hint}</p>
         </div>
         <div className="flex flex-wrap gap-2">

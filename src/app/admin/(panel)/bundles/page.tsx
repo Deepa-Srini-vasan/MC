@@ -21,7 +21,7 @@ export default async function Bundles({ searchParams }: { searchParams: Promise<
     <div className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold"><Icon name="box" className="h-6 w-6" /> Build-a-box</h1>
+          <h1 className="flex items-center gap-2 page-title"><Icon name="box" className="h-6 w-6" /> Build-a-box</h1>
           <p className="text-sm text-ink-soft">Customers fill a box with packs they choose (e.g. “any 5 snacks for ₹499”). The box price is checked and applied in the cart; packs in a box don’t get automatic offers or coupons.</p>
         </div>
         <Link href="/admin/bundles/new" className="btn-primary">New box</Link>

@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
 import { readSession } from "@/lib/auth";
 import { invoiceOrderFor } from "@/lib/invoiceOrder";
 import { rupees } from "@/lib/money";

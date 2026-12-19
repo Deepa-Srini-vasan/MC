@@ -60,7 +60,7 @@ export default async function CodRisk({ searchParams }: { searchParams: Promise<
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">COD risk</h1>
+          <h1 className="page-title">COD risk</h1>
           <p className="text-sm text-ink-soft">Every cash-on-delivery order is scored 0–100 at checkout from the customer&apos;s history, the area&apos;s returns and the address.</p>
         </div>
         <Link href="/admin/settings" className="btn-ghost py-1.5">Change settings</Link>

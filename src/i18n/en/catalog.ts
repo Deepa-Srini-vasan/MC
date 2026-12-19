@@ -6,9 +6,13 @@ const catalog = {
     "no-maida": "No maida",
     "no-palm-oil": "No palm oil",
     "high-fibre": "High fibre",
-    kids: "Good for kids",
+    kids: "Kids (3–12 years)",
     "no-added-sugar": "No added sugar",
     "gluten-free": "Gluten free",
+    "age-toddlers": "Toddlers (1–3 years)",
+    "age-teens": "Teens",
+    "age-adults": "Adults",
+    "age-seniors": "Seniors (60+)",
   },
   /** Sort options (keys = sort param; "" = popular). */
   sort: {
@@ -61,6 +65,7 @@ const catalog = {
     count: { one: "{count} product", other: "{count} products" },
     millet: "Millet",
     diet: "Diet & benefits",
+    age: "Age group",
     price: "Price",
     packSize: "Pack size",
     more: "More",

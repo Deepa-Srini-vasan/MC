@@ -9,7 +9,7 @@
 import { INDIAN_STATES } from "./indianStates";
 
 export type ShippingRuleKind = "PINCODE" | "STATE";
-export type RuleLike = { id: string; name: string; kind: string; matches: string; feePaise: number; freeAbovePaise: number | null; codOff: boolean; active: boolean; createdAt?: Date; expressFeePaise?: number | null; expressEtaDays?: number | null };
+export type RuleLike = { id: string; name: string; kind: string; matches: string; feePaise: number; freeAbovePaise: number | null; codOff: boolean; noDelivery?: boolean; active: boolean; createdAt?: Date; expressFeePaise?: number | null; expressEtaDays?: number | null };
 
 export const RULE_LIMITS = { nameMax: 60, maxEntries: 300, maxRules: 100, maxFeePaise: 100_000 } as const;
 

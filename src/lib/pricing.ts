@@ -48,6 +48,8 @@ export type QuoteOffer = {
   /** Discount per cart line (variantId → paise), so GST can be worked out line by line. */
   lines: Record<string, number>;
   giftVariantId?: string;
+  /** Units discounted by an offer with a units cap. */
+  units?: number;
 };
 
 export type Quote = {
@@ -435,7 +437,7 @@ export async function quoteCart(
     codAllowed,
     problems,
     offerDiscountPaise,
-    offersApplied: offer.applied.map(({ id, name, label, type, discountPaise: d, lines: l, giftVariantId }) => ({ id, name, label, type, discountPaise: d, lines: l, ...(giftVariantId ? { giftVariantId } : {}) })),
+    offersApplied: offer.applied.map(({ id, name, label, type, discountPaise: d, lines: l, giftVariantId, units }) => ({ id, name, label, type, discountPaise: d, lines: l, ...(giftVariantId ? { giftVariantId } : {}), ...(units != null ? { units } : {}) })),
     freeGifts,
     offerNudges: offer.nudges.slice(0, 3),
     offerNote,

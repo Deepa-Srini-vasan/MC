@@ -9,6 +9,7 @@ CREATE TABLE "User" (
     "email" TEXT,
     "role" TEXT NOT NULL DEFAULT 'CUSTOMER',
     "password" TEXT,
+    "loginEmail" TEXT,
     "staffActive" BOOLEAN NOT NULL DEFAULT true,
     "mustChangePassword" BOOLEAN NOT NULL DEFAULT false,
     "passwordChangedAt" TIMESTAMP(3),
@@ -105,6 +106,9 @@ CREATE TABLE "Product" (
     "howToCook" TEXT,
     "storage" TEXT,
     "shelfLifeDays" INTEGER NOT NULL DEFAULT 180,
+    "countryOfOrigin" TEXT NOT NULL DEFAULT 'India',
+    "specSheetUrl" TEXT,
+    "labReportUrl" TEXT,
     "milletType" TEXT,
     "tags" TEXT NOT NULL DEFAULT '',
     "hsnCode" TEXT NOT NULL DEFAULT '1902',
@@ -326,7 +330,11 @@ CREATE TABLE "Order" (
     "landingRef" TEXT,
     "hasGclid" BOOLEAN NOT NULL DEFAULT false,
     "hasFbclid" BOOLEAN NOT NULL DEFAULT false,
+    "adMatch" TEXT,
+    "capiSentAt" TIMESTAMP(3),
     "deliveryMode" TEXT NOT NULL DEFAULT 'COURIER',
+    "advancePaise" INTEGER NOT NULL DEFAULT 0,
+    "express" BOOLEAN NOT NULL DEFAULT false,
     "slotDate" TEXT,
     "slotId" TEXT,
     "slotStartMin" INTEGER,
@@ -339,6 +347,7 @@ CREATE TABLE "Order" (
     "needsReschedule" BOOLEAN NOT NULL DEFAULT false,
     "reviewRequestedAt" TIMESTAMP(3),
     "reorderRemindedAt" TIMESTAMP(3),
+    "dueRemindedAt" TIMESTAMP(3),
     "payReminderAt" TIMESTAMP(3),
     "payLapsedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -426,6 +435,7 @@ CREATE TABLE "Review" (
     "approved" BOOLEAN NOT NULL DEFAULT false,
     "verifiedPurchase" BOOLEAN NOT NULL DEFAULT false,
     "pointsAwarded" BOOLEAN NOT NULL DEFAULT false,
+    "importedFrom" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Review_pkey" PRIMARY KEY ("id")
@@ -515,6 +525,9 @@ CREATE TABLE "ShippingRule" (
     "feePaise" INTEGER NOT NULL,
     "freeAbovePaise" INTEGER,
     "codOff" BOOLEAN NOT NULL DEFAULT false,
+    "noDelivery" BOOLEAN NOT NULL DEFAULT false,
+    "expressFeePaise" INTEGER,
+    "expressEtaDays" INTEGER,
     "active" BOOLEAN NOT NULL DEFAULT true,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -726,6 +739,8 @@ CREATE TABLE "Offer" (
     "priority" INTEGER NOT NULL DEFAULT 0,
     "usageLimit" INTEGER,
     "usedCount" INTEGER NOT NULL DEFAULT 0,
+    "maxUnits" INTEGER,
+    "unitsUsed" INTEGER NOT NULL DEFAULT 0,
     "startsAt" TIMESTAMP(3),
     "endsAt" TIMESTAMP(3),
     "isActive" BOOLEAN NOT NULL DEFAULT true,
@@ -1214,6 +1229,12 @@ CREATE TABLE "BusinessAccount" (
     "creditLimitPaise" INTEGER NOT NULL DEFAULT 0,
     "creditDays" INTEGER NOT NULL DEFAULT 0,
     "salesNotes" TEXT,
+    "salesContactName" TEXT,
+    "salesContactPhone" TEXT,
+    "gstLegalName" TEXT,
+    "gstTradeName" TEXT,
+    "gstStatus" TEXT,
+    "gstCheckedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "approvedAt" TIMESTAMP(3),
     "approvedBy" TEXT,
@@ -1316,6 +1337,7 @@ CREATE TABLE "Subscription" (
     "payMode" TEXT NOT NULL DEFAULT 'AUTOPAY',
     "mandateStatus" TEXT NOT NULL DEFAULT 'PENDING',
     "mandateRef" TEXT,
+    "rzpCustomerId" TEXT,
     "shipName" TEXT NOT NULL,
     "shipPhone" TEXT NOT NULL,
     "shipLine1" TEXT NOT NULL,
@@ -1427,8 +1449,25 @@ CREATE TABLE "ChatThread" (
     "closedAt" TIMESTAMP(3),
     "closedBy" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "ticketNo" INTEGER,
+    "category" TEXT NOT NULL DEFAULT 'GENERAL',
+    "priority" TEXT NOT NULL DEFAULT 'NORMAL',
+    "assigneeId" TEXT,
+    "orderNumber" TEXT,
+    "firstReplyAt" TIMESTAMP(3),
 
     CONSTRAINT "ChatThread_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ChatNote" (
+    "id" TEXT NOT NULL,
+    "threadId" TEXT NOT NULL,
+    "staffName" TEXT NOT NULL,
+    "body" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatNote_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -1691,8 +1730,155 @@ CREATE TABLE "PushMessage" (
     CONSTRAINT "PushMessage_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "LegacyOrder" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "number" TEXT NOT NULL,
+    "placedAt" TIMESTAMP(3) NOT NULL,
+    "totalPaise" INTEGER NOT NULL,
+    "status" TEXT,
+    "items" TEXT NOT NULL,
+    "source" TEXT NOT NULL DEFAULT 'Old store',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "LegacyOrder_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "RateHit" (
+    "key" TEXT NOT NULL,
+    "window" INTEGER NOT NULL,
+    "count" INTEGER NOT NULL DEFAULT 1,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "RateHit_pkey" PRIMARY KEY ("key","window")
+);
+
+-- CreateTable
+CREATE TABLE "BusinessSite" (
+    "id" TEXT NOT NULL,
+    "businessId" TEXT NOT NULL,
+    "label" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "phone" TEXT NOT NULL,
+    "line1" TEXT NOT NULL,
+    "line2" TEXT,
+    "city" TEXT NOT NULL,
+    "pincode" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "BusinessSite_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "NewsletterSubscriber" (
+    "id" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "token" TEXT NOT NULL,
+    "source" TEXT NOT NULL DEFAULT 'FOOTER',
+    "language" TEXT NOT NULL DEFAULT 'en',
+    "confirmedAt" TIMESTAMP(3),
+    "unsubscribedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "NewsletterSubscriber_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "LedgerAccount" (
+    "id" TEXT NOT NULL,
+    "code" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "nature" TEXT NOT NULL,
+    "group" TEXT NOT NULL,
+    "systemKey" TEXT,
+    "openingPaise" INTEGER NOT NULL DEFAULT 0,
+    "gstRatePct" INTEGER,
+    "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "notes" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "LedgerAccount_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Voucher" (
+    "id" TEXT NOT NULL,
+    "number" TEXT NOT NULL,
+    "type" TEXT NOT NULL,
+    "date" TIMESTAMP(3) NOT NULL,
+    "narration" TEXT NOT NULL,
+    "reference" TEXT,
+    "partyName" TEXT,
+    "partyGstin" TEXT,
+    "createdBy" TEXT NOT NULL,
+    "cancelledAt" TIMESTAMP(3),
+    "cancelledBy" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Voucher_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "VoucherLine" (
+    "id" TEXT NOT NULL,
+    "voucherId" TEXT NOT NULL,
+    "accountId" TEXT NOT NULL,
+    "debitPaise" INTEGER NOT NULL DEFAULT 0,
+    "creditPaise" INTEGER NOT NULL DEFAULT 0,
+    "party" TEXT,
+    "note" TEXT,
+
+    CONSTRAINT "VoucherLine_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "BooksSetting" (
+    "id" TEXT NOT NULL DEFAULT 'books',
+    "startDate" TIMESTAMP(3) NOT NULL,
+    "lockDate" TIMESTAMP(3),
+    "updatedBy" TEXT,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "BooksSetting_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "StockValue" (
+    "id" TEXT NOT NULL,
+    "date" TIMESTAMP(3) NOT NULL,
+    "valuePaise" INTEGER NOT NULL,
+    "source" TEXT NOT NULL DEFAULT 'MANUAL',
+    "note" TEXT,
+    "createdBy" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "StockValue_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "BankStatementLine" (
+    "id" TEXT NOT NULL,
+    "accountId" TEXT NOT NULL,
+    "date" TIMESTAMP(3) NOT NULL,
+    "description" TEXT NOT NULL,
+    "reference" TEXT,
+    "amountPaise" INTEGER NOT NULL,
+    "matchedKey" TEXT,
+    "importedBy" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "BankStatementLine_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "User_phone_key" ON "User"("phone");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_loginEmail_key" ON "User"("loginEmail");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "User_referralCode_key" ON "User"("referralCode");
@@ -1950,10 +2136,19 @@ CREATE INDEX "ConsentEvent_userId_createdAt_idx" ON "ConsentEvent"("userId", "cr
 CREATE UNIQUE INDEX "ChatThread_tokenHash_key" ON "ChatThread"("tokenHash");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "ChatThread_ticketNo_key" ON "ChatThread"("ticketNo");
+
+-- CreateIndex
 CREATE INDEX "ChatThread_status_lastMessageAt_idx" ON "ChatThread"("status", "lastMessageAt");
 
 -- CreateIndex
 CREATE INDEX "ChatThread_userId_idx" ON "ChatThread"("userId");
+
+-- CreateIndex
+CREATE INDEX "ChatThread_assigneeId_status_idx" ON "ChatThread"("assigneeId", "status");
+
+-- CreateIndex
+CREATE INDEX "ChatNote_threadId_createdAt_idx" ON "ChatNote"("threadId", "createdAt");
 
 -- CreateIndex
 CREATE INDEX "ChatMessage_threadId_createdAt_idx" ON "ChatMessage"("threadId", "createdAt");
@@ -2026,6 +2221,51 @@ CREATE INDEX "PushSubscription_userId_idx" ON "PushSubscription"("userId");
 
 -- CreateIndex
 CREATE INDEX "PushMessage_kind_createdAt_idx" ON "PushMessage"("kind", "createdAt");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "LegacyOrder_number_key" ON "LegacyOrder"("number");
+
+-- CreateIndex
+CREATE INDEX "LegacyOrder_userId_placedAt_idx" ON "LegacyOrder"("userId", "placedAt");
+
+-- CreateIndex
+CREATE INDEX "RateHit_expiresAt_idx" ON "RateHit"("expiresAt");
+
+-- CreateIndex
+CREATE INDEX "BusinessSite_businessId_idx" ON "BusinessSite"("businessId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "NewsletterSubscriber_email_key" ON "NewsletterSubscriber"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "NewsletterSubscriber_token_key" ON "NewsletterSubscriber"("token");
+
+-- CreateIndex
+CREATE INDEX "NewsletterSubscriber_confirmedAt_idx" ON "NewsletterSubscriber"("confirmedAt");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "LedgerAccount_code_key" ON "LedgerAccount"("code");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "LedgerAccount_systemKey_key" ON "LedgerAccount"("systemKey");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Voucher_number_key" ON "Voucher"("number");
+
+-- CreateIndex
+CREATE INDEX "Voucher_date_idx" ON "Voucher"("date");
+
+-- CreateIndex
+CREATE INDEX "VoucherLine_accountId_idx" ON "VoucherLine"("accountId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "StockValue_date_key" ON "StockValue"("date");
+
+-- CreateIndex
+CREATE INDEX "BankStatementLine_accountId_date_idx" ON "BankStatementLine"("accountId", "date");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "BankStatementLine_accountId_date_amountPaise_description_key" ON "BankStatementLine"("accountId", "date", "amountPaise", "description");
 
 -- AddForeignKey
 ALTER TABLE "User" ADD CONSTRAINT "User_referredById_fkey" FOREIGN KEY ("referredById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -2250,6 +2490,9 @@ ALTER TABLE "DataRequest" ADD CONSTRAINT "DataRequest_userId_fkey" FOREIGN KEY (
 ALTER TABLE "ConsentEvent" ADD CONSTRAINT "ConsentEvent_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "ChatNote" ADD CONSTRAINT "ChatNote_threadId_fkey" FOREIGN KEY ("threadId") REFERENCES "ChatThread"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "ChatMessage" ADD CONSTRAINT "ChatMessage_threadId_fkey" FOREIGN KEY ("threadId") REFERENCES "ChatThread"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -2287,3 +2530,18 @@ ALTER TABLE "ProductChange" ADD CONSTRAINT "ProductChange_productId_fkey" FOREIG
 
 -- AddForeignKey
 ALTER TABLE "ProductVideo" ADD CONSTRAINT "ProductVideo_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "LegacyOrder" ADD CONSTRAINT "LegacyOrder_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "BusinessSite" ADD CONSTRAINT "BusinessSite_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "BusinessAccount"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "VoucherLine" ADD CONSTRAINT "VoucherLine_voucherId_fkey" FOREIGN KEY ("voucherId") REFERENCES "Voucher"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "VoucherLine" ADD CONSTRAINT "VoucherLine_accountId_fkey" FOREIGN KEY ("accountId") REFERENCES "LedgerAccount"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "BankStatementLine" ADD CONSTRAINT "BankStatementLine_accountId_fkey" FOREIGN KEY ("accountId") REFERENCES "LedgerAccount"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

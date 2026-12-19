@@ -297,9 +297,9 @@ export async function duplicateProduct(_prev: Result, fd: FormData): Promise<Res
         tierPrices: { create: v.tierPrices.map((t) => ({ tier: t.tier, pricePaise: t.pricePaise })) },
       });
     }
-    /* eslint-disable @typescript-eslint/no-unused-vars */
+     
     const { id: _id, createdAt: _c, updatedAt: _u, variants: _v, ...fields } = p;
-    /* eslint-enable @typescript-eslint/no-unused-vars */
+     
     const copy = await db.product.create({
       data: { ...fields, slug, name: `${p.name} (copy)`, isActive: false, isBestSeller: false, variants: { create: variants } },
     });

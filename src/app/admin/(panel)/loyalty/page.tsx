@@ -45,7 +45,7 @@ export default async function LoyaltyPage() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Loyalty tiers</h1>
+          <h1 className="page-title">Loyalty tiers</h1>
           <p className="text-sm text-ink-soft">Tiers come from each customer&apos;s delivered retail spend in the last 12 months (refunds taken off). They update on delivery, on refund and every night, so tiers drop as old orders age out.</p>
         </div>
         <InvForm action={recalculateAllTiers} submitLabel="Recalculate all now" pendingLabel="Recalculating…" buttonClass="btn-ghost" className="flex flex-wrap items-center gap-2" />
@@ -88,13 +88,13 @@ export default async function LoyaltyPage() {
         </table>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
         <section className="card overflow-x-auto" aria-labelledby="close-h">
           <div className="px-5 pt-5">
             <h2 id="close-h" className="font-bold">Close to the next tier</h2>
             <p className="text-xs text-ink-soft">Within {CLOSE_PCT}% of the next tier&apos;s spend. Good people to send an offer to.</p>
           </div>
-          <table className="mt-3 w-full min-w-[480px] text-sm">
+          <table className="mt-3 w-full min-w-[460px] text-sm">
             <thead className="border-b border-line text-left text-xs uppercase text-ink-soft">
               <tr><th className="px-5 py-2">Customer</th><th>Now</th><th className="text-right">Spend</th><th className="px-5 text-right">Needs</th></tr>
             </thead>

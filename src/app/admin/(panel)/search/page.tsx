@@ -49,7 +49,7 @@ export default async function AdminSearch({ searchParams }: { searchParams: Prom
   return (
     <div className="grid max-w-4xl gap-5">
       <div>
-        <h1 className="text-2xl">Search</h1>
+        <h1 className="page-title">Search</h1>
         <p className="text-sm text-ink-soft">{q.length < 2 ? "Type at least 2 letters in the search box above." : `${total} result${total === 1 ? "" : "s"} for “${q}”`}</p>
       </div>
       {q.length >= 2 && (

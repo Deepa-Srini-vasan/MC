@@ -29,7 +29,11 @@ function useDismiss(open: boolean, close: () => void) {
   return ref;
 }
 
-export function TopBar({ alerts, avatar, canSearch }: { alerts: AdminAlert[]; avatar: Me; canSearch: boolean }) {
+/**
+ * bellIcon: the storefront's 3D bell picture (public/brand/icons/ui-bell.webp, client artwork) when it
+ * exists, so admin and store share one bell; otherwise the plain line bell.
+ */
+export function TopBar({ alerts, avatar, canSearch, bellIcon }: { alerts: AdminAlert[]; avatar: Me; canSearch: boolean; bellIcon?: string | null }) {
   const [bell, setBell] = useState(false);
   const [menu, setMenu] = useState(false);
   const bellRef = useDismiss(bell, () => setBell(false));
@@ -77,7 +81,10 @@ export function TopBar({ alerts, avatar, canSearch }: { alerts: AdminAlert[]; av
       <div className="ml-auto flex items-center gap-3">
         <div ref={bellRef} className="relative">
           <button type="button" onClick={() => setBell((o) => !o)} aria-expanded={bell} aria-label={total ? `Alerts: ${total} waiting` : "Alerts: nothing waiting"} className={`${round} relative`}>
-            <Icon name="bell" className="h-[22px] w-[22px]" />
+            {bellIcon ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={bellIcon} alt="" aria-hidden className="h-[30px] w-[30px] object-contain" />
+            ) : <Icon name="bell" className="h-[22px] w-[22px]" />}
             {total > 0 && <span className="absolute right-3 top-2.5 h-2.5 w-2.5 rounded-full bg-[#ef3f4a] ring-2 ring-white" aria-hidden />}
           </button>
           {bell && (

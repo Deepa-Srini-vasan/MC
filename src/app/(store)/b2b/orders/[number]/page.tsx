@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { rupees } from "@/lib/money";
 import { ORDER_STATUS_LABEL } from "@/lib/orders";
-import { requireApprovedBusiness, B2B_PAYMENT_LABEL } from "@/lib/b2b";
+import { requireApprovedBusiness, B2B_PAYMENT_LABEL, orderBalance } from "@/lib/b2b";
 import { OrderTimeline } from "@/components/OrderTimeline";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
@@ -16,10 +16,10 @@ export default async function B2BOrderDetail({ params }: { params: Promise<{ num
   const { number } = await params;
   const o = await db.order.findFirst({
     where: { number, businessId: b.id },
-    include: { items: true, events: { orderBy: { createdAt: "asc" } }, payments: { orderBy: { receivedAt: "asc" } } },
+    include: { items: true, events: { orderBy: { createdAt: "asc" } }, payments: { orderBy: { receivedAt: "asc" } }, creditNotes: { select: { totalPaise: true } } },
   });
   if (!o) notFound();
-  const balance = o.totalPaise - o.amountPaidPaise;
+  const balance = orderBalance(o);
   const [t, locale, legal] = await Promise.all([getT(), getLocale(), getStoreLegal()]);
   // Shown to buyers paying by bank transfer; edited in Admin → Store info & banner → Legal & bank details.
   const BANK = { name: legal.bankAccountName || LEGAL_ENTITY, account: legal.bankAccount || "[to be added]", ifsc: legal.bankIfsc || "[to be added]", bank: legal.bankName || "[to be added]" };

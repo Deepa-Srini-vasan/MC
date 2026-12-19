@@ -26,7 +26,7 @@ export default async function Transfers({ searchParams }: { searchParams: Promis
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href="/admin/warehouses" className="text-sm text-leaf-700 underline">← Warehouses</Link>
-          <h1 className="text-2xl font-bold">Stock transfers</h1>
+          <h1 className="page-title">Stock transfers</h1>
           <p className="mt-1 text-sm text-ink-soft">Draft → dispatched (stock leaves and is off sale while in transit) → received (stock is on sale in the new warehouse).</p>
         </div>
         {warehouseCount > 1 ? <Link href="/admin/warehouses/transfers/new" className="btn-primary">New transfer</Link> : <p className="text-sm text-ink-soft">Add a second warehouse to transfer stock.</p>}

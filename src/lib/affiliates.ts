@@ -63,7 +63,10 @@ export async function syncAffiliateCommissions(now = new Date()) {
       where: { id: c.id, status: "PENDING" },
       data: { status: next.status, basePaise: next.basePaise, amountPaise: next.amountPaise, voidReason: next.voidReason ?? null, approvedAt: next.status === "APPROVED" ? now : null },
     });
-    if (r.count) next.status === "APPROVED" ? approved++ : voided++;
+    if (r.count) {
+      if (next.status === "APPROVED") approved++;
+      else voided++;
+    }
   }
   return { approved, voided };
 }

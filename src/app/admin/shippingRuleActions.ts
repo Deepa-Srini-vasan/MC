@@ -23,8 +23,8 @@ const rupeesToPaise = (v: FormDataEntryValue | null) => {
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN;
 };
 
-const describe = (r: { kind: string; matches: string; feePaise: number; freeAbovePaise: number | null; codOff: boolean; active: boolean; expressFeePaise?: number | null; expressEtaDays?: number | null }) =>
-  `${r.kind === "PINCODE" ? "pincodes" : "states"} ${r.matches.split("\n").slice(0, 6).join(", ")}${r.matches.split("\n").length > 6 ? "…" : ""}; fee ${rupees(r.feePaise)}; free ${r.freeAbovePaise === null ? "at the usual value" : `from ${rupees(r.freeAbovePaise)}`}; COD ${r.codOff ? "off" : "on"}${r.expressFeePaise != null ? `; express +${rupees(r.expressFeePaise)}${r.expressEtaDays ? ` (${r.expressEtaDays} d)` : ""}` : ""}${r.active ? "" : "; paused"}`;
+const describe = (r: { kind: string; matches: string; feePaise: number; freeAbovePaise: number | null; codOff: boolean; noDelivery?: boolean; active: boolean; expressFeePaise?: number | null; expressEtaDays?: number | null }) =>
+  `${r.kind === "PINCODE" ? "pincodes" : "states"} ${r.matches.split("\n").slice(0, 6).join(", ")}${r.matches.split("\n").length > 6 ? "…" : ""}; fee ${rupees(r.feePaise)}; free ${r.freeAbovePaise === null ? "at the usual value" : `from ${rupees(r.freeAbovePaise)}`}; COD ${r.codOff ? "off" : "on"}${r.expressFeePaise != null ? `; express +${rupees(r.expressFeePaise)}${r.expressEtaDays ? ` (${r.expressEtaDays} d)` : ""}` : ""}${r.noDelivery ? "; NO DELIVERY" : ""}${r.active ? "" : "; paused"}`;
 
 const refresh = () => revalidatePath("/admin/shipping");
 
@@ -48,7 +48,7 @@ export async function saveShippingRule(_prev: FormResult, fd: FormData): Promise
   const daysRaw = String(fd.get("expressDays") ?? "").trim();
   const expressEtaDays = expressFeePaise === null || !daysRaw ? null : Number(daysRaw);
   if (expressEtaDays !== null && !(Number.isInteger(expressEtaDays) && expressEtaDays >= 1 && expressEtaDays <= 10)) return { error: "Express days: a whole number from 1 to 10." };
-  const data = { name, kind, matches: parsed.entries.join("\n"), feePaise, freeAbovePaise, codOff: fd.get("codOff") === "on", active: fd.get("active") === "on", expressFeePaise, expressEtaDays };
+  const data = { name, kind, matches: parsed.entries.join("\n"), feePaise, freeAbovePaise, codOff: fd.get("codOff") === "on", noDelivery: fd.get("noDelivery") === "on", active: fd.get("active") === "on", expressFeePaise, expressEtaDays };
 
   if (id) {
     const before = await db.shippingRule.findUnique({ where: { id } });

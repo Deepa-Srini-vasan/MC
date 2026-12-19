@@ -14,7 +14,7 @@ export default async function NewArticle({ searchParams }: { searchParams: Promi
     <div className="grid max-w-5xl gap-6">
       <div>
         <Link href="/admin/articles" className="text-sm text-leaf-700 underline">← Recipes & blog</Link>
-        <h1 className="text-2xl font-bold">New recipe or article</h1>
+        <h1 className="page-title">New recipe or article</h1>
       </div>
       <ArticleForm
         library={await pickerAssets()}

@@ -55,7 +55,7 @@ export default async function QuoteDetail({ params }: { params: Promise<{ number
       </section>
       {q.buyerNote && <p className="text-sm"><b>{t("b2b.quotes.yourNote")}</b> {q.buyerNote}</p>}
       {q.salesNote && <p className="text-sm"><b>{t("b2b.quotes.salesNote")}</b> {q.salesNote}</p>}
-      {priced && q.status !== "DECLINED" && q.status !== "EXPIRED" && <a href={`/proforma/${q.number}`} target="_blank" className="btn-ghost justify-self-start">{t("b2b.quotes.proforma")}</a>}
+      {priced && q.status !== "DECLINED" && q.status !== "EXPIRED" && <span className="flex flex-wrap gap-2"><a href={`/proforma/${q.number}`} target="_blank" className="btn-ghost">{t("b2b.quotes.proforma")}</a><a href={`/proforma/${q.number}/pdf`} className="btn-ghost" download>{t("b2b.quotes.proformaPdf")}</a></span>}
       {q.status === "SENT" && canOrder(b) && <QuoteActions number={q.number} creditDays={b.creditDays} />}
       {q.order && <Link href={`/b2b/orders/${q.order.number}`} className="btn-primary justify-self-start">{t("b2b.quotes.viewOrder", { number: q.order.number })}</Link>}
     </div>

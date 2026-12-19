@@ -23,7 +23,7 @@ import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 import { localizeProducts } from "@/lib/translate";
 import { rich } from "./rich";
-import { UI_ICONS, categoryIcon } from "@/lib/categoryIcons";
+import { AccountIcon, orderIconName, type AccountIconName } from "@/lib/accountIcons";
 
 /** The customer's 6 most-ordered products (by units), each with the pack they buy most, or another pack still on sale. */
 async function mostOrdered(userId: string): Promise<BuyAgainItem[]> {
@@ -90,192 +90,226 @@ export default async function AccountPage() {
   const pendingDeletion = await db.dataRequest.findFirst({ where: { userId: user.id, type: "DELETION", status: "SCHEDULED" }, select: { scheduledFor: true } });
   const shareText = t("account.dash.shareText", { code: referralCode, amount: settings.referralFriendDiscountPaise / 100, url: process.env.SITE_URL || "https://milletsclub.in" });
   const returns = await db.returnRequest.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 10, include: { order: { select: { number: true } } } });
-  const [orders, addresses, buyAgain] = await Promise.all([
+  const [orders, addresses, buyAgain, legacyOrders] = await Promise.all([
     db.order.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, include: { items: { select: { productName: true, qty: true } } } }),
     db.address.findMany({ where: { userId: user.id } }),
     mostOrdered(user.id),
+    db.legacyOrder.findMany({ where: { userId: user.id }, orderBy: { placedAt: "desc" }, take: 50 }),
   ]);
   const tierPct = tierEarnPct(user.loyaltyTier, settings);
   const earnPct = Math.round((settings.loyaltyEarnPct * tierPct) / 10) / 10;
   const tierName = t.dyn(`account.tier.names.${user.loyaltyTier}`, undefined, user.loyaltyTier.charAt(0) + user.loyaltyTier.slice(1).toLowerCase());
   const first = user.name?.trim().split(/\s+/)[0];
   const initial = (user.name?.trim()[0] ?? "★").toUpperCase();
-  const shortcuts = [
-    { href: "#orders", icon: UI_ICONS.box, label: t("account.dash.myOrders") },
-    { href: "/account/wishlist", icon: UI_ICONS.heart, label: t("account.meta.wishlist") },
-    { href: "/account/addresses", icon: UI_ICONS.home, label: t("account.dash.savedAddresses") },
-    { href: "/account/subscriptions", icon: categoryIcon("all") ?? UI_ICONS.box, label: t("account.meta.subscriptions") },
-    { href: "/account/profile", icon: UI_ICONS.account, label: t("account.dash.editProfile") },
-  ];
   const stats = [
-    { label: t("account.dash.statOrders"), value: String(orders.length), icon: undefined as string | undefined },
-    { label: t("account.dash.points"), value: String(balance) },
-    { label: t("account.dash.statTier"), value: tierName, icon: "/brand/icons/badge-crown.webp" },
-    { label: t("account.dash.statSubs"), value: String(activeSubs) },
+    { label: t("account.dash.statOrders"), value: String(orders.length), icon: "stat-orders" as AccountIconName },
+    { label: t("account.dash.points"), value: String(balance), icon: "stat-points" as AccountIconName },
+    { label: t("account.dash.statTier"), value: tierName, icon: "stat-tier" as AccountIconName },
+    { label: t("account.dash.statSubs"), value: String(activeSubs), icon: "stat-subs" as AccountIconName },
   ];
   const panel = "rounded-[22px] bg-white p-5 shadow-[0_10px_22px_-14px_rgba(40,32,20,.35),0_2px_0_rgba(40,32,20,.05)]";
+  // Side menu: in-page sections first, then the account's own pages.
+  const menu = [
+    { href: "#orders", icon: "orders" as AccountIconName, label: t("account.dash.myOrders"), note: orders.length ? String(orders.length) : "" },
+    { href: "#rewards", icon: "rewards" as AccountIconName, label: t("account.dash.rewards"), note: String(balance) },
+    { href: "/account/wishlist", icon: "wishlist" as AccountIconName, label: t("account.meta.wishlist"), note: "" },
+    { href: "/account/addresses", icon: "addresses" as AccountIconName, label: t("account.dash.savedAddresses"), note: addresses.length ? String(addresses.length) : "" },
+    { href: "/account/subscriptions", icon: "subscriptions" as AccountIconName, label: t("account.meta.subscriptions"), note: activeSubs ? String(activeSubs) : "" },
+    { href: "/account/profile", icon: "profile" as AccountIconName, label: t("account.dash.editProfile"), note: "" },
+  ];
+  // Cards that come from other components use .card; give them the same soft look as the panels here.
+  const cardLook = "[&_.card]:rounded-[22px] [&_.card]:border-0 [&_.card]:shadow-[0_10px_22px_-14px_rgba(40,32,20,.35),0_2px_0_rgba(40,32,20,.05)]";
   return (
-    <div className="wrap grid gap-6 py-8 sm:py-10">
-      {/* Greeting banner */}
-      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-leaf-800 to-leaf-600 p-5 text-white sm:p-8">
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-grain-500/20" />
-        <div className="relative flex flex-wrap items-center gap-4">
-          <span aria-hidden className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-grain-500 text-2xl font-bold text-ink shadow-lg sm:h-20 sm:w-20 sm:text-3xl">{initial}</span>
-          <div className="grid min-w-0 flex-1 gap-0.5">
-            <h1 className="break-words text-2xl font-bold sm:text-3xl">{first ? t("account.dash.hello", { name: first }) : t("account.dash.helloGuest")}</h1>
-            <p className="tnum break-all text-sm text-white/80">+91 {user.phone}{user.email ? ` · ${user.email}` : ""}</p>
+    <div className="wrap grid grid-cols-1 gap-6 py-8 sm:py-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
+      {/* ---------- Left: profile card + menu (sticky on desktop) ---------- */}
+      <aside className="grid min-w-0 grid-cols-1 gap-4 lg:sticky lg:top-28">
+        <section className={`${panel} relative grid gap-3 overflow-hidden`}>
+          <div aria-hidden className="absolute inset-x-0 top-0 h-14 bg-gradient-to-br from-leaf-800 to-leaf-600" />
+          <div className="relative flex items-end gap-3 pt-4">
+            <span aria-hidden className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-grain-500 text-2xl font-bold text-ink ring-4 ring-white shadow-lg">{initial}</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-grain-50 px-2.5 py-1 text-xs font-bold text-grain-700 ring-1 ring-grain-100">
+              <AccountIcon name="tier" className="h-4 w-4" />{tierName}
+            </span>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/account/profile" className="rounded-full bg-white px-4 py-2 text-sm font-bold text-leaf-800 hover:bg-grain-50">{t("account.dash.editProfile")}</Link>
-            <form action="/api/auth/logout" method="post"><button className="rounded-full border border-white/50 px-4 py-2 text-sm font-bold text-white hover:bg-white/10">{t("account.dash.logOut")}</button></form>
+          <div className="grid min-w-0 gap-0.5">
+            <h1 className="break-words text-2xl font-bold">{first ? t("account.dash.hello", { name: first }) : t("account.dash.helloGuest")}</h1>
+            <p className="tnum break-all text-sm text-ink-soft">+91 {user.phone}{user.email ? <><br />{user.email}</> : null}</p>
           </div>
-        </div>
-        <dl className="relative mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-          {stats.map((s) => (
-            <div key={s.label} className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-white/70">{s.label}</dt>
-              <dd className="tnum mt-0.5 flex items-center gap-1.5 truncate text-xl font-bold sm:text-2xl">
-                {s.icon && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={s.icon} alt="" className="h-7 w-7 shrink-0 object-contain" />
-                )}
+        </section>
+
+        <nav aria-label={t("account.backToAccount")} className={`${panel} !p-2`}>
+          <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
+            {menu.map((m) => (
+              <li key={m.href} className="min-w-0">
+                <Link href={m.href} className="group flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-semibold hover:bg-leaf-50">
+                  <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#fdf6e9]">
+                    <AccountIcon name={m.icon} className="h-6 w-6 transition group-hover:scale-110" />
+                  </span>
+                  <span className="min-w-0 flex-1 leading-tight">{m.label}</span>
+                  {m.note && <span className="tnum hidden rounded-full bg-leaf-100 px-2 py-0.5 text-xs font-bold text-leaf-800 lg:inline">{m.note}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-1 hidden gap-1 border-t border-line pt-2 lg:grid">
+            <Link href="/account/privacy" className="flex items-center gap-2 rounded-2xl px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-leaf-50 hover:text-ink"><AccountIcon name="privacy" className="h-5 w-5" />{t("privacy.linkFromAccount")}</Link>
+            <form action="/api/auth/logout" method="post"><button className="flex w-full items-center gap-2 rounded-2xl px-3 py-2 text-left text-sm font-semibold text-red-700 hover:bg-red-50"><AccountIcon name="logout" className="h-5 w-5" />{t("account.dash.logOut")}</button></form>
+          </div>
+        </nav>
+      </aside>
+
+      {/* ---------- Right: everything else ---------- */}
+      <div className="grid min-w-0 grid-cols-1 gap-6">
+        {/* Quick numbers */}
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {stats.map((s, i) => (
+            <div key={s.label} className={`${panel} !px-4 !py-4 ${i === 0 ? "!bg-gradient-to-br !from-leaf-800 !to-leaf-600 text-white" : ""}`}>
+              <dt className={`text-xs font-semibold uppercase tracking-wide ${i === 0 ? "text-white/75" : "text-ink-soft"}`}>{s.label}</dt>
+              <dd className="tnum mt-1 flex items-center gap-1.5 truncate text-2xl font-bold">
+                <AccountIcon name={s.icon} className="h-7 w-7" />
                 {s.value}
               </dd>
             </div>
           ))}
         </dl>
-      </section>
 
-      {/* Shortcuts */}
-      <nav aria-label={t("account.backToAccount")} className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-        {shortcuts.map((s) => (
-          <Link key={s.href} href={s.href} className={`${panel} group grid justify-items-center gap-2 !p-3 text-center text-sm font-semibold transition hover:-translate-y-0.5 sm:!p-4`}>
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#fdf6e9]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.icon} alt="" className="h-9 w-9 object-contain transition group-hover:scale-110" />
-            </span>
-            <span className="leading-tight">{s.label}</span>
+        {(!user.birthday || !user.email) && (
+          <Link href="/account/profile" className="rounded-2xl bg-grain-50 px-4 py-3 text-sm font-semibold text-grain-700 ring-1 ring-grain-100 hover:bg-grain-100">
+            {!user.birthday ? t("account.dash.addBirthday", { points: settings.birthdayPoints }) : t("account.dash.addEmail")}
           </Link>
-        ))}
-      </nav>
+        )}
 
-      {(!user.birthday || !user.email) && (
-        <Link href="/account/profile" className="rounded-2xl bg-grain-50 px-4 py-3 text-sm font-semibold text-grain-700 ring-1 ring-grain-100 hover:bg-grain-100">
-          {!user.birthday ? t("account.dash.addBirthday", { points: settings.birthdayPoints }) : t("account.dash.addEmail")}
-        </Link>
-      )}
-
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <section id="orders" className="grid min-w-0 scroll-mt-24 content-start gap-4">
-          {buyAgain.length > 0 && (
-            <section aria-labelledby="buy-again-h" className={`${panel} grid gap-3`}>
-              <h2 id="buy-again-h" className="text-xl font-bold">{t("account.dash.buyAgain")}</h2>
-              <BuyAgainRow items={buyAgain} />
-            </section>
+        {/* Orders */}
+        <section id="orders" className={`${panel} grid scroll-mt-28 gap-3`}>
+          <h2 className="flex items-center gap-2 text-xl font-bold"><AccountIcon name="orders" className="h-7 w-7" />{t("account.dash.myOrders")}</h2>
+          {orders.length === 0 && legacyOrders.length === 0 && (
+            <div className="grid justify-items-start gap-3 py-2"><p className="text-ink-soft">{t("account.dash.noOrders")}</p><Link href="/c/all" className="btn-primary">{t("account.dash.startShopping")}</Link></div>
           )}
-          <div className={`${panel} grid gap-3`}>
-            <h2 className="text-xl font-bold">{t("account.dash.myOrders")}</h2>
-            {orders.length === 0 && (
-              <div className="grid justify-items-start gap-3 py-2"><p className="text-ink-soft">{t("account.dash.noOrders")}</p><Link href="/c/all" className="btn-primary">{t("account.dash.startShopping")}</Link></div>
-            )}
-            <ul className="grid gap-3">
-              {orders.map((o) => (
-                <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-4 transition hover:border-leaf-500 hover:bg-leaf-50/40">
-                  <Link href={`/order/${o.number}`} className="flex min-w-0 flex-1 items-center gap-3">
-                    <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#fdf6e9]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={UI_ICONS.box} alt="" className="h-7 w-7" />
-                    </span>
-                    <span className="grid min-w-0 gap-0.5">
-                      <b>{o.number}</b>
-                      <span className="break-words text-xs text-ink-soft">{formatDate(o.createdAt, locale)} · {o.items.map((i) => `${i.productName} × ${i.qty}`).join(", ")}</span>
-                    </span>
-                  </Link>
-                  <span className="flex flex-wrap items-center gap-3">
-                    <span className="pill bg-leaf-100 text-leaf-800">{t.dyn(`order.status.${o.status}`, undefined, ORDER_STATUS_LABEL[o.status] ?? o.status)}</span>
-                    <span className="tnum font-semibold">{rupees(o.totalPaise)}</span>
-                    <ReorderButton number={o.number} className="btn-ghost rounded-full px-3 py-1.5" />
-                    {!cancelBlock(o, settings.customerCancelOn === 1) && <Link href={`/order/${o.number}/cancel`} className="btn-ghost rounded-full px-3 py-1.5 text-red-700">{t("order.page.cancelOrder")}</Link>}
+          <ul className="grid gap-3">
+            {orders.map((o) => (
+              <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-4 transition hover:border-leaf-500 hover:bg-leaf-50/40">
+                <Link href={`/order/${o.number}`} className="flex min-w-0 flex-1 basis-64 items-center gap-3">
+                  <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#fdf6e9]">
+                    <AccountIcon name={orderIconName(o.status)} className="h-7 w-7" />
                   </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          {returns.length > 0 && (
-            <div className={`${panel} grid gap-3`}>
-              <h2 className="text-xl font-bold">{t("account.dash.returnsTitle")}</h2>
-              <ul className="grid gap-3">
-                {returns.map((r) => (
-                  <li key={r.id}>
-                    <Link href={`/order/${r.order.number}#returns`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-4 hover:border-leaf-500">
-                      <span className="grid min-w-0 gap-0.5">
-                        <b>{r.number}</b>
-                        <span className="text-xs text-ink-soft">{t("account.dash.returnMeta", { type: t.dyn(`order.returnType.${r.type}`, undefined, RETURN_TYPE_LABEL[r.type] ?? r.type), number: r.order.number, date: formatDate(r.createdAt, locale) })}</span>
-                      </span>
-                      <span className="pill bg-leaf-100 text-leaf-800">{t.dyn(`order.returnStatus.${r.status}`, undefined, RETURN_STATUS_LABEL[r.status] ?? r.status)}</span>
-                    </Link>
+                  <span className="grid min-w-0 gap-0.5">
+                    <span className="flex flex-wrap items-center gap-2"><b>{o.number}</b><span className="pill bg-leaf-100 text-leaf-800">{t.dyn(`order.status.${o.status}`, undefined, ORDER_STATUS_LABEL[o.status] ?? o.status)}</span></span>
+                    <span className="break-words text-xs text-ink-soft">{formatDate(o.createdAt, locale)} · {o.items.map((i) => `${i.productName} × ${i.qty}`).join(", ")}</span>
+                  </span>
+                </Link>
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="tnum mr-1 font-bold">{rupees(o.totalPaise)}</span>
+                  <ReorderButton number={o.number} className="btn-ghost rounded-full px-3 py-1.5" />
+                  {!cancelBlock(o, settings.customerCancelOn === 1) && <Link href={`/order/${o.number}/cancel`} className="btn-ghost rounded-full px-3 py-1.5 text-red-700">{t("order.page.cancelOrder")}</Link>}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {legacyOrders.length > 0 && (
+            <details className="rounded-2xl border border-line p-4">
+              <summary className="cursor-pointer font-semibold">{t("account.dash.oldOrders", { n: legacyOrders.length })}</summary>
+              <ul className="mt-3 grid gap-2 text-sm">
+                {legacyOrders.map((o) => (
+                  <li key={o.id} className="flex flex-wrap justify-between gap-2 border-t border-line pt-2">
+                    <span className="min-w-0"><b>{o.number}</b> <span className="text-xs text-ink-soft">· {formatDate(o.placedAt, locale)}{o.items ? ` · ${o.items}` : ""}</span></span>
+                    <span className="tnum font-semibold">{rupees(o.totalPaise)}</span>
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           )}
         </section>
 
-        <aside className="grid min-w-0 content-start gap-4 [&_.card]:rounded-[22px] [&_.card]:border-0 [&_.card]:shadow-[0_10px_22px_-14px_rgba(40,32,20,.35),0_2px_0_rgba(40,32,20,.05)]">
-          <h2 className="sr-only">{t("account.dash.rewards")}</h2>
-          <div className={`${panel} grid gap-2 bg-gradient-to-br from-grain-50 to-white`}>
-            <span className="text-xs font-semibold uppercase tracking-wide text-ink-soft">{t("account.dash.points")}</span>
-            <span className="tnum text-4xl font-bold text-leaf-800">{balance}</span>
-            <span className="text-sm text-ink-soft">{t("account.dash.pointsWorth", { balance, pct: settings.loyaltyMaxRedeemPct })}</span>
-            {expiring.points > 0 && <span className="text-xs font-semibold text-grain-700">{t("account.dash.pointsExpire", { points: expiring.points, date: expiring.from ? formatDate(expiring.from, locale) : "" })}</span>}
-            <span className="text-xs text-ink-faint">{tierPct > 100 ? t("account.dash.earnTier", { pct: earnPct, mult: tierPct / 100, tier: tierName }) : t("account.dash.earn", { pct: earnPct })}</span>
-            {history.length > 0 && (
-              <ul className="mt-1 grid gap-1 border-t border-line pt-2 text-xs">
-                {history.map((h) => (
-                  <li key={h.id} className="flex justify-between gap-2"><span className="text-ink-soft">{h.note ?? h.type}</span><span className={`tnum font-semibold ${h.points < 0 ? "text-ink-soft" : "text-leaf-700"}`}>{h.points > 0 ? "+" : ""}{h.points}</span></li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <WalletCard userId={user.id} />
-          <TierCard userId={user.id} />
-          <div className={`${panel} grid gap-2`}>
-            <span className="text-xs font-semibold uppercase tracking-wide text-ink-soft">{t("account.dash.refer")}</span>
-            <p className="text-sm">{rich(t("account.dash.referText"), {
-              off: <b>{t("account.dash.referOff", { amount: settings.referralFriendDiscountPaise / 100 })}</b>,
-              points: <b>{t("account.dash.referPoints", { count: settings.referrerRewardPoints })}</b>,
-            })}</p>
-            <div className="flex flex-wrap items-center gap-2"><span className="rounded-lg border border-dashed border-leaf-500 bg-leaf-50 px-3 py-1.5 font-mono font-bold tracking-wider">{referralCode}</span><CopyButton text={shareText} /></div>
-            {referred > 0 && <span className="text-xs text-ink-soft">{t("account.dash.friendsJoined", { count: referred })}</span>}
-          </div>
-          <div className={`${panel} grid gap-3`}>
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="font-bold">{t("account.dash.savedAddresses")}</h2>
-              <Link href="/account/addresses" className="shrink-0 text-sm font-bold text-leaf-700 underline">{t("account.dash.manage")}</Link>
+        {buyAgain.length > 0 && (
+          <section aria-labelledby="buy-again-h" className={`${panel} grid gap-3`}>
+            <h2 id="buy-again-h" className="flex items-center gap-2 text-xl font-bold"><AccountIcon name="buy-again" className="h-7 w-7" />{t("account.dash.buyAgain")}</h2>
+            <BuyAgainRow items={buyAgain} />
+          </section>
+        )}
+
+        {returns.length > 0 && (
+          <section className={`${panel} grid gap-3`}>
+            <h2 className="flex items-center gap-2 text-xl font-bold"><AccountIcon name="returns" className="h-7 w-7" />{t("account.dash.returnsTitle")}</h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {returns.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/order/${r.order.number}#returns`} className="flex h-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-4 hover:border-leaf-500">
+                    <span className="grid min-w-0 gap-0.5">
+                      <b>{r.number}</b>
+                      <span className="text-xs text-ink-soft">{t("account.dash.returnMeta", { type: t.dyn(`order.returnType.${r.type}`, undefined, RETURN_TYPE_LABEL[r.type] ?? r.type), number: r.order.number, date: formatDate(r.createdAt, locale) })}</span>
+                    </span>
+                    <span className="pill bg-leaf-100 text-leaf-800">{t.dyn(`order.returnStatus.${r.status}`, undefined, RETURN_STATUS_LABEL[r.status] ?? r.status)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Rewards: tiles side by side, balanced in two columns */}
+        <section id="rewards" aria-labelledby="rewards-h" className={`grid scroll-mt-28 gap-4 ${cardLook}`}>
+          <h2 id="rewards-h" className="flex items-center gap-2 text-xl font-bold"><AccountIcon name="rewards" className="h-7 w-7" />{t("account.dash.rewards")}</h2>
+          <div className="columns-1 gap-4 md:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
+            <div className={`${panel} grid gap-2 bg-gradient-to-br from-grain-50 to-white`}>
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-soft"><AccountIcon name="points" className="h-6 w-6" />{t("account.dash.points")}</span>
+              <span className="tnum text-4xl font-bold text-leaf-800">{balance}</span>
+              <span className="text-sm text-ink-soft">{t("account.dash.pointsWorth", { balance, pct: settings.loyaltyMaxRedeemPct })}</span>
+              {expiring.points > 0 && <span className="text-xs font-semibold text-grain-700">{t("account.dash.pointsExpire", { points: expiring.points, date: expiring.from ? formatDate(expiring.from, locale) : "" })}</span>}
+              <span className="text-xs text-ink-faint">{tierPct > 100 ? t("account.dash.earnTier", { pct: earnPct, mult: tierPct / 100, tier: tierName }) : t("account.dash.earn", { pct: earnPct })}</span>
+              {history.length > 0 && (
+                <ul className="mt-1 grid gap-1 border-t border-line pt-2 text-xs">
+                  {history.map((h) => (
+                    <li key={h.id} className="flex justify-between gap-2"><span className="text-ink-soft">{h.note ?? h.type}</span><span className={`tnum font-semibold ${h.points < 0 ? "text-ink-soft" : "text-leaf-700"}`}>{h.points > 0 ? "+" : ""}{h.points}</span></li>
+                  ))}
+                </ul>
+              )}
             </div>
-            {addresses.length === 0 && <p className="text-sm text-ink-soft">{t("account.dash.noAddresses")}</p>}
-            {addresses.map((a) => (
-              <p key={a.id} className="break-words text-sm"><b>{a.name}</b><br /><span className="text-ink-soft">{a.line1}, {a.city}, {a.state} {a.pincode}</span></p>
-            ))}
+            <TierCard userId={user.id} />
+            <WalletCard userId={user.id} />
+            <div className={`${panel} grid gap-2`}>
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-soft"><AccountIcon name="refer" className="h-6 w-6" />{t("account.dash.refer")}</span>
+              <p className="text-sm">{rich(t("account.dash.referText"), {
+                off: <b>{t("account.dash.referOff", { amount: settings.referralFriendDiscountPaise / 100 })}</b>,
+                points: <b>{t("account.dash.referPoints", { count: settings.referrerRewardPoints })}</b>,
+              })}</p>
+              <div className="flex flex-wrap items-center gap-2"><span className="rounded-lg border border-dashed border-leaf-500 bg-leaf-50 px-3 py-1.5 font-mono font-bold tracking-wider">{referralCode}</span><CopyButton text={shareText} /></div>
+              {referred > 0 && <span className="text-xs text-ink-soft">{t("account.dash.friendsJoined", { count: referred })}</span>}
+            </div>
           </div>
-          <StockAlertsCard phone={user.phone} />
-          <div className={`${panel} grid gap-3`}>
-            <h2 className="font-bold">{t("account.dash.settings")}</h2>
-            <form action={setReminders} className="flex items-center justify-between gap-2 text-sm">
-              <input type="hidden" name="on" value={user.marketingOptOut ? "1" : "0"} />
-              <span>{rich(t("account.dash.reminders"), { state: <b>{user.marketingOptOut ? t("account.dash.off") : t("account.dash.on")}</b> })}</span>
-              <button className="shrink-0 text-leaf-700 underline">{user.marketingOptOut ? t("account.dash.turnOn") : t("account.dash.turnOff")}</button>
-            </form>
-            <PushOptIn signedIn />
-            <Link href="/account/subscriptions" className="flex items-center justify-between gap-2 border-t border-line pt-3 hover:text-leaf-700">
-              <span className="min-w-0"><b className="block text-sm">{t("account.meta.subscriptions")}</b><span className="text-xs text-ink-soft">{activeSubs ? t("account.dash.subsActive", { count: activeSubs }) : t("account.dash.subsPitch")}</span></span><span aria-hidden>→</span>
-            </Link>
-            <Link href="/account/privacy" className="flex items-center justify-between gap-2 border-t border-line pt-3 hover:text-leaf-700">
-              <span className="min-w-0"><b className="block text-sm">{t("privacy.linkFromAccount")}</b><span className="text-xs text-ink-soft">{pendingDeletion ? t("privacy.pendingTitle", { date: formatDate(pendingDeletion.scheduledFor ?? new Date(), locale) }) : t("privacy.linkFromAccountSub")}</span></span><span aria-hidden>→</span>
-            </Link>
+        </section>
+
+        {/* Addresses, alerts and settings */}
+        <section id="settings" aria-labelledby="settings-h" className={`grid scroll-mt-28 gap-4 ${cardLook}`}>
+          <h2 id="settings-h" className="flex items-center gap-2 text-xl font-bold"><AccountIcon name="settings" className="h-7 w-7" />{t("account.dash.settings")}</h2>
+          <div className="columns-1 gap-4 md:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
+            <div className={`${panel} grid gap-3`}>
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="flex items-center gap-2 font-bold"><AccountIcon name="addresses" className="h-6 w-6" />{t("account.dash.savedAddresses")}</h3>
+                <Link href="/account/addresses" className="shrink-0 text-sm font-bold text-leaf-700 underline">{t("account.dash.manage")}</Link>
+              </div>
+              {addresses.length === 0 && <p className="text-sm text-ink-soft">{t("account.dash.noAddresses")}</p>}
+              {addresses.map((a) => (
+                <p key={a.id} className="break-words text-sm"><b>{a.name}</b><br /><span className="text-ink-soft">{a.line1}, {a.city}, {a.state} {a.pincode}</span></p>
+              ))}
+            </div>
+            <div className={`${panel} grid gap-3`}>
+              <form action={setReminders} className="flex items-center justify-between gap-2 text-sm">
+                <input type="hidden" name="on" value={user.marketingOptOut ? "1" : "0"} />
+                <span>{rich(t("account.dash.reminders"), { state: <b>{user.marketingOptOut ? t("account.dash.off") : t("account.dash.on")}</b> })}</span>
+                <button className="shrink-0 text-leaf-700 underline">{user.marketingOptOut ? t("account.dash.turnOn") : t("account.dash.turnOff")}</button>
+              </form>
+              <PushOptIn signedIn />
+              <Link href="/account/subscriptions" className="flex items-center justify-between gap-2 border-t border-line pt-3 hover:text-leaf-700">
+                <span className="min-w-0"><b className="block text-sm">{t("account.meta.subscriptions")}</b><span className="text-xs text-ink-soft">{activeSubs ? t("account.dash.subsActive", { count: activeSubs }) : t("account.dash.subsPitch")}</span></span><span aria-hidden>→</span>
+              </Link>
+              <Link href="/account/privacy" className="flex items-center justify-between gap-2 border-t border-line pt-3 hover:text-leaf-700">
+                <span className="min-w-0"><b className="block text-sm">{t("privacy.linkFromAccount")}</b><span className="text-xs text-ink-soft">{pendingDeletion ? t("privacy.pendingTitle", { date: formatDate(pendingDeletion.scheduledFor ?? new Date(), locale) }) : t("privacy.linkFromAccountSub")}</span></span><span aria-hidden>→</span>
+              </Link>
+              <form action="/api/auth/logout" method="post" className="border-t border-line pt-3 lg:hidden"><button className="text-sm font-bold text-red-700">{t("account.dash.logOut")}</button></form>
+            </div>
+            <StockAlertsCard phone={user.phone} />
           </div>
-        </aside>
+        </section>
       </div>
     </div>
   );

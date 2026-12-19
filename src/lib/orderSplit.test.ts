@@ -14,7 +14,11 @@ test("who can be split", () => {
   assert.equal(splitProblem(o({ paymentMethod: "ONLINE", paymentStatus: "PAID", amountPaidPaise: 50000 })), null);
   assert.match(splitProblem(o({ status: "PACKED" }))!, /confirmed/);
   assert.match(splitProblem(o({ awb: "X1" }))!, /shipment/);
-  assert.match(splitProblem(o({ channel: "B2B" }))!, /business/);
+  assert.equal(splitProblem(o({ channel: "B2B", paymentMethod: "CREDIT", paymentStatus: "CREDIT_DUE" })), null);
+  assert.equal(splitProblem(o({ channel: "B2B", paymentMethod: "BANK_TRANSFER", paymentStatus: "PAID", amountPaidPaise: 50000 })), null);
+  assert.match(splitProblem(o({ channel: "B2B", paymentMethod: "CREDIT", paymentStatus: "CREDIT_DUE", amountPaidPaise: 1000 }))!, /part payments/);
+  assert.match(splitProblem(o({ channel: "B2B", paymentMethod: "ADVANCE", paymentStatus: "ADVANCE_PAID", amountPaidPaise: 15000, advancePaise: 15000 }))!, /part payments/);
+  assert.match(mergeProblem([o({ channel: "B2B" }), o({ number: "NFZ-2", channel: "B2B" })])!, /business/);
   assert.match(splitProblem(o({ paymentMethod: "ONLINE", paymentStatus: "PENDING" }))!, /fully paid/);
   assert.match(splitProblem(o({ codAdvancePaise: 100 }))!, /advance/);
   assert.match(splitProblem(o({ returns: 1 }))!, /refunds/);

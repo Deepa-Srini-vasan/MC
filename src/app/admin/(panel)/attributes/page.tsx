@@ -22,7 +22,7 @@ export default async function Attributes() {
   return (
     <div className="grid max-w-4xl gap-5">
       <div>
-        <h1 className="text-2xl font-bold">Product attributes</h1>
+        <h1 className="page-title">Product attributes</h1>
         <p className="text-sm text-ink-soft">
           Extra details your products share, such as cooking time, spice level or what they&apos;re good for. Fill them in on each product&apos;s page (under “Product details”).
           Shoppers see them in a Product details table and in Compare, and choice lists can be filters on category pages.

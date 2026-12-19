@@ -12,6 +12,7 @@ const schema = z.object({
   lines: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1) })).min(1).max(200),
   paymentMethod: z.enum(["CREDIT", "BANK_TRANSFER", "ONLINE", "ADVANCE"]),
   poNumber: z.string().trim().max(40).optional(),
+  siteId: z.string().max(40).optional(), // a saved delivery site (QA-028)
   deliverTo: z
     .object({
       name: z.string().trim().min(2).max(80),
@@ -41,11 +42,21 @@ export async function POST(req: Request) {
   const settings = await getSettings();
   const advancePaise = d.paymentMethod === "ADVANCE" ? advanceFor(quote.totalPaise, settings.b2bAdvancePct) : 0;
   if (d.paymentMethod === "ADVANCE" && advancePaise <= 0) return NextResponse.json({ error: "Part-advance payment isn't available" }, { status: 400 });
+  // The balance of a part-advance order is owed on credit terms, so it needs credit room too (and no overdue invoices).
+  if (d.paymentMethod === "ADVANCE") {
+    const c = quote.credit;
+    const reason = b.creditDays <= 0 || b.creditLimitPaise <= 0 ? "Your account is set up for prepaid orders: pay online or by bank transfer"
+      : c.overduePaise > 0 ? "Please clear overdue invoices to order with part advance"
+      : quote.totalPaise - advancePaise > c.availablePaise ? "The balance after the advance is above your available credit" : null;
+    if (reason) return NextResponse.json({ error: reason }, { status: 400 });
+  }
 
   const user = await db.user.findUniqueOrThrow({ where: { id: s.uid } });
   if (user.blocked) return NextResponse.json({ error: "This account is on hold. Please contact support." }, { status: 403 });
   // Deliveries go to the registered business address unless a different site is given (same state, for GST).
-  const dt = d.deliverTo;
+  const site = d.siteId ? await db.businessSite.findFirst({ where: { id: d.siteId, businessId: b.id } }) : null;
+  if (d.siteId && !site) return NextResponse.json({ error: "That delivery site was removed. Choose another." }, { status: 400 });
+  const dt = site ?? d.deliverTo;
   const phone = normalisePhone(dt?.phone ?? user.phone) ?? user.phone;
   const ship = dt
     ? { name: dt.name, phone, line1: dt.line1, line2: dt.line2 ?? null, city: dt.city, state: b.state, pincode: dt.pincode, gstin: b.gstin }
@@ -58,6 +69,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, number: order.number, next: d.paymentMethod === "ONLINE" ? `/pay/${order.number}` : `/b2b/orders/${order.number}` });
   } catch (e) {
     if (e instanceof Error && e.message === "OUT_OF_STOCK") return NextResponse.json({ error: "Some stock just sold out. Please review quantities." }, { status: 409 });
+    if (e instanceof Error && e.message === "CREDIT_CHANGED") return NextResponse.json({ error: "Your available credit changed. Please check your statement and try again." }, { status: 409 });
     throw e;
   }
 }

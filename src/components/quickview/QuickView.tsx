@@ -39,7 +39,8 @@ export function QuickViewButton({ slug, name, className = "" }: { slug: string; 
         aria-label={t("card.quick.openFor", { name })}
         className={`grid h-10 min-w-10 place-items-center gap-1.5 rounded-full bg-white/95 px-2 text-xs font-extrabold text-ink shadow ring-1 ring-line transition hover:bg-white hover:text-leaf-700 focus-visible:opacity-100 [@media(hover:hover)]:grid-flow-col [@media(hover:hover)]:px-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 ${className}`}
       >
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <span aria-hidden className="art art-eye h-5 w-5" />
+        <svg viewBox="0 0 24 24" className="art-off-eye h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
         </svg>
         <span className="hidden [@media(hover:hover)]:inline">{t("card.quick.open")}</span>

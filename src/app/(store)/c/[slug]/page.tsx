@@ -12,7 +12,7 @@ import { getT, getLocale } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";
 import { localizedPath } from "@/i18n/config";
 
-const HERO_IMAGE = "/world/hero-back.webp";
+const HERO_IMAGE = "/world/bg-1200.webp"; // share preview when there is no product photo
 
 export const dynamic = "force-dynamic";
 

@@ -10,6 +10,8 @@ import { requireStaff, normalisePhone } from "@/lib/auth";
 import { changeOrderStatus, recordB2BPayment } from "@/lib/orders";
 import { CANCEL_REASON_LABEL, isCancelReason } from "@/lib/orderSelfServiceRules";
 import { isTier, TIERS } from "@/lib/b2b";
+import { lookupGstin } from "@/lib/gstinLookup";
+import { NO_ORDER_WORK, canDecideB2B, canWorkOrders } from "@/lib/refundLimits";
 import { notify } from "@/lib/notify";
 import { siteUrl } from "@/lib/site";
 import { shipOrder } from "@/lib/courier/ship";
@@ -35,6 +37,7 @@ const paise = (v: FormDataEntryValue | null) => Math.round(Number(String(v ?? "0
 
 export async function updateOrderStatus(fd: FormData) {
   const u = await guard("orders");
+  if (!canWorkOrders(u.role)) throw new Error(NO_ORDER_WORK);
   const id = String(fd.get("id"));
   const to = String(fd.get("to"));
   const note = String(fd.get("note") ?? "").trim() || undefined;
@@ -352,8 +355,9 @@ export async function moderateReview(fd: FormData) {
       const { awardPoints } = await import("@/lib/loyalty");
       const s = await getSettings();
       if (s.reviewPhotoPoints > 0) {
-        await awardPoints(review.userId, s.reviewPhotoPoints, "REVIEW", `Photo review of ${review.product.name}`);
-        await db.review.update({ where: { id }, data: { pointsAwarded: true } });
+        // Claim the bonus first, in one conditional update, so approving twice at once pays it only once.
+        const claimed = await db.review.updateMany({ where: { id, pointsAwarded: false }, data: { pointsAwarded: true } });
+        if (claimed.count === 1) await awardPoints(review.userId, s.reviewPhotoPoints, "REVIEW", `Photo review of ${review.product.name}`);
       }
     }
   }
@@ -382,10 +386,28 @@ export async function saveSettings(fd: FormData) {
 
 /* ---------- B2B ---------- */
 
-export async function reviewBusiness(fd: FormData) {
+/** Admin → B2B account → "Check on GST portal": live lookup, saved on the account. */
+export async function recheckBusinessGstin(fd: FormData) {
   const u = await guard("b2b");
   const id = String(fd.get("id"));
+  const b = await db.businessAccount.findUniqueOrThrow({ where: { id }, select: { gstin: true, businessName: true } });
+  const r = await lookupGstin(b.gstin);
+  await logActivity(u.phone, "b2b", "checked GSTIN on GST portal", { target: b.businessName, targetId: id, detail: `${b.gstin}: ${r.result === "found" ? `${r.details.legalName} (${r.details.status})` : r.result}` });
+  if (r.result === "found") {
+    await db.businessAccount.update({ where: { id }, data: { gstLegalName: r.details.legalName, gstTradeName: r.details.tradeName, gstStatus: r.details.status, gstCheckedAt: new Date() } });
+  } else if (r.result === "not-found") {
+    await db.businessAccount.update({ where: { id }, data: { gstLegalName: null, gstTradeName: null, gstStatus: "NOT_FOUND", gstCheckedAt: new Date() } });
+  }
+  revalidatePath(`/admin/b2b/${id}`);
+  redirect(`/admin/b2b/${id}?gst=${r.result}${r.result === "error" ? `&gstmsg=${encodeURIComponent(r.message.slice(0, 160))}` : ""}`);
+}
+
+export async function reviewBusiness(fd: FormData) {
+  const u = await guard("b2b");
+  if (!canDecideB2B(u.role)) throw new Error("Business accounts are approved by sales or a manager");
+  const id = String(fd.get("id"));
   const decision = String(fd.get("decision"));
+  if (!["approve", "reject", "suspend", "reactivate"].includes(decision)) throw new Error("Unknown decision");
   const note = String(fd.get("note") ?? "").trim() || null;
   const b = await db.businessAccount.findUniqueOrThrow({ where: { id }, include: { user: true } });
   if (decision === "approve") {
@@ -406,6 +428,8 @@ export async function reviewBusiness(fd: FormData) {
   } else if (decision === "suspend") {
     await db.businessAccount.update({ where: { id }, data: { status: "SUSPENDED", statusNote: note } });
   } else if (decision === "reactivate") {
+    // Only a suspended account is reactivated (a pending or rejected one goes through approval with terms).
+    if (b.status !== "SUSPENDED") throw new Error("Only a suspended account can be reactivated");
     await db.businessAccount.update({ where: { id }, data: { status: "APPROVED", statusNote: null } });
   }
   await logActivity(u.phone, "b2b", ({ approve: "approved", reject: "rejected", suspend: "suspended", reactivate: "reactivated" } as Record<string, string>)[decision] + " business account", { target: b.businessName, targetId: id, detail: note ?? undefined });
@@ -465,11 +489,13 @@ export async function saveTaxDocs(fd: FormData) {
       events: { create: { status: order.status, actor: u.phone, note: `Tax documents updated${ewayBillNo ? ` · e-way bill ${ewayBillNo}` : ""}${irn ? " · IRN added" : ""}` } },
     },
   });
+  await logActivity(u.phone, "orders", "updated tax documents", { target: order.number, targetId: id, detail: `${ewayBillNo ? `e-way bill ${ewayBillNo}` : "no e-way bill"}${irn ? " · IRN added" : ""}` });
   revalidatePath(`/admin/orders/${id}`);
 }
 
 export async function sendQuote(fd: FormData) {
   const u = await guard("b2b");
+  if (!canDecideB2B(u.role)) throw new Error("Quotes are priced by sales or a manager");
   const id = String(fd.get("id"));
   const q = await db.quote.findUniqueOrThrow({ where: { id }, include: { items: true, business: { include: { user: true } } } });
   if (!["REQUESTED", "SENT"].includes(q.status)) throw new Error("This quote is closed");
@@ -496,13 +522,14 @@ export async function sendQuote(fd: FormData) {
 }
 
 export async function updateLead(fd: FormData) {
-  await guard("b2b");
-  await db.lead.update({ where: { id: String(fd.get("id")) }, data: { status: String(fd.get("status")) } });
+  const u = await guard("b2b");
+  const lead = await db.lead.update({ where: { id: String(fd.get("id")) }, data: { status: String(fd.get("status")) } });
+  await logActivity(u.phone, "b2b", "updated enquiry", { targetId: lead.id, detail: `status → ${lead.status}` });
   revalidatePath("/admin/b2b/leads");
 }
 
 export async function saveVariantB2B(fd: FormData) {
-  await guard("products");
+  const u = await guard("products");
   const variantId = String(fd.get("variantId"));
   const casePack = Math.max(1, Math.floor(Number(fd.get("casePack")) || 1));
   const b2bMinCases = Math.max(1, Math.floor(Number(fd.get("minCases")) || 1));
@@ -520,15 +547,18 @@ export async function saveVariantB2B(fd: FormData) {
     );
   }
   await db.$transaction(ops);
+  const v = await db.variant.findUnique({ where: { id: variantId }, select: { sku: true } });
+  await logActivity(u.phone, "products", "saved business prices", { target: v?.sku ?? variantId, targetId: variantId, detail: `case of ${casePack}, min ${b2bMinCases} cases; ${Object.keys(TIERS).map((t) => `${t} ${String(fd.get(`tier_${t}`) ?? "").trim() || "default"}`).join(", ")}` });
   revalidatePath(`/admin/products/${String(fd.get("productId"))}`);
 }
 
 /* ---------- Subscriptions & loyalty ---------- */
 
 export async function runRenewalsNow() {
-  await guard("subscriptions");
+  const u = await guard("subscriptions");
   const { runSubscriptions } = await import("@/lib/subscriptions");
   const r = await runSubscriptions();
+  await logActivity(u.phone, "subscriptions", "ran renewals now", { detail: JSON.stringify(r).slice(0, 300) });
   revalidatePath("/admin/subscriptions");
   redirect(`/admin/subscriptions?ran=${encodeURIComponent(JSON.stringify(r))}`);
 }

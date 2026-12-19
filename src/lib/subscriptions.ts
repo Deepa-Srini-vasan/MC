@@ -51,10 +51,17 @@ export async function createSubscription(userId: string, items: { variantId: str
       items: { create: quote.lines.map((l) => ({ variantId: l.variantId, qty: l.qty })) },
     },
   });
-  const order = await createOrder(userId, quote, { ...ship, gstin: null }, "ONLINE", undefined, {
-    subscriptionId: sub.id,
-    note: `First delivery of subscription (${frequencyLabel(frequencyDays).toLowerCase()})`,
-  });
+  let order;
+  try {
+    order = await createOrder(userId, quote, { ...ship, gstin: null }, "ONLINE", undefined, {
+      subscriptionId: sub.id,
+      note: `First delivery of subscription (${frequencyLabel(frequencyDays).toLowerCase()})`,
+    });
+  } catch (e) {
+    // No first box (stock sold out meanwhile, an offer ran out…): don't leave a subscription that renews later.
+    await db.subscription.delete({ where: { id: sub.id } }).catch(() => null);
+    throw e;
+  }
   return { subscription: sub, order };
 }
 
@@ -95,9 +102,15 @@ export async function sendRenewalPayLink(order: { number: string; totalPaise: nu
   );
 }
 
-async function renew(sub: Subscription & { items: SubscriptionItem[] }) {
+async function renew(sub: Subscription & { items: SubscriptionItem[] }, now = new Date()) {
   const due = sub.nextRunAt;
-  const next = addDays(due, sub.frequencyDays);
+  // After a missed run (server down for a while) send one box and count the next from now, not a catch-up burst.
+  let next = addDays(due, sub.frequencyDays);
+  if (next <= now) next = addDays(now, sub.frequencyDays);
+  // Claim this delivery first: only the run that moves nextRunAt on renews it. Two runs at the same time
+  // (cron + "Run renewals now") or a cancel/pause made since the list was read then do nothing.
+  const claimed = await db.subscription.updateMany({ where: { id: sub.id, nextRunAt: due, status: { in: ["ACTIVE", "PAYMENT_ISSUE"] } }, data: { nextRunAt: next } });
+  if (claimed.count !== 1) return "skipped-claimed";
   const pin = await checkPincode(sub.shipPincode);
   const quote = await quoteCart(sub.items.map((i) => ({ variantId: i.variantId, qty: i.qty })), {
     paymentMethod: "ONLINE",
@@ -108,17 +121,22 @@ async function renew(sub: Subscription & { items: SubscriptionItem[] }) {
   });
 
   if (!quote.lines.length) {
-    await db.subscription.update({ where: { id: sub.id }, data: { nextRunAt: next } });
-    await notify("WHATSAPP", sub.shipPhone, "sub_skipped_stock", `Your Nutri Foodzee subscription items are out of stock, so this delivery is skipped. Next delivery: ${next.toLocaleDateString("en-IN")}.`);
+    await notify("WHATSAPP", sub.shipPhone, "sub_skipped_stock", `Your Nutri Foodzee subscription items are out of stock, so this delivery is skipped. Next delivery: ${next.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}.`);
     return "skipped-stock";
   }
 
-  const order = await createOrder(sub.userId, quote, { name: sub.shipName, phone: sub.shipPhone, line1: sub.shipLine1, line2: sub.shipLine2, city: sub.shipCity, state: sub.shipState, pincode: sub.shipPincode, gstin: null }, "ONLINE", undefined, {
-    subscriptionId: sub.id,
-    actor: "subscription",
-    note: `Subscription renewal${quote.problems.length ? ` · ${quote.problems.join("; ")}` : ""}`,
-  });
-  await db.subscription.update({ where: { id: sub.id }, data: { nextRunAt: next } });
+  let order;
+  try {
+    order = await createOrder(sub.userId, quote, { name: sub.shipName, phone: sub.shipPhone, line1: sub.shipLine1, line2: sub.shipLine2, city: sub.shipCity, state: sub.shipState, pincode: sub.shipPincode, gstin: null }, "ONLINE", undefined, {
+      subscriptionId: sub.id,
+      actor: "subscription",
+      note: `Subscription renewal${quote.problems.length ? ` · ${quote.problems.join("; ")}` : ""}`,
+    });
+  } catch (e) {
+    // The order couldn't be made: give the delivery back so the next run tries again.
+    await db.subscription.updateMany({ where: { id: sub.id, nextRunAt: next }, data: { nextRunAt: due } });
+    throw e;
+  }
 
   if (sub.payMode === "AUTOPAY" && sub.mandateStatus === "ACTIVE") {
     const charge = await chargeMandate(sub, order.id);
@@ -144,7 +162,7 @@ export async function runSubscriptions(now = new Date()) {
   const soon = await db.subscription.findMany({ where: { status: "ACTIVE", nextRunAt: { gt: now, lte: addDays(now, 2) } } });
   for (const s of soon) {
     if (s.reminderSentFor && +s.reminderSentFor === +s.nextRunAt) continue;
-    await notify("WHATSAPP", s.shipPhone, "sub_reminder", `Your next Nutri Foodzee box is scheduled for ${s.nextRunAt.toLocaleDateString("en-IN")}. Skip or change it at ${site()}/account/subscriptions`);
+    await notify("WHATSAPP", s.shipPhone, "sub_reminder", `Your next Nutri Foodzee box is scheduled for ${s.nextRunAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}. Skip or change it at ${site()}/account/subscriptions`);
     await db.subscription.update({ where: { id: s.id }, data: { reminderSentFor: s.nextRunAt } });
     result.reminded++;
   }
@@ -152,7 +170,8 @@ export async function runSubscriptions(now = new Date()) {
   const due = await db.subscription.findMany({ where: { status: { in: ["ACTIVE", "PAYMENT_ISSUE"] }, nextRunAt: { lte: now }, user: { blocked: false, deletedAt: null } }, include: { items: true }, take: 200 });
   for (const s of due) {
     try {
-      const r = await renew(s);
+      const r = await renew(s, now);
+      if (r === "skipped-claimed") continue;
       if (r === "charged") result.charged++;
       else if (r === "pay-link") result.payLinks++;
       else result.skipped++;

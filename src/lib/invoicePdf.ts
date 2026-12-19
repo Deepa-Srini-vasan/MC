@@ -14,9 +14,24 @@ const r2 = (p: number) => rupees(p, { decimals: true });
 const M = 36; // page margin
 
 export async function invoicePdf(order: InvoiceOrder): Promise<Buffer> {
-  const [settings, legal, store] = await Promise.all([getSettings(), getStoreLegal(), getStoreContent()]);
-  const { intra, lines, totals } = orderTaxLines(order, settings.shippingGstPct);
+  return invoicesPdf([order]);
+}
+
+/** Several invoices in one PDF, each starting on a new page (Orders → tick orders → Print invoices, QA-132). */
+export async function invoicesPdf(orders: InvoiceOrder[]): Promise<Buffer> {
+  const ctx = await Promise.all([getSettings(), getStoreLegal(), getStoreContent()]);
   const doc = new PdfDoc();
+  orders.forEach((o, i) => {
+    if (i > 0) doc.addPage();
+    drawInvoice(doc, o, ctx);
+  });
+  return doc.toBuffer();
+}
+
+type Ctx = [Awaited<ReturnType<typeof getSettings>>, Awaited<ReturnType<typeof getStoreLegal>>, Awaited<ReturnType<typeof getStoreContent>>];
+
+function drawInvoice(doc: PdfDoc, order: InvoiceOrder, [settings, legal, store]: Ctx) {
+  const { intra, lines, totals } = orderTaxLines(order, settings.shippingGstPct);
   const right = A4.w - M;
 
   // Header
@@ -111,5 +126,4 @@ export async function invoicePdf(order: InvoiceOrder): Promise<Buffer> {
   doc.text(right, y + 48, "Authorised signatory", { size: 7.5, align: "right" });
   doc.text(M, A4.h - M - 20, "This is a computer-generated invoice. Prices are inclusive of GST. Goods once sold are returnable only if damaged,", { size: 7, gray: true });
   doc.text(M, A4.h - M - 11, "wrong or expired on delivery and reported within 48 hours.", { size: 7, gray: true });
-  return doc.toBuffer();
 }

@@ -112,13 +112,30 @@ function ReviewOn({ t, product }: { t: T; product: { slug: string; name: string 
   return <>{before}<Link href={`/p/${product.slug}`} className="text-leaf-700 underline">{product.name}</Link>{after}</>;
 }
 
+/**
+ * Icon beside a section's small label, chosen by what the section shows (not its wording, which
+ * staff can edit and which is translated). Client artwork (originals in design/world-originals), resized into /brand/icons.
+ */
+function eyebrowIconFor(s: Loaded["s"]): string | null {
+  switch (s.type) {
+    case "CATEGORIES": return "/brand/icons/our-range.webp"; // Our range
+    case "PRODUCTS":
+      if (s.config.source === "bestsellers") return "/brand/icons/badge-heart.webp"; // Most loved
+      if (s.config.source === "combos") return "/brand/icons/combos.webp"; // Better value
+      return null;
+    case "TEXT": return s.config.style === "band" ? "/brand/icons/badge-flask.webp" : null; // Our promise
+    case "BANNER": return /\{subscriptionPct\}/.test(s.config.subtext ?? "") ? "/brand/icons/account/subscriptions.webp" : null; // Subscribe & save
+    default: return null;
+  }
+}
+
 function renderOne(l: Loaded, vars: { subscriptionPct: number; freeShippingAbove: string }, t: T): ReactNode {
   const s = l.s;
   const hid = `hs-${s.id}`;
   switch (s.type) {
     case "TEXT": {
       const c = { ...s.config, heading: fillTokens(s.config.heading, vars), body: fillTokens(s.config.body, vars) };
-      return <section id={c.anchor || undefined} aria-label={c.heading || undefined} className="relative scroll-mt-28"><TextView c={c} /></section>;
+      return <section id={c.anchor || undefined} aria-label={c.heading || undefined} className="relative scroll-mt-28"><TextView c={c} eyebrowIcon={eyebrowIconFor(s)} /></section>;
     }
     case "NEEDS":
       return <section id={s.config.anchor || undefined} aria-labelledby={s.config.heading ? hid : undefined} className="scroll-mt-28"><NeedsView c={s.config} id={hid} /></section>;
@@ -128,14 +145,14 @@ function renderOne(l: Loaded, vars: { subscriptionPct: number; freeShippingAbove
       return <section id={s.config.anchor || undefined} aria-label={s.config.heading || t("home.sections.joinClub")} className="scroll-mt-28"><NewsletterView c={s.config} joinLabel={t("home.sections.joinClub")} note={t("home.sections.newsletterNote")} /></section>;
     case "BANNER": {
       const c = { ...s.config, subtext: fillTokens(s.config.subtext, vars), headline: fillTokens(s.config.headline, vars) };
-      return <section aria-label={c.headline || t("home.sections.banner")} className="wrap">{c.layout === "cover" ? <CoverBanner c={c} /> : c.layout === "split" ? <PanelBanner c={c} /> : <BannerSlide c={c} half={c.layout === "half"} />}</section>;
+      return <section aria-label={c.headline || t("home.sections.banner")} className="wrap">{c.layout === "cover" ? <CoverBanner c={c} eyebrowIcon={eyebrowIconFor(s)} /> : c.layout === "split" ? <PanelBanner c={c} eyebrowIcon={eyebrowIconFor(s)} /> : <BannerSlide c={c} half={c.layout === "half"} />}</section>;
     }
     case "PRODUCTS": {
       if (l.kind !== "products") return null;
       const c = s.config;
       return (
         <section id={c.anchor || undefined} aria-labelledby={c.heading ? hid : undefined} className="wrap scroll-mt-28">
-          <SectionHeading id={hid} eyebrow={c.eyebrow} heading={c.heading} subtext={c.subtext} seeAll={c.seeAllLabel && c.seeAllLink ? { label: c.seeAllLabel, link: c.seeAllLink } : null} />
+          <SectionHeading id={hid} eyebrow={c.eyebrow} eyebrowIcon={eyebrowIconFor(s)} heading={c.heading} subtext={c.subtext} seeAll={c.seeAllLabel && c.seeAllLink ? { label: c.seeAllLabel, link: c.seeAllLink } : null} />
           <Cards cards={l.cards} layout={c.layout} />
         </section>
       );
@@ -145,7 +162,7 @@ function renderOne(l: Loaded, vars: { subscriptionPct: number; freeShippingAbove
       const c = s.config;
       return (
         <section id={c.anchor || undefined} aria-labelledby={c.heading ? hid : undefined} className="wrap scroll-mt-28">
-          <SectionHeading id={hid} eyebrow={c.eyebrow} heading={c.heading} subtext={c.subtext} align="center" />
+          <SectionHeading id={hid} eyebrow={c.eyebrow} eyebrowIcon={eyebrowIconFor(s)} heading={c.heading} subtext={c.subtext} align="center" />
           {c.showImages ? (
             <div className={`grid grid-cols-2 gap-4 sm:grid-cols-3 ${c.categoryIds.length ? "lg:grid-cols-6" : "lg:grid-cols-4"}`}>
               {[

@@ -4,6 +4,7 @@ import { getGrievanceOfficer, getStoreContent, getStoreLegal, hasGrievanceOffice
 import { CookieSettingsLink } from "./analytics/Analytics";
 import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
 import { getT } from "@/i18n/server";
+import { NewsletterForm } from "./NewsletterForm";
 
 const PROMISES = [
   { key: "millets", icon: "/brand/icons/badge-millet.webp" },
@@ -19,7 +20,8 @@ export async function SiteFooter() {
     <footer className="mt-24 text-white">
       {/* Rolling green hills (decoration only), echoing the valley scene at the top of the home page. */}
       <div aria-hidden className="pointer-events-none relative -mb-px h-12 sm:h-16">
-        <svg className="absolute inset-x-0 bottom-0 h-full w-full" viewBox="0 0 1200 100" preserveAspectRatio="none">
+        <span aria-hidden className="art art-hills absolute inset-x-0 bottom-0 h-full w-full" />
+        <svg className="art-off-hills absolute inset-x-0 bottom-0 h-full w-full" viewBox="0 0 1200 100" preserveAspectRatio="none">
           <path d="M0 62C140 30 260 34 380 52s240 30 380 4 300-44 440-10v54H0z" fill="rgb(var(--leaf-600))" />
           <path d="M0 78c160-26 300-24 450-6s290 22 430 0 220-26 320-12v40H0z" fill="rgb(var(--leaf-800))" />
         </svg>
@@ -86,6 +88,7 @@ export async function SiteFooter() {
             {hasGrievanceOfficer(officer)
               ? <Link href="/policies/privacy#grievance" className="text-xs text-white/70 hover:text-white hover:underline">{t("footer.contact.grievanceOfficer", { name: officer.name })}</Link>
               : <Link href="/policies/privacy#grievance" className="text-xs text-white/70 hover:text-white hover:underline">{t("footer.contact.grievance")}</Link>}
+            <div className="mt-4 border-t border-white/10 pt-4"><NewsletterForm /></div>
           </div>
         </div>
       </div>

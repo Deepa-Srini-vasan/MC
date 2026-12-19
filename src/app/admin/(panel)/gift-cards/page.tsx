@@ -54,7 +54,7 @@ export default async function GiftCardsAdmin({ searchParams }: { searchParams: P
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Gift cards &amp; wallet</h1>
+          <h1 className="page-title">Gift cards &amp; wallet</h1>
           <p className="max-w-3xl text-sm text-ink-soft">
             Gift cards are vouchers: sold without GST (GST is on the invoice when the money is spent). Redeemed cards go into the customer&apos;s
             store wallet, which pays for orders at checkout. Cards are valid {months} months from delivery; wallet money doesn&apos;t expire.

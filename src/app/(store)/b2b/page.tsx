@@ -50,6 +50,7 @@ export default async function B2BOrderPage({ searchParams }: { searchParams: Pro
       advancePct={settings.b2bAdvancePct}
       advanceDays={settings.b2bAdvanceBalanceDays}
       reorder={await reorderLines(b.id, reorder, rows)}
+      sites={await db.businessSite.findMany({ where: { businessId: b.id }, orderBy: { label: "asc" }, select: { id: true, label: true, name: true, phone: true, line1: true, line2: true, city: true, pincode: true } })}
     />
   );
 }

@@ -21,7 +21,7 @@ export default async function Campaigns() {
     <div className="grid max-w-6xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Broadcasts</h1>
+          <h1 className="page-title">Broadcasts</h1>
           <p className="text-sm text-ink-soft">WhatsApp and SMS offers to a chosen group of customers. Customers who opted out are never messaged.</p>
         </div>
         <Link href="/admin/campaigns/new" className="btn-primary"><Icon name="megaphone" className="h-4 w-4" /> New broadcast</Link>

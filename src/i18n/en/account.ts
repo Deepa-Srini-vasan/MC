@@ -13,6 +13,7 @@ const account = {
   dash: {
     myOrders: "My orders",
     noOrders: "You haven’t placed an order yet.",
+    oldOrders: "Orders from our old website ({n})",
     startShopping: "Start shopping",
     buyAgain: "Buy again",
     returnsTitle: "Returns & replacements",

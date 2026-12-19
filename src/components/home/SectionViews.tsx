@@ -24,15 +24,31 @@ export function SmartLink({ href, className, children }: { href: string; classNa
   return <a href={href} className={className} rel="noopener noreferrer" target="_blank">{children}</a>;
 }
 
+/**
+ * Small label above a section heading. With an icon (client artwork chosen per section type in
+ * HomeSections), the icon replaces the default leaf mark.
+ */
+export function Eyebrow({ text, icon, className = "" }: { text: string; icon?: string | null; className?: string }) {
+  return (
+    <span className={`eyebrow ${icon ? "has-icon" : ""} ${className}`}>
+      {icon && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={icon} alt="" aria-hidden className="-my-3 h-12 w-12 shrink-0 object-contain" />
+      )}
+      {text}
+    </span>
+  );
+}
+
 export function SectionHeading({
-  eyebrow, heading, subtext, align = "left", seeAll, id,
-}: { eyebrow?: string; heading?: string; subtext?: string; align?: "left" | "center"; seeAll?: { label: string; link: string } | null; id?: string }) {
+  eyebrow, heading, subtext, align = "left", seeAll, id, eyebrowIcon,
+}: { eyebrow?: string; heading?: string; subtext?: string; align?: "left" | "center"; seeAll?: { label: string; link: string } | null; id?: string; eyebrowIcon?: string | null }) {
   if (!eyebrow && !heading && !subtext && !seeAll) return null;
   const center = align === "center";
   return (
     <div className={`flex items-end gap-4 ${center ? "mb-10 justify-center text-center" : "mb-8 justify-between border-b border-line pb-4"}`}>
       <div className={`grid gap-2 ${center ? "justify-items-center" : ""}`}>
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        {eyebrow && <Eyebrow text={eyebrow} icon={eyebrowIcon} />}
         {heading && <h2 id={id} className="text-3xl sm:text-[2.35rem] sm:leading-tight">{heading}</h2>}
         {center && heading && <span className="rule" aria-hidden />}
         {subtext && <p className="text-ink-soft">{subtext}</p>}
@@ -73,12 +89,12 @@ export function BannerSlide({ c, half = false }: { c: BannerConfig; half?: boole
 }
 
 /** Call to action over a full-width picture: text in a soft card in the middle, picture all round it. */
-export function CoverBanner({ c }: { c: BannerConfig }) {
+export function CoverBanner({ c, eyebrowIcon }: { c: BannerConfig; eyebrowIcon?: string | null }) {
   return (
     <div className="relative isolate grid min-h-[360px] place-items-center overflow-hidden rounded-[28px] px-5 py-12 shadow-[0_20px_40px_-24px_rgba(40,32,20,.5)] sm:min-h-[440px] sm:px-10">
       {c.imageUrl && <div className="absolute inset-0 -z-10"><SectionImage src={c.imageUrl} alt={c.imageAlt} sizes="(min-width: 1280px) 1200px, 100vw" /></div>}
       <div className="grid max-w-xl justify-items-center gap-3 rounded-[24px] bg-white/80 px-6 py-7 text-center shadow-[0_12px_30px_-16px_rgba(40,32,20,.45)] backdrop-blur-sm sm:px-10 sm:py-9">
-        {c.eyebrow && <span className="eyebrow">{c.eyebrow}</span>}
+        {c.eyebrow && <Eyebrow text={c.eyebrow} icon={eyebrowIcon} />}
         {c.headline && <h2 className="text-3xl leading-tight sm:text-4xl">{c.headline}</h2>}
         {c.subtext && <p className="text-base text-ink-soft sm:text-lg">{c.subtext}</p>}
         {c.buttonLabel && c.buttonLink && <SmartLink href={c.buttonLink} className="btn-primary mt-1 px-7 py-3.5 text-base">{c.buttonLabel}</SmartLink>}
@@ -113,14 +129,14 @@ export function StoryBanner({ c }: { c: BannerConfig }) {
 }
 
 /** Coloured panel with the picture on one side (e.g. the subscription "Royal delivery" panel). */
-export function PanelBanner({ c }: { c: BannerConfig }) {
+export function PanelBanner({ c, eyebrowIcon }: { c: BannerConfig; eyebrowIcon?: string | null }) {
   const sw = SWATCHES[c.bg];
   const left = c.imageSide === "left";
   return (
     <div id={c.anchor || undefined} className={`relative grid scroll-mt-28 overflow-hidden rounded-md ${sw.dark ? "" : "border border-line"} ${sw.cls} ${!c.imageUrl ? "" : left ? "md:grid-cols-[.8fr_1.2fr]" : "md:grid-cols-[1.2fr_.8fr]"}`}>
       <div className={`relative z-10 grid content-center gap-4 p-8 sm:p-12 ${left ? "md:order-2" : ""} ${!c.imageUrl ? "md:grid-cols-[1fr_auto] md:items-center md:gap-x-12" : ""}`}>
         <div className="grid gap-3">
-          {c.eyebrow && <span className={`eyebrow ${sw.dark ? "!text-grain-300" : ""}`}>{c.eyebrow}</span>}
+          {c.eyebrow && <Eyebrow text={c.eyebrow} icon={eyebrowIcon} className={sw.dark ? "!text-grain-300" : ""} />}
           {c.headline && <h2 className={`text-3xl sm:text-4xl ${sw.dark ? "text-white" : ""}`}>{c.headline}</h2>}
           {c.subtext && <p className={`max-w-2xl text-lg ${sw.dark ? "text-white/80" : "text-ink-soft"}`}>{c.subtext}</p>}
         </div>
@@ -152,7 +168,7 @@ function Buttons({ buttons, center }: { buttons: TextConfig["buttons"]; center?:
   );
 }
 
-export function TextView({ c }: { c: TextConfig }) {
+export function TextView({ c, eyebrowIcon }: { c: TextConfig; eyebrowIcon?: string | null }) {
   const H = c.headingTag;
   if (c.style === "card") {
     return (
@@ -199,7 +215,7 @@ export function TextView({ c }: { c: TextConfig }) {
       <div className="relative overflow-hidden bg-leaf-800 text-white">
         <div className={`wrap grid items-center gap-10 py-16 sm:py-20 ${blocks.length ? "md:grid-cols-[.8fr_1.2fr] md:gap-16" : ""}`}>
           <div className="grid content-start gap-4">
-            {c.eyebrow && <span className="eyebrow !text-grain-300">{c.eyebrow}</span>}
+            {c.eyebrow && <Eyebrow text={c.eyebrow} icon={eyebrowIcon} className="!text-grain-300" />}
             {c.heading && <H className="text-3xl leading-tight text-white sm:text-4xl">{c.heading}</H>}
             <span className="rule" aria-hidden />
             {c.imageUrl && (

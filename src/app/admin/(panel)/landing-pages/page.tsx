@@ -18,7 +18,7 @@ export default async function LandingPages({ searchParams }: { searchParams: Pro
   return (
     <div className="grid max-w-4xl gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Landing pages</h1>
+        <h1 className="page-title">Landing pages</h1>
         <p className="mt-1 text-sm text-ink-soft">
           Standalone pages for ads, festivals and campaigns, at {landingPath("your-page")}. Build them from the same sections as the home page:
           banners, products, flash sales, reviews, recipes, sign-up and text. Use a page&rsquo;s link in ads and WhatsApp broadcasts; add utm tags to see its sales under Reports → Sales by campaign.

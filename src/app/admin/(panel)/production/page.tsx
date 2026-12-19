@@ -41,7 +41,7 @@ export default async function ProductionPlanning({ searchParams }: { searchParam
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Production planning</h1>
+          <h1 className="page-title">Production planning</h1>
           <p className="max-w-3xl text-sm text-ink-soft">
             How long each pack&rsquo;s stock will last at its recent sales, and how many to make next. Stock that would expire before it sells is left out.
             Based on the last {settings.salesDays} days of sales, {settings.leadDays} day{settings.leadDays === 1 ? "" : "s"} to make a batch, and aiming for {settings.coverDays} days of stock

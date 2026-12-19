@@ -188,7 +188,7 @@ export async function applyImport(_prev: ApplyState | undefined, fd: FormData): 
 
     const s = out.summary;
     const counts = [`${s.create} created`, `${s.update} updated`, `${s.skip} unchanged`, s.error ? `${s.error} row${s.error === 1 ? "" : "s"} with errors skipped` : ""].filter(Boolean).join(", ");
-    await logActivity(u.phone, kind === "STOCK" ? "inventory" : kind === "CUSTOMERS" ? "customers" : "products", `imported ${kind === "PRODUCTS" ? "products" : kind === "PRICES" ? "prices" : kind === "CUSTOMERS" ? "customers" : "stock"} from CSV`, {
+    await logActivity(u.phone, kind === "STOCK" ? "inventory" : kind === "CUSTOMERS" || kind === "ORDERS" ? "customers" : "products", `imported ${({ PRODUCTS: "products", PRICES: "prices", CUSTOMERS: "customers", ORDERS: "past orders", REVIEWS: "reviews", STOCK: "stock" } as const)[kind]} from CSV`, {
       target: job.fileName, detail: `${s.total} rows: ${counts}`,
     });
     if (kind === "STOCK" && out.links.variantIds.length) {

@@ -1,3 +1,4 @@
+import { AccountIcon } from "@/lib/accountIcons";
 import { rupees } from "@/lib/money";
 import { getSettings, type StoreSettings } from "@/lib/settings";
 import { TIER_LABEL, tierEarnPct, tierFreeShippingAbove, tierProgress, type Tier } from "@/lib/loyaltyTiers";
@@ -31,8 +32,7 @@ export async function TierCard({ userId }: { userId: string }) {
     <section className="card grid gap-3 p-5" aria-labelledby="tier-h">
       <div className="flex items-center justify-between gap-2">
         <h2 id="tier-h" className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/icons/badge-crown.webp" alt="" className="h-6 w-6 object-contain" />{t("account.tier.title")}</h2>
+          <AccountIcon name="tier" className="h-6 w-6" />{t("account.tier.title")}</h2>
         <TierBadge tier={p.tier} />
       </div>
       <p className="text-sm">

@@ -19,7 +19,7 @@ export default async function Affiliates() {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Affiliates & influencers</h1>
+          <h1 className="page-title">Affiliates & influencers</h1>
           <p className="max-w-3xl text-sm text-ink-soft">
             Each partner gets a discount code for their followers and a commission on orders that use it. Commissions are earned {APPROVE_AFTER_DAYS} days after delivery if nothing was returned, and never on cancelled orders or the partner&apos;s own orders.
           </p>

@@ -47,7 +47,7 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Credit notes & accounts</h1>
+          <h1 className="page-title">Credit notes & accounts</h1>
           <p className="text-sm text-ink-soft">{fmtDay(range.from)} – {fmtDay(range.to)} · Indian time · financial year {financialYear(new Date())}</p>
         </div>
         <a href="#exports" className="btn-ghost">Accounting exports ↓</a>

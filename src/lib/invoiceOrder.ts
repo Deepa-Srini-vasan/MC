@@ -25,4 +25,15 @@ export async function invoiceOrderFor(number: string, viewer: { uid: string; rol
   return order;
 }
 
+/** Staff bulk print: the invoiceable orders among these ids, in the order given (same rules as above). */
+export async function invoiceOrdersByIds(ids: string[]) {
+  const rows = await db.order.findMany({
+    where: { id: { in: ids }, status: { not: "PENDING_PAYMENT" } },
+    include: { business: true, items: { include: { allocations: { include: { batch: true } } } } },
+  });
+  const noted = new Set((await db.creditNote.findMany({ where: { orderId: { in: rows.filter((o) => o.status === "CANCELLED").map((o) => o.id) } }, select: { orderId: true } })).map((c) => c.orderId));
+  const ok = new Map(rows.filter((o) => o.status !== "CANCELLED" || noted.has(o.id)).map((o) => [o.id, o]));
+  return ids.map((id) => ok.get(id)).filter((o): o is (typeof rows)[number] => !!o);
+}
+
 export type InvoiceOrder = NonNullable<Awaited<ReturnType<typeof invoiceOrderFor>>>;

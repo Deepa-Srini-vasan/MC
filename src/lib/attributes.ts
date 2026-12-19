@@ -27,7 +27,7 @@ export async function detailsFor(productIds: string[], locale: Locale3, yesNo: {
     include: { attribute: true },
   });
   rows.sort((a, b) => a.attribute.sort - b.attribute.sort || +a.attribute.createdAt - +b.attribute.createdAt);
-  const numberLocale = locale === "ta" ? "ta-IN" : locale === "hi" ? "hi-IN" : "en-IN";
+  const numberLocale = `${locale}-IN`;
   for (const r of rows) {
     const value = displayValue(r.attribute, r, locale, yesNo, numberLocale);
     if (value) out.get(r.productId)?.push({ key: r.attribute.key, name: attributeName(r.attribute, locale), value });

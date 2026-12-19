@@ -21,7 +21,7 @@ export default async function StaffPage() {
   return (
     <div className="grid max-w-5xl gap-6">
       <div className="grid gap-1">
-        <h1 className="text-2xl font-bold">Staff & roles</h1>
+        <h1 className="page-title">Staff & roles</h1>
         <p className="text-sm text-ink-soft">People who can sign in to this admin panel. Each person gets their own login, and their role decides which sections they see.</p>
       </div>
       <div className="card overflow-x-auto">

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useServerForm } from "@/components/useServerForm";
+import { Art3D } from "../dashIcons";
 import {
   beginTwoStepSetup, cancelTwoStepSetup, confirmTwoStepSetup, regenerateRecoveryCodes, signOutOtherSessions, turnOffTwoStep, type SetupState,
 } from "../../securityActions";
@@ -140,13 +141,13 @@ export function TwoStepCard({ enabled, enabledAt, codesLeft, required, autoStart
       startedRef.current = true;
       begin();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [autoStart, enabled]);
 
   return (
-    <section className="card grid gap-4 p-5" aria-labelledby="tfa-h" id="two-step">
+    <section className="card grid scroll-mt-24 gap-4 p-6" aria-labelledby="tfa-h" id="two-step">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="tfa-h" className="font-bold">Two-step login</h2>
+        <h2 id="tfa-h" className="flex items-center gap-3 text-lg"><Art3D name="security" className="h-11 w-11" />Two-step login</h2>
         {enabled ? <span className="pill bg-leaf-100 text-leaf-800">On</span> : <span className="pill bg-grain-100 text-grain-700">Off</span>}
       </div>
       {setup?.qr && setup.key ? (

@@ -43,7 +43,7 @@ export default async function ProductionRunPage({ params }: { params: Promise<{ 
       <Link href="/admin/production" className="text-sm text-leaf-700 hover:underline">← Production planning</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="flex flex-wrap items-center gap-3 text-2xl font-bold">
+          <h1 className="flex flex-wrap items-center gap-3 page-title">
             {run.number} <span className={`pill text-sm ${RUN_PILL[run.status]}`}>{RUN_STATUS_LABEL[run.status]}</span>
           </h1>
           <p className="text-sm text-ink-soft">

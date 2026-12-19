@@ -67,7 +67,7 @@ export default async function TransferPage({ params, searchParams }: { params: P
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href="/admin/warehouses/transfers" className="text-sm text-leaf-700 underline">← Stock transfers</Link>
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">{t.number} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
+          <h1 className="flex flex-wrap items-center gap-2 page-title">{t.number} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
           <p className="text-sm text-ink-soft"><span className="font-mono">{t.from.code}</span> {t.from.name} → <span className="font-mono">{t.to.code}</span> {t.to.name} · {sent} units in {t.items.length} batch{t.items.length === 1 ? "" : "es"}</p>
         </div>
         {(t.status === "DRAFT" || t.status === "IN_TRANSIT") && (

@@ -101,7 +101,7 @@ export default async function MySubscriptions() {
 
             {!closed && (
               <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
-                <form action={manageSubscription} className="flex gap-2">
+                <form action={manageSubscription} className="flex items-start gap-2">
                   <input type="hidden" name="id" value={sub.id} />
                   <input type="hidden" name="op" value="frequency" />
                   <label htmlFor={`f-${sub.id}`} className="sr-only">{t("account.subs.frequency")}</label>

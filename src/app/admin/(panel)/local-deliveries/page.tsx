@@ -75,7 +75,7 @@ export default async function LocalDeliveries({ searchParams }: { searchParams: 
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Local deliveries</h1>
+          <h1 className="page-title">Local deliveries</h1>
           <p className="text-sm text-ink-soft">Orders our own riders deliver, by slot. Assign a rider, print the run sheet, then send packed orders out: the customer gets a 4-digit code on WhatsApp to give the rider.</p>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">

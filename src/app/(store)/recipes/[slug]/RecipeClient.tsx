@@ -87,7 +87,7 @@ export function ShopRecipe({ cards }: { cards: PublicCard[] }) {
           {t("recipes.share.addAll", { count: inStock.length })}
         </button>
       )}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {cards.map((c) => <ProductCardView key={c.id} c={c} />)}
       </div>
     </div>

@@ -13,10 +13,19 @@ export const TAG_LABELS: Record<string, string> = {
   "no-maida": "No maida",
   "no-palm-oil": "No palm oil",
   "high-fibre": "High fibre",
-  kids: "Good for kids",
+  kids: "Kids (3–12 years)",
   "no-added-sugar": "No added sugar",
   "gluten-free": "Gluten free",
+  // Age groups (QA-076): who a product is meant for, set by staff from the label. Shown as their own filter.
+  "age-toddlers": "Toddlers (1–3 years)",
+  "age-teens": "Teens",
+  "age-adults": "Adults",
+  "age-seniors": "Seniors (60+)",
 };
+
+/** Tags shown under "Age group" instead of "Diet" (pick one). "kids" stays as the 3–12 years choice. */
+export const AGE_TAGS = ["age-toddlers", "kids", "age-teens", "age-adults", "age-seniors"];
+export const isAgeTag = (t: string) => AGE_TAGS.includes(t);
 
 /**
  * Storefront visibility: switched on, past its "go live" time and before its "hide on" time.

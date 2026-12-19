@@ -21,7 +21,7 @@ export default async function Categories() {
     <div className="grid max-w-4xl gap-6">
       <div>
         <Link href="/admin/products" className="text-sm text-ink-soft hover:underline">← Products</Link>
-        <h1 className="text-2xl font-bold">Categories</h1>
+        <h1 className="page-title">Categories</h1>
         <p className="text-sm text-ink-soft">
           Shown in this order in the store menu and on the home page. Each category has its own page at /c/<i>slug</i>.
           Sub-categories sit under a main category: the main category&rsquo;s page shows their products too, with links to each sub-category, and only main categories appear in the top menu.

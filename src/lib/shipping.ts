@@ -12,6 +12,8 @@ export async function checkPincode(pincode: string): Promise<Serviceability> {
   if (!/^[1-9]\d{5}$/.test(pincode)) return { serviceable: false, codAllowed: false, etaDays: null, zone: null };
   const [row, rule] = await Promise.all([db.serviceable.findUnique({ where: { pincodePrefix: pincode.slice(0, 3) } }), shippingRuleFor(pincode)]);
   // A location-based shipping rule can switch COD off for its pincodes or states (src/lib/shippingRules.ts).
+  // "Don't deliver here" rule (Admin → Shipping rules): checkout refuses these places.
+  if (rule?.noDelivery) return { serviceable: false, codAllowed: false, etaDays: null, zone: null };
   const ruleCod = !rule?.codOff;
   if (row) return { serviceable: true, codAllowed: row.codAllowed && ruleCod, etaDays: row.etaDays, zone: row.zone };
   // Default: national delivery, prepaid and COD, 5–7 days.

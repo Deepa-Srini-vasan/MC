@@ -78,7 +78,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   return (
     <div className="grid gap-5">
       <div>
-        <h1 className="text-2xl font-bold">Activity log</h1>
+        <h1 className="page-title">Activity log</h1>
         <p className="mt-1 text-sm text-ink-soft">What staff changed in the admin panel, newest first. Order status changes are also kept on each order’s timeline.</p>
       </div>
 

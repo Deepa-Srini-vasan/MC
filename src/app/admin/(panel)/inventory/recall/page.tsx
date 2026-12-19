@@ -31,7 +31,7 @@ export default async function Recall({ searchParams }: { searchParams: Promise<R
     <div className="grid gap-6">
       <div className="grid gap-1">
         <Link href="/admin/inventory" className="text-sm text-leaf-700 underline">← Inventory</Link>
-        <h1 className="text-2xl font-bold">Batch recall</h1>
+        <h1 className="page-title">Batch recall</h1>
         <p className="text-sm text-ink-soft">Find a batch, check who received it, then stop it being sold and tell customers. Keep the recall report for your FSSAI records.</p>
       </div>
 

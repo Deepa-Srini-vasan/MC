@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { createSession, currentUser, readSession } from "@/lib/auth";
 import { hashOtp } from "@/lib/otp";
 import { notify } from "@/lib/notify";
-import { limitKey } from "@/lib/rateLimit";
+import { limitKey, limitKeyShared } from "@/lib/rateLimit";
 import { walletBalance } from "@/lib/wallet";
 import { cancelDeletion, createDataRequest, notifyRequester, scheduleDeletion, setMarketingConsent } from "@/lib/privacy";
 import { isSessionFresh, type DeletionBlock } from "@/lib/privacyRules";
@@ -28,7 +28,7 @@ export async function sendPrivacyCode(_prev: Result, _fd: FormData): Promise<Res
   const u = await customer();
   const t = await getT();
   const recent = await db.otpCode.count({ where: { phone: u.phone, purpose: "login", createdAt: { gt: new Date(Date.now() - 10 * 60_000) } } });
-  if (recent >= 3 || limitKey("otpSend", `privacy:${u.id}`)) return { error: t("privacy.reauth.errors.tooMany") };
+  if (recent >= 3 || (await limitKeyShared("otpSend", `privacy:${u.id}`))) return { error: t("privacy.reauth.errors.tooMany") };
   const code = String(crypto.randomInt(100000, 1000000));
   await db.otpCode.create({ data: { phone: u.phone, code: hashOtp(u.phone, code), expiresAt: new Date(Date.now() + 5 * 60_000) } });
   await notify("SMS", u.phone, "login_otp", `${code} is your Nutri Foodzee login code. It expires in 5 minutes.`);
@@ -41,7 +41,7 @@ export async function verifyPrivacyCode(_prev: Result, fd: FormData): Promise<Re
   const t = await getT();
   const code = String(fd.get("code") ?? "").trim();
   if (!/^\d{6}$/.test(code)) return { error: t("privacy.reauth.errors.code") };
-  if (limitKey("otpVerify", `privacy:${u.id}`)) return { error: t("privacy.reauth.errors.tooManyWrong") };
+  if ((await limitKeyShared("otpVerify", `privacy:${u.id}`))) return { error: t("privacy.reauth.errors.tooManyWrong") };
   const otp = await db.otpCode.findFirst({ where: { phone: u.phone, purpose: "login", expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } });
   if (!otp) return { error: t("privacy.reauth.errors.expired") };
   if (otp.attempts >= 5) return { error: t("privacy.reauth.errors.tooManyWrong") };

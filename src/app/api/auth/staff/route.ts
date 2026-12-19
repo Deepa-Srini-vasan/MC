@@ -2,7 +2,8 @@ import { redirectTo } from "@/lib/http";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { createSession, isStaff, needsTwoStepSetup, normalisePhone } from "@/lib/auth";
-import { addFailure, clearPending2fa, clientIp, rateLimit, recordAttempt, setPending2fa, userAgentOf } from "@/lib/staffSecurity";
+import { addFailure, clearPending2fa, clientIp, recordAttempt, setPending2fa, userAgentOf } from "@/lib/staffSecurity";
+import { staffLimitShared } from "@/lib/rateLimit";
 
 // Used when the number isn't a staff account, so a wrong number takes as long as a wrong password.
 const DUMMY_HASH = "$2b$10$i5IF7q4m8rx7yMksNT.Wl.DEM4GnGItdqFQRRc3QbyMuxtxdhWcYW";
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
   const ip = clientIp(req.headers);
   const ua = userAgentOf(req.headers);
   const back = (error: string) => redirectTo(`/admin/login?error=${error}`);
-  if (!rateLimit(`pw:${ip}`)) return back("busy");
+  if (!(await staffLimitShared(`pw:${ip}`))) return back("busy");
   if (!phone || !password) return back("1");
 
   const user = await db.user.findUnique({ where: { phone } });

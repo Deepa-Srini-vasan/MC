@@ -44,7 +44,7 @@ export default async function ShippingPage({ searchParams }: { searchParams: Pro
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Shipping & pincodes</h1>
+        <h1 className="page-title">Shipping & pincodes</h1>
         <p className="mt-1 max-w-2xl text-sm text-ink-soft">
           Set delivery time and cash-on-delivery by the first 3 digits of a pincode. Pincodes not in this list are still delivered, as <b>national</b>, in 7 days, with COD allowed.
         </p>
@@ -129,6 +129,7 @@ export default async function ShippingPage({ searchParams }: { searchParams: Pro
                     <span className="tnum text-sm">
                       {rupees(r.feePaise)} · free {r.freeAbovePaise === null ? `from ${rupees(settings.freeShippingAbovePaise)} (usual)` : r.freeAbovePaise === 0 ? "always" : `from ${rupees(r.freeAbovePaise)}`}
                       {r.codOff && <span className="ml-2 font-semibold text-red-700">No COD</span>}
+                      {r.noDelivery && <span className="ml-2 font-semibold text-red-700">No delivery</span>}
                       <span className="ml-3 text-leaf-700 underline group-open:hidden">Edit</span>
                     </span>
                   </summary>
@@ -147,7 +148,7 @@ export default async function ShippingPage({ searchParams }: { searchParams: Pro
         </details>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <AddPrefixForm />
         <BulkAddForm />
       </div>

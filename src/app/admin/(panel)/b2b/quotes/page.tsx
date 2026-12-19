@@ -15,7 +15,7 @@ export default async function AdminQuotes() {
   quotes.sort((a, b) => Number(b.status === "REQUESTED") - Number(a.status === "REQUESTED"));
   return (
     <div className="grid gap-5">
-      <h1 className="text-2xl font-bold">Business (B2B)</h1>
+      <h1 className="page-title">Business (B2B)</h1>
       <B2BTabs active="quotes" counts={counts} />
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">

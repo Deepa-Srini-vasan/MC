@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { rupees } from "@/lib/money";
 import { ORDER_STATUS_LABEL } from "@/lib/orders";
 import { pageGuard } from "../guard";
+import { canWorkOrders } from "@/lib/refundLimits";
 import { bulkMarkConfirmed, bulkMarkPacked } from "../../orderActions";
 import { bulkAddTag } from "../../orderTagActions";
 import { parseFilters, baseWhere, ordersWhere, ordersOrderBy, filterQuery, PAYMENT_METHOD_LABEL, CHANNEL_LABEL, SOURCE_LABEL, SORT_LABEL } from "./filters";
@@ -14,7 +15,8 @@ export const metadata = { title: "Orders" };
 const PER_PAGE = 50;
 
 export default async function Orders({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await pageGuard("orders");
+  const me = await pageGuard("orders");
+  const work = canWorkOrders(me.role);
   const sp = await searchParams;
   const f = parseFilters(sp);
   const notice = typeof sp.notice === "string" ? sp.notice.slice(0, 600) : null;
@@ -48,7 +50,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Orders</h1>
+        <h1 className="page-title">Orders</h1>
         <div className="flex flex-wrap gap-2">
           <a href={`/api/admin/orders/export${filterQuery(f) ? `?${filterQuery(f)}` : ""}`} className="btn-ghost">Export to Excel (CSV)</a>
           <Link href="/admin/orders/tags" className="btn-ghost">Tags</Link>
@@ -124,12 +126,14 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
       <form id="bulk" className="flex flex-wrap items-center gap-2 text-sm" aria-label="Bulk actions for selected orders">
         <input type="hidden" name="back" value={back} />
         <span className="text-ink-soft">With selected:</span>
-        <button formAction={bulkMarkConfirmed} className="btn-ghost px-3 py-1.5">Mark Confirmed</button>
-        <button formAction={bulkMarkPacked} className="btn-ghost px-3 py-1.5">Mark Packed</button>
+        {work && <button formAction={bulkMarkConfirmed} className="btn-ghost px-3 py-1.5">Mark Confirmed</button>}
+        {work && <button formAction={bulkMarkPacked} className="btn-ghost px-3 py-1.5">Mark Packed</button>}
         <button formAction="/admin/print/pick-list" formMethod="get" formTarget="_blank" className="btn-ghost px-3 py-1.5">Print pick list</button>
         <button formAction="/admin/print/packing-slip" formMethod="get" formTarget="_blank" className="btn-ghost px-3 py-1.5">Print packing slips</button>
+        <button formAction="/admin/print/invoices" formMethod="get" formTarget="_blank" className="btn-ghost px-3 py-1.5">Print invoices (PDF)</button>
         <button formAction="/admin/print/label" formMethod="get" formTarget="_blank" className="btn-ghost px-3 py-1.5">Print labels</button>
-        {allTags.length > 0 && (
+        <button formAction="/admin/orders/eway-bulk" formMethod="get" className="btn-ghost px-3 py-1.5" title="One JSON file for the e-way bill portal's bulk upload">E-way bills (bulk file)</button>
+        {work && allTags.length > 0 && (
           <span className="flex items-center gap-1">
             <label htmlFor="bulk-tag" className="sr-only">Tag to add</label>
             <select id="bulk-tag" name="bulkTagId" className="input !w-auto !py-1.5" defaultValue="">
@@ -146,7 +150,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
           <thead className="border-b border-line text-left text-xs uppercase text-ink-soft">
             <tr>
               <th className="w-10 pl-4"><SelectAll form="bulk" /></th>
-              <th className="px-2 py-3">Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Payment</th><th>Source</th><th>Status</th><th className="px-4 text-right">Total</th>
+              <th className="px-2 py-3">Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Payment</th><th>Source</th><th>Status</th><th className="px-4 text-right">Total</th><th className="pr-4"><span className="sr-only">Print</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -167,9 +171,21 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
                 <td className="text-xs">{SOURCE_LABEL[o.source] ?? o.source}</td>
                 <td><span className="pill bg-leaf-100 text-leaf-800">{ORDER_STATUS_LABEL[o.status]}</span></td>
                 <td className="tnum px-4 text-right font-semibold">{rupees(o.totalPaise)}</td>
+                <td className="pr-4">
+                  {/* A popover sits above the page, so the table's scroll box can't cut it off. */}
+                  <button type="button" popoverTarget={`print-${o.id}`} className="btn-ghost px-3 py-1 text-xs" aria-label={`Print ${o.number}`}>Print</button>
+                  <div id={`print-${o.id}`} popover="auto" className="card m-auto hidden w-64 [&:popover-open]:grid gap-1 p-3 text-sm backdrop:bg-black/20">
+                    <p className="px-3 pb-1 font-bold">Print {o.number}</p>
+                    {!["PENDING_PAYMENT", "CANCELLED"].includes(o.status) && <Link href={`/invoice/${o.number}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Invoice</Link>}
+                    <Link href={`/admin/print/packing-slip?ids=${o.id}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Packing slip</Link>
+                    <Link href={`/admin/print/label?ids=${o.id}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Shipping label</Link>
+                    {(o.giftWrap || !!o.giftMessage || !!o.giftFrom) && <Link href={`/admin/print/gift-card?ids=${o.id}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Gift message card</Link>}
+                    <button type="button" popoverTarget={`print-${o.id}`} popoverTargetAction="hide" className="btn-ghost mt-1 px-3 py-1.5">Close</button>
+                  </div>
+                </td>
               </tr>
             ))}
-            {orders.length === 0 && <tr><td colSpan={9} className="px-4 py-8 text-center text-ink-soft">No orders found.</td></tr>}
+            {orders.length === 0 && <tr><td colSpan={10} className="px-4 py-8 text-center text-ink-soft">No orders found.</td></tr>}
           </tbody>
         </table>
       </div>

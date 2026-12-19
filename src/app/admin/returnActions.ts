@@ -3,9 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/auth";
+import { canRefund, refundLimitFor, refundLimitMessage } from "@/lib/refundLimits";
+import { getSettings } from "@/lib/settings";
 import { logActivity } from "@/lib/audit";
 import { rupees } from "@/lib/money";
-import { awardPoints } from "@/lib/loyalty";
+import { awardPoints, reversePointsForReturn } from "@/lib/loyalty";
 import { bookReturnPickup, courierErrorMessage } from "@/lib/courier";
 import {
   ReturnError, RETURN_STATUS_LABEL, createReplacementOrder, notifyReturn, pointsFor, refundLimit, restockReturn, syncOrderStatus,
@@ -223,11 +225,15 @@ export async function refundReturn(_p: FormResult | undefined, fd: FormData): Pr
   const amount = paise(fd.get("amount"));
   const reference = text(fd.get("reference"), 80);
   const limit = await refundLimit(r);
+  if (!canRefund(u.role)) return { error: "Your role can't record refunds. Ask a manager, accounts or support." };
   if (!Number.isFinite(amount) || amount <= 0) return { error: "Enter the refund amount in rupees" };
   if (amount > limit.max) return { error: `The policy allows up to ${rupees(limit.max, { decimals: true })} for this request (${limit.why})` };
   const exchangeDiff = r.status === "REPLACED";
 
   if (method === "POINTS") {
+    // Points refunds count toward the Support refund limit too.
+    const cap = refundLimitFor(u.role, await getSettings());
+    if (cap != null && amount > cap) return { error: refundLimitMessage(cap, 0) };
     const pts = pointsFor(amount);
     const claimed = exchangeDiff
       ? (await db.returnRequest.updateMany({ where: { id: r.id, status: "REPLACED", refundPaise: 0 }, data: { refundPaise: amount } })).count === 1
@@ -236,6 +242,7 @@ export async function refundReturn(_p: FormResult | undefined, fd: FormData): Pr
     await awardPoints(r.userId, pts, "ADJUST", `Refund for ${r.number} as Club points (incl. bonus)`, r.orderId);
     const cn = await issueReturnCreditNote(r, amount, !exchangeDiff && !!limit.shipping, u.phone, `${r.number}: refunded as ${pts} Club points`);
     if (!exchangeDiff && limit.pointsBack) await awardPoints(r.userId, limit.pointsBack, "ADJUST", `Points used on order ${r.order.number} returned (${r.number})`, r.orderId);
+    if (!exchangeDiff) await takeBackEarnedPoints(r);
     await syncOrderStatus(r.orderId, u.phone);
     await after(r, u.phone, "refunded return as points", `${pts} Club points for ${rupees(amount, { decimals: true })}${limit.pointsBack && !exchangeDiff ? ` + ${limit.pointsBack} points used on the order returned` : ""}`, exchangeDiff ? undefined : "REFUNDED", `${pts} Club points added to your account`);
     if (exchangeDiff) await notifyReturn({ number: r.number, orderNumber: r.order.number, phone: r.order.shipPhone }, "REFUNDED", `${pts} Club points for the price difference`);
@@ -266,10 +273,21 @@ export async function refundReturn(_p: FormResult | undefined, fd: FormData): Pr
     return { error: res.error };
   }
   if (!exchangeDiff && limit.pointsBack) await awardPoints(r.userId, limit.pointsBack, "ADJUST", `Points used on order ${r.order.number} returned (${r.number})`, r.orderId);
+  if (!exchangeDiff) await takeBackEarnedPoints(r);
   await syncOrderStatus(r.orderId, u.phone);
   const where = method === "SOURCE" ? "to the original payment" : method === "WALLET" ? "to the store wallet" : r.refundUpi && method === "UPI" ? `to ${r.refundUpi}` : `by ${label.toLowerCase()}`;
   await after(r, u.phone, "refunded return", `refund ${rupees(amount, { decimals: true })} ${where}${reference ? ` (ref ${reference})` : ""}${res.creditNote ? `, credit note ${res.creditNote}` : ""}`, "REFUNDED", `${rupees(amount, { decimals: true })} ${where}`);
   return { ok: `${res.ok} ${limit.pointsBack && !exchangeDiff ? `${limit.pointsBack} points used on the order were returned too.` : ""}`.trim() };
+}
+
+/** Points earned on the order for the returned items are taken back (value of those items, in proportion). */
+async function takeBackEarnedPoints(r: Loaded) {
+  const byId = new Map(r.order.items.map((i) => [i.id, i]));
+  const goods = r.items.reduce((sum, ri) => {
+    const oi = byId.get(ri.orderItemId);
+    return oi && oi.qty > 0 ? sum + Math.round((oi.linePaise / oi.qty) * ri.qty) : sum;
+  }, 0);
+  await reversePointsForReturn(r.order, goods, r.number);
 }
 
 /* ---------- Replacement / exchange ---------- */

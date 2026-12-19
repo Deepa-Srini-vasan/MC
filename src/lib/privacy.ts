@@ -281,7 +281,7 @@ export async function runDueDeletions(now = new Date()) {
 
 /* ---------------- Marketing consent ---------------- */
 
-export type ConsentSource = "PROFILE" | "DASHBOARD" | "PRIVACY_PAGE" | "UNSUBSCRIBE_LINK" | "STAFF";
+export type ConsentSource = "PROFILE" | "DASHBOARD" | "PRIVACY_PAGE" | "UNSUBSCRIBE_LINK" | "STAFF" | "LOGIN";
 
 /** Turns WhatsApp offers and reminders on/off and records the change (only when it actually changes). */
 export async function setMarketingConsent(userId: string, granted: boolean, source: ConsentSource) {

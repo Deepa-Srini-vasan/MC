@@ -53,6 +53,27 @@ const footer = {
     essential: "Only essential",
     settings: "Cookie settings",
   },
+  newsletter: {
+    title: "Get recipes and offers by email",
+    text: "New products, millet recipes and offers, about twice a month.",
+    placeholder: "Your email",
+    consent: "I agree to get these emails. I can unsubscribe anytime.",
+    button: "Sign up",
+    sent: "Almost done: check your inbox and tap the link to confirm.",
+    bad: "Enter a valid email and tick the box.",
+    failed: "That didn't go through. Please try again.",
+  },
+  newsletterPage: {
+    confirmTitle: "Confirm your sign-up",
+    confirmText: "Tap below to start getting Nutri Foodzee emails at {email}.",
+    confirmButton: "Yes, sign me up",
+    confirmed: "You're on the list. Thank you!",
+    stopTitle: "Stop newsletter emails?",
+    stopText: "{email} will get no more newsletter emails. Order emails still come.",
+    stopButton: "Unsubscribe",
+    stopped: "Done. You won't get newsletter emails any more.",
+    invalid: "This link isn't valid any more.",
+  },
 };
 
 export default footer;

@@ -20,7 +20,7 @@ export default async function RiderCash() {
     <div className="grid gap-6">
       <div>
         <Link href="/admin/local-deliveries" className="text-sm text-ink-soft hover:underline">← Local deliveries</Link>
-        <h1 className="text-2xl font-bold">Rider cash</h1>
+        <h1 className="page-title">Rider cash</h1>
         <p className="text-sm text-ink-soft">Cash-on-delivery money collected by our own riders in the last 14 days. Count the cash, check UPI against the bank app, then mark the day handed over.</p>
       </div>
       {pendingCash > 0 && <p className="card tnum p-4 text-sm">Cash still with riders: <b>{rupees(pendingCash, { decimals: true })}</b></p>}

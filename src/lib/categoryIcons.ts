@@ -13,6 +13,7 @@ const ICONS: Record<string, string> = {
   all: "/brand/icons/all.webp",
   combos: "/brand/icons/combos.webp",
   offers: "/brand/icons/offers.webp",
+  recipes: "/brand/icons/recipes.webp",
 };
 
 /** 3D icons used in the header (search, account, wishlist, cart, track order). */
@@ -23,6 +24,8 @@ export const UI_ICONS = {
   cart: "/brand/icons/ui-cart.webp",
   box: "/brand/icons/ui-box.webp",
   home: "/brand/icons/ui-home.webp",
+  /** Language switcher (client artwork: millet globe with a speech bubble). */
+  language: "/brand/icons/ui-language.webp",
 } as const;
 
 export function categoryIcon(slug: string): string | null {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
-import { limitRequest } from "@/lib/rateLimit";
+import { limitRequestShared } from "@/lib/rateLimit";
 import { customerPasswordProblem, normaliseEmail } from "@/lib/customerPasswordRules";
 
 /**
@@ -11,7 +11,7 @@ import { customerPasswordProblem, normaliseEmail } from "@/lib/customerPasswordR
  * that is also how a forgotten password is reset.
  */
 export async function POST(req: Request) {
-  const limited = limitRequest(req, "passwordSet");
+  const limited = await limitRequestShared(req, "passwordSet");
   if (limited) return limited;
   const user = await currentUser();
   if (!user || user.role !== "CUSTOMER") return NextResponse.json({ error: "Please log in", code: "login_required" }, { status: 401 });

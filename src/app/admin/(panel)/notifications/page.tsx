@@ -47,7 +47,7 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
     <div className="grid gap-5">
       <div>
         <Link href="/admin/customers" className="text-sm text-ink-soft hover:underline">← Customers</Link>
-        <h1 className="text-2xl font-bold">Messages sent</h1>
+        <h1 className="page-title">Messages sent</h1>
         <p className="text-sm text-ink-soft">Every WhatsApp, SMS and email the store has sent, newest first.</p>
       </div>
 

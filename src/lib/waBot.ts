@@ -59,12 +59,10 @@ export async function handleBotMessage(msg: { id: string; from: string; text: st
       reply = T.bulk(site);
       break;
     case "HUMAN": {
-      const thread = await db.chatThread.create({
-        data: {
-          tokenHash: crypto.createHash("sha256").update(crypto.randomBytes(24)).digest("hex"),
-          userId: user?.id ?? null, name: user?.name ?? null, phone, page: WA_CHAT_PAGE, locale: lang, lastMessageAt: now, customerSeenAt: now,
-          messages: { create: { from: "CUSTOMER", body: lang === "ta" ? "(WhatsApp: எங்களுடன் பேச விரும்புகிறார்)" : "(WhatsApp: asked to talk to us)", createdAt: now } },
-        },
+      const thread = await (await import("./chat")).createTicketThread({
+        tokenHash: crypto.createHash("sha256").update(crypto.randomBytes(24)).digest("hex"),
+        userId: user?.id ?? null, name: user?.name ?? null, phone, page: WA_CHAT_PAGE, locale: lang, lastMessageAt: now, customerSeenAt: now,
+        messages: { create: { from: "CUSTOMER", body: lang === "ta" ? "(WhatsApp: எங்களுடன் பேச விரும்புகிறார்)" : "(WhatsApp: asked to talk to us)", createdAt: now } },
       });
       await notify("EMAIL", "sales-team", "chat_new", `${user?.name ?? "A customer"} (${phone}) asked to talk to us on WhatsApp. Answer in Admin → Store chat: ${site}/admin/chats/${thread.id}`).catch(() => {});
       const hours = hoursText(s.chatOpenHour, s.chatCloseHour);

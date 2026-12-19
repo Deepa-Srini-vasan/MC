@@ -24,7 +24,7 @@ export default async function Approvals() {
     <div className="grid max-w-4xl gap-6">
       <div>
         <Link href="/admin/products" className="text-sm text-ink-soft hover:underline">← Products</Link>
-        <h1 className="text-2xl font-bold">Product approvals</h1>
+        <h1 className="page-title">Product approvals</h1>
         <p className="mt-1 text-sm text-ink-soft">
           {settings.productApprovalOn
             ? "Product approval is on. Managers' changes to live products, new products going live and live price changes wait here until an admin approves them."

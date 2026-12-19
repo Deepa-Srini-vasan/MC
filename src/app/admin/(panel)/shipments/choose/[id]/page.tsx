@@ -20,7 +20,7 @@ export default async function ChooseCourier({ params }: { params: Promise<{ id: 
   const order = await db.order.findUnique({ where: { id }, select: { id: true, number: true, status: true, deliveryMode: true, awb: true, needsEwayBill: true, ewayBillNo: true, shipCity: true, shipPincode: true, shipName: true, paymentMethod: true } });
   if (!order) notFound();
   const back = <Link href="/admin/shipments" className="text-sm text-ink-soft hover:underline">← Shipments</Link>;
-  const stop = (msg: React.ReactNode) => <div className="grid max-w-4xl gap-4">{back}<h1 className="text-2xl font-bold">Compare couriers · {order.number}</h1><p className="card p-5 text-sm">{msg}</p></div>;
+  const stop = (msg: React.ReactNode) => <div className="grid max-w-4xl gap-4">{back}<h1 className="page-title">Compare couriers · {order.number}</h1><p className="card p-5 text-sm">{msg}</p></div>;
   if (order.deliveryMode !== "COURIER") return stop("This order goes with your own delivery team, not a courier.");
   if (order.awb) return stop(<>Already booked (AWB <b>{order.awb}</b>).</>);
   if (order.status !== "PACKED") return stop("Only packed orders can be booked. Pack it first.");
@@ -41,7 +41,7 @@ export default async function ChooseCourier({ params }: { params: Promise<{ id: 
     <div className="grid max-w-4xl gap-5">
       <div>
         {back}
-        <h1 className="text-2xl font-bold">Compare couriers · <Link href={`/admin/orders/${order.id}`} className="underline">{order.number}</Link></h1>
+        <h1 className="page-title">Compare couriers · <Link href={`/admin/orders/${order.id}`} className="underline">{order.number}</Link></h1>
         <p className="text-sm text-ink-soft">
           To {order.shipName}, {order.shipCity} {order.shipPincode} · {(loaded.weightGrams / 1000).toFixed(2)} kg · {cod ? `COD ${rupees(loaded.codAmountPaise)}` : "Prepaid"}
         </p>

@@ -1,5 +1,7 @@
 "use server";
 
+import { NO_ORDER_WORK, canWorkOrders } from "@/lib/refundLimits";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -14,6 +16,7 @@ async function guard() {
   const u = await requireStaff("orders");
   if (!u) throw new Error("You don't have access to this area");
   if (u.mustChangePassword) throw new Error("Set your own password first");
+  if (!canWorkOrders(u.role)) throw new Error(NO_ORDER_WORK);
   return u;
 }
 

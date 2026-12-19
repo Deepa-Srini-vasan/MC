@@ -38,7 +38,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Payments & profit</h1>
+          <h1 className="page-title">Payments & profit</h1>
           <p className="text-sm text-ink-soft">{fmtDay(range.from)} – {fmtDay(range.to)} · Indian time</p>
         </div>
         <Tabs active="payments" />
@@ -264,7 +264,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       </section>
 
       {/* COD */}
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+      <div className="grid items-start gap-6 xl:grid-cols-[3fr_2fr]">
         <section className="card overflow-hidden" aria-labelledby="cod-h">
           <h2 id="cod-h" className="border-b border-line px-5 py-3 font-bold">COD delivered, cash not remitted</h2>
           <div className="overflow-x-auto">

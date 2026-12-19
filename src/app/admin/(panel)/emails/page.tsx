@@ -26,7 +26,7 @@ export default async function EmailTemplates() {
     <div className="grid gap-5">
       <div>
         <Link href="/admin/customers" className="text-sm text-ink-soft hover:underline">← Customers</Link>
-        <h1 className="text-2xl font-bold">Email templates</h1>
+        <h1 className="page-title">Email templates</h1>
         <p className="text-sm text-ink-soft">The emails customers get from the store. Change the wording, turn one off, or send yourself a test.</p>
       </div>
 

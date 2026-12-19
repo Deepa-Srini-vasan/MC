@@ -41,6 +41,7 @@ export async function debitWallet(
   opts: { orderId?: string; note?: string; createdBy?: string } = {},
 ) {
   if (!Number.isInteger(amountPaise) || amountPaise <= 0) throw new Error("Wallet debit must be a positive amount");
+  await lockUser(tx, userId);
   const balance = await walletBalance(userId, tx);
   if (balance < amountPaise) throw new Error("WALLET_INSUFFICIENT");
   return tx.walletEntry.create({
@@ -94,4 +95,23 @@ export async function notifyWalletCredit(userId: string, amountPaise: number, re
   } catch (e) {
     console.error("wallet credit message failed", e);
   }
+}
+
+/**
+ * Locks the customer's row for the rest of the transaction (a no-op write), so two checkouts at the same
+ * moment can't both spend the same wallet money or points (on Postgres both would read the old balance).
+ */
+export async function lockUser(tx: Prisma.TransactionClient, userId: string) {
+  await tx.user.update({ where: { id: userId }, data: { failedLogins: { increment: 0 } }, select: { id: true } });
+}
+
+/**
+ * Moves wallet money spent on one order to another (order split or merge), as a SPEND_REVERSAL on the
+ * old order and a SPEND on the new one: the balance doesn't change, but a later cancel returns the
+ * money from the order that now carries it.
+ */
+export async function moveWalletSpend(tx: Prisma.TransactionClient, userId: string, fromOrderId: string, toOrderId: string, amountPaise: number, note: string) {
+  if (!(amountPaise > 0)) return;
+  await tx.walletEntry.create({ data: { userId, amountPaise, type: "SPEND_REVERSAL", orderId: fromOrderId, note } });
+  await tx.walletEntry.create({ data: { userId, amountPaise: -amountPaise, type: "SPEND", orderId: toOrderId, note } });
 }

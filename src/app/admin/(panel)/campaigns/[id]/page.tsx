@@ -46,7 +46,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
         <Link href="/admin/campaigns" className="text-sm text-ink-soft hover:underline">← Broadcasts</Link>
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">{c.name} <span className={`pill ${st.cls}`}>{st.label}</span></h1>
+        <h1 className="flex flex-wrap items-center gap-2 page-title">{c.name} <span className={`pill ${st.cls}`}>{st.label}</span></h1>
         <p className="text-sm text-ink-soft">
           {c.channel === "SMS" ? "SMS" : "WhatsApp"} · {describeSegment(segment)} · created by <span className="tnum">{maskPhone(c.createdBy)}</span>
           {c.status === "SCHEDULED" && c.scheduledAt && <> · sends <b>{istShort(c.scheduledAt)}</b> (India time)</>}

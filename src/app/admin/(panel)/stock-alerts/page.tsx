@@ -35,7 +35,7 @@ export default async function StockAlertsPage() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Back-in-stock requests</h1>
+          <h1 className="page-title">Back-in-stock requests</h1>
           <p className="text-sm text-ink-soft">Shoppers who asked for a WhatsApp when an out-of-stock pack returns. Use this to decide what to make or restock first.</p>
         </div>
         <nav aria-label="Back-in-stock tools" className="flex flex-wrap gap-2">

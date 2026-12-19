@@ -6,9 +6,10 @@ import { QUOTE_STATUS, TIERS, tierUnitPrice, isTier } from "@/lib/b2b";
 import { getSettings } from "@/lib/settings";
 import { sendQuote } from "../../../../actions";
 import { pageGuard } from "../../../guard";
+import { canDecideB2B } from "@/lib/refundLimits";
 
 export default async function AdminQuoteDetail({ params }: { params: Promise<{ id: string }> }) {
-  await pageGuard("b2b");
+  const me = await pageGuard("b2b");
   const { id } = await params;
   const now = new Date();
   const [q, settings] = await Promise.all([
@@ -28,7 +29,8 @@ export default async function AdminQuoteDetail({ params }: { params: Promise<{ i
     <div className="grid max-w-5xl gap-6">
       <div>
         <Link href="/admin/b2b/quotes" className="text-sm text-ink-soft hover:underline">← Quotes</Link>
-        <h1 className="text-2xl font-bold">Quote {q.number}</h1>
+        <h1 className="page-title">Quote {q.number}</h1>
+        {(q.status === "SENT" || q.status === "ACCEPTED") && <a href={`/proforma/${q.number}/pdf`} className="btn-ghost px-3 py-1.5 text-sm" download>Download quote PDF</a>}
         <p className="text-sm text-ink-soft">
           <Link href={`/admin/b2b/${q.business.id}`} className="text-leaf-700 underline">{q.business.businessName}</Link> · {TIERS[tier].label} · {q.business.city}, {q.business.state} · {QUOTE_STATUS[q.status]}
           {q.order && <> · <Link href={`/admin/orders/${q.order.id}`} className="text-leaf-700 underline">order {q.order.number}</Link></>}
@@ -62,7 +64,8 @@ export default async function AdminQuoteDetail({ params }: { params: Promise<{ i
           <div><label className="label" htmlFor="qf">Freight ₹ (incl. GST)</label><input id="qf" name="freight" type="number" step="0.01" min={0} defaultValue={q.freightPaise / 100} disabled={!editable} className="input tnum" /></div>
           <div><label className="label" htmlFor="qv">Valid for (days)</label><input id="qv" name="validDays" type="number" min={1} max={60} defaultValue={7} disabled={!editable} className="input tnum" /></div>
           <div className="sm:col-span-3"><label className="label" htmlFor="qs">Note to buyer</label><textarea id="qs" name="salesNote" defaultValue={q.salesNote ?? ""} disabled={!editable} className="input min-h-16" placeholder="Delivery schedule, payment terms, anything else" /></div>
-          {editable && <button className="btn-primary justify-self-start">{q.status === "SENT" ? "Update and resend quote" : "Send quote to buyer"}</button>}
+          {editable && canDecideB2B(me.role) && <button className="btn-primary justify-self-start">{q.status === "SENT" ? "Update and resend quote" : "Send quote to buyer"}</button>}
+          {editable && !canDecideB2B(me.role) && <p className="text-sm text-ink-soft sm:col-span-3">Quotes are priced and sent by sales or a manager.</p>}
           {!editable && <p className="text-sm text-ink-soft sm:col-span-3">This quote is {QUOTE_STATUS[q.status].toLowerCase()} and can no longer be changed.</p>}
         </div>
       </form>

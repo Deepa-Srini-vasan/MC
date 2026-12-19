@@ -48,7 +48,7 @@ export default async function LocalDeliverySettings() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Local delivery</h1>
+        <h1 className="page-title">Local delivery</h1>
         <p className="mt-1 max-w-3xl text-sm text-ink-soft">
           Our own riders deliver to the pincodes below in time slots the customer picks at checkout. Everywhere else ships by courier as before.
           Riders are staff accounts with the <b>Delivery rider</b> role (<Link href="/admin/users" className="text-leaf-700 underline">Staff & roles</Link>); orders are sent out from{" "}

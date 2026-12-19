@@ -92,14 +92,37 @@ export async function loyaltyOnStatus(order: { id: string; number: string; userI
   }
   if (to === "REFUNDED") {
     const earned = await has("EARN");
-    const reversed = await db.loyaltyEntry.findFirst({ where: { orderId: order.id, type: "REVERSAL", points: { lt: 0 } } });
-    if (earned && !reversed) {
-      await db.loyaltyEntry.create({ data: { userId: order.userId, points: -earned.points, type: "REVERSAL", orderId: order.id, note: `Points from refunded order ${order.number} removed` } });
+    // Whatever wasn't already taken back by item returns (reversePointsForReturn).
+    const left = earned ? earned.points - (await earnedPointsReversed(order.id)) : 0;
+    if (earned && left > 0) {
+      await db.loyaltyEntry.create({ data: { userId: order.userId, points: -left, type: "REVERSAL", orderId: order.id, note: `Points from refunded order ${order.number} removed` } });
     }
   }
   // A refunded order no longer counts towards the tier. (Partial refunds on returns are picked up
   // by the nightly tier job.)
   if (to === "REFUNDED") await refreshTierAndNotify(order.userId);
+}
+
+/** Earned points already taken back on an order (negative REVERSAL entries). */
+async function earnedPointsReversed(orderId: string) {
+  const r = await db.loyaltyEntry.aggregate({ where: { orderId, type: "REVERSAL", points: { lt: 0 } }, _sum: { points: true } });
+  return -(r._sum.points ?? 0);
+}
+
+/**
+ * Items returned and refunded: take back the points earned on them, in proportion to their value
+ * (never more than were earned on the order). Returns the points removed.
+ */
+export async function reversePointsForReturn(order: { id: string; number: string; userId: string; subtotalPaise: number; discountPaise: number; pointsValuePaise: number }, returnedGoodsPaise: number, returnNumber: string) {
+  const earned = await db.loyaltyEntry.findFirst({ where: { orderId: order.id, type: "EARN" } });
+  if (!earned || earned.points <= 0 || returnedGoodsPaise <= 0) return 0;
+  const paidGoods = order.subtotalPaise - order.discountPaise - order.pointsValuePaise;
+  if (paidGoods <= 0) return 0;
+  const want = Math.floor(earned.points * Math.min(1, returnedGoodsPaise / order.subtotalPaise));
+  const pts = Math.min(want, earned.points - (await earnedPointsReversed(order.id)));
+  if (pts <= 0) return 0;
+  await db.loyaltyEntry.create({ data: { userId: order.userId, points: -pts, type: "REVERSAL", orderId: order.id, note: `Points earned on items returned in ${returnNumber} removed` } });
+  return pts;
 }
 
 async function notifyUser(userId: string, template: string, body: string) {

@@ -7,7 +7,7 @@ import { notifyOrderStatus } from "./notify";
 import { loyaltyOnStatus, pointsBalance } from "./loyalty";
 import type { Quote } from "./pricing";
 import { parseOffersApplied } from "./offers";
-import { debitWallet, reverseWalletSpend } from "./wallet";
+import { debitWallet, lockUser, reverseWalletSpend } from "./wallet";
 import { bookSlotTx } from "./localBooking";
 import { slotLabel } from "./localSlots";
 import { applyOrderRules } from "./orderTags";
@@ -18,9 +18,11 @@ import { warehouseRankFor } from "./warehouses";
 import { usePackagingForOrder } from "./packaging";
 import { sendNewOrderAlert } from "./orderAlerts";
 import { getSettings } from "./settings";
+import { creditPosition, orderBalance } from "./b2b";
 import { preferFullShelfLife, shortDatedBatches, shortShelfLifeMessage, type ShortBatch } from "./shelfLifeRules";
 
 type Tx = Prisma.TransactionClient;
+
 
 /** Batches packed for an order with less than the store's minimum shelf life left, or null when none (or no minimum). */
 export async function shortDatedForOrder(tx: Tx | typeof db, orderId: string): Promise<{ minDays: number; batches: ShortBatch[] } | null> {
@@ -184,7 +186,19 @@ export async function createOrder(
   const applied = [...(quote.offersApplied ?? []), ...boxApplied];
   if (extra.local && (b2b || extra.subscriptionId)) throw new Error("Local delivery is for retail orders only");
   if (extra.local && !quote.localDelivery) throw new Error("The quote was not priced for local delivery");
+  // Any order (retail or business) over the e-way bill limit (Settings, default ₹50,000) needs one before shipping.
+  const ewayAbovePaise = (await getSettings()).ewayBillAbovePaise;
+  const needsEwayBill = !!b2b?.needsEwayBill || quote.totalPaise > ewayAbovePaise;
   const order = await db.$transaction(async (tx) => {
+    // Credit orders: lock the business row and re-check the credit left inside this transaction,
+    // so several orders sent at the same moment can't spend past the limit (throws CREDIT_CHANGED).
+    // Part-advance orders too: their balance (total − advance) becomes a credit invoice once confirmed.
+    if (b2b && (paymentMethod === "CREDIT" || paymentMethod === "ADVANCE")) {
+      const biz = await tx.businessAccount.update({ where: { id: b2b.businessId }, data: { creditLimitPaise: { increment: 0 } }, select: { id: true, creditLimitPaise: true } });
+      const pos = await creditPosition(biz, tx);
+      const onTerms = paymentMethod === "CREDIT" ? quote.totalPaise : quote.totalPaise - (b2b.advancePaise ?? 0);
+      if (pos.overduePaise > 0 || onTerms > pos.availablePaise) throw new Error("CREDIT_CHANGED");
+    }
     // Slot first: it locks the slot row, so the capacity check holds until this order is saved.
     const slot = extra.local ? await bookSlotTx(tx, extra.local) : null;
     const number = await nextOrderNumber(tx);
@@ -220,7 +234,7 @@ export async function createOrder(
         businessId: b2b?.businessId ?? null,
         poNumber: b2b?.poNumber || null,
         dueDate,
-        needsEwayBill: !!b2b?.needsEwayBill,
+        needsEwayBill,
         quoteId: b2b?.quoteId ?? null,
         advancePaise: paymentMethod === "ADVANCE" ? Math.max(0, b2b?.advancePaise ?? 0) : 0,
         codAdvancePaise: partialCod ? extra.codAdvancePaise! : 0,
@@ -287,9 +301,34 @@ export async function createOrder(
         data: { usedCount: { increment: 1 } },
       });
       if (res.count !== 1) throw new Error("OFFER_CHANGED");
+      // Units cap (clearance): take the units only if they are still left, so two checkouts can't oversell it.
+      if (o.units) {
+        const u = await tx.offer.updateMany({
+          where: { id: o.id, OR: [{ maxUnits: null }, { maxUnits: { gte: o.units } }] },
+          data: { unitsUsed: { increment: o.units } },
+        });
+        const after = u.count === 1 ? await tx.offer.findUnique({ where: { id: o.id }, select: { maxUnits: true, unitsUsed: true } }) : null;
+        if (!after || (after.maxUnits != null && after.unitsUsed > after.maxUnits)) throw new Error("OFFER_CHANGED");
+      }
     }
-    if (quote.coupon) await tx.coupon.update({ where: { code: quote.coupon.code }, data: { usedCount: { increment: 1 } } });
+    // Coupon: counted only if it is still on, in date and under its limit (two checkouts at once can't pass the limit).
+    if (quote.coupon) {
+      const now = new Date();
+      const res = await tx.coupon.updateMany({
+        where: {
+          code: quote.coupon.code, isActive: true,
+          AND: [
+            { OR: [{ usageLimit: null }, { usageLimit: { gt: tx.coupon.fields.usedCount } }] },
+            { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+            { OR: [{ endsAt: null }, { endsAt: { gt: now } }] },
+          ],
+        },
+        data: { usedCount: { increment: 1 } },
+      });
+      if (res.count !== 1) throw new Error("COUPON_CHANGED");
+    }
     if (quote.points.redeemed > 0) {
+      await lockUser(tx, userId);
       if ((await pointsBalance(userId, tx)) < quote.points.redeemed) throw new Error("POINTS_CHANGED");
       await tx.loyaltyEntry.create({ data: { userId, points: -quote.points.redeemed, type: "REDEEM", orderId: created.id, note: `Used on order ${number}` } });
     }
@@ -343,6 +382,10 @@ export async function changeOrderStatus(
 ) {
   let from = "";
   const updated = await db.$transaction(async (tx) => {
+    // Lock the order row first (a no-op write), then read it: on Postgres two status changes at the same
+    // moment (courier update + staff click) would otherwise both read the old status and both apply,
+    // e.g. releasing stock or paying points twice. The second one now waits and sees the new status.
+    await tx.order.update({ where: { id: orderId }, data: { amountPaidPaise: { increment: 0 } }, select: { id: true } });
     const order = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
     from = order.status;
     if (!NEXT_STATUSES[order.status]?.includes(to)) throw new Error(`Cannot move order from ${order.status} to ${to}`);
@@ -350,11 +393,16 @@ export async function changeOrderStatus(
     if (order.status === "CANCELLED" && to === "REFUNDED" && order.paymentStatus !== "REFUND_PENDING") {
       throw new Error("This order has no payment to refund");
     }
-    if (RELEASES_STOCK.has(to)) {
+    // RTO refunded straight away (without the CANCELLED step) must also put the stock back.
+    if (RELEASES_STOCK.has(to) || (to === "REFUNDED" && order.status === "RTO")) {
       await releaseStock(tx, orderId);
-      if (order.couponCode) await tx.coupon.update({ where: { code: order.couponCode }, data: { usedCount: { decrement: 1 } } });
+      // updateMany: a referral code is stored in couponCode too but has no Coupon row (and a coupon may
+      // have been deleted since); update would throw and roll back the whole cancel.
+      if (order.couponCode) await tx.coupon.updateMany({ where: { code: order.couponCode, usedCount: { gt: 0 } }, data: { usedCount: { decrement: 1 } } });
       for (const o of parseOffersApplied(order.offersApplied)) {
         await tx.offer.updateMany({ where: { id: o.id, usedCount: { gt: 0 } }, data: { usedCount: { decrement: 1 } } });
+        // Clearance units go back too (never below 0).
+        if (o.units) await tx.offer.updateMany({ where: { id: o.id, unitsUsed: { gte: o.units } }, data: { unitsUsed: { decrement: o.units } } });
       }
     }
     let paymentStatus = extra.paymentStatus;
@@ -379,6 +427,17 @@ export async function changeOrderStatus(
     }
     if (to === "SHIPPED" && order.needsEwayBill && !order.ewayBillNo) {
       throw new Error("Enter the e-way bill number before shipping (order value is above the e-way bill limit)");
+    }
+    if (to === "PACKED" || to === "SHIPPED") {
+      // Never pack or ship units from an expired or recalled batch, whatever the minimum shelf life setting.
+      const bad = await tx.batchAllocation.findMany({
+        where: { orderItem: { orderId }, batch: { OR: [{ recalledAt: { not: null } }, { expiryDate: { lt: new Date() } }] } },
+        select: { batch: { select: { batchNo: true, recalledAt: true } } },
+      });
+      if (bad.length) {
+        const list = [...new Set(bad.map((b) => `${b.batch.batchNo} (${b.batch.recalledAt ? "recalled" : "expired"})`))].join(", ");
+        throw new Error(`Order ${order.number} has units from batch ${list}. Swap them for good stock (Inventory → batches) before packing or shipping.`);
+      }
     }
     if (to === "SHIPPED") {
       const short = await shortDatedForOrder(tx, orderId);
@@ -424,9 +483,29 @@ export async function changeOrderStatus(
 export async function markPaid(orderId: string, paymentRef: string) {
   const order = await db.order.findUnique({ where: { id: orderId } });
   if (!order || order.paymentStatus === "PAID") return order;
+  if (order.status === "CANCELLED" && order.paymentMethod === "ONLINE" && ["FAILED", "PENDING"].includes(order.paymentStatus)) {
+    // Paid after the order had already expired (an old checkout tab): the money arrived, so it is owed back.
+    // Mark it for refund (Orders → refund) and alert staff, instead of silently keeping it.
+    const r = await db.order.updateMany({
+      where: { id: orderId, status: "CANCELLED", paymentStatus: { in: ["FAILED", "PENDING"] } },
+      data: { paymentStatus: "REFUND_PENDING", paymentRef },
+    });
+    if (r.count === 1) {
+      await db.orderEvent.create({ data: { orderId, status: "CANCELLED", actor: "system", note: `Payment ${paymentRef} arrived after the order was cancelled: refund it` } });
+      void sendNewOrderAlert(orderId);
+    }
+    return db.order.findUnique({ where: { id: orderId } });
+  }
   if (order.status !== "PENDING_PAYMENT") return order;
   if (order.paymentMethod === "COD" && order.paymentStatus === "ADVANCE_DUE") return markAdvancePaid(order.id, paymentRef);
-  const confirmed = await changeOrderStatus(orderId, "CONFIRMED", "system", { paymentStatus: "PAID", paymentRef, note: "Payment received" });
+  let confirmed;
+  try {
+    confirmed = await changeOrderStatus(orderId, "CONFIRMED", "system", { paymentStatus: "PAID", paymentRef, note: "Payment received", onlyFrom: ["PENDING_PAYMENT"] });
+  } catch (e) {
+    // The gateway webhook and the browser's verify call can arrive together: the second one finds it already done.
+    if (e instanceof StatusMoveError || (e instanceof Error && e.message.startsWith("Cannot move order"))) return db.order.findUnique({ where: { id: orderId } });
+    throw e;
+  }
   // Server-side Purchase for Meta ads (only with the customer's analytics consent; never throws).
   await sendPurchaseToMeta(orderId);
   if (order.subscriptionId) {
@@ -439,7 +518,8 @@ export async function markPaid(orderId: string, paymentRef: string) {
     }
     if (ref) {
       await db.subscription.updateMany({
-        where: { id: order.subscriptionId, mandateStatus: { in: ["PENDING", "FAILED"] }, payMode: "AUTOPAY" },
+        // Never revive a subscription the customer cancelled (or paused) meanwhile.
+        where: { id: order.subscriptionId, mandateStatus: { in: ["PENDING", "FAILED"] }, payMode: "AUTOPAY", status: { in: ["ACTIVE", "PAYMENT_ISSUE"] } },
         data: { mandateStatus: "ACTIVE", mandateRef: ref, status: "ACTIVE" },
       });
     }
@@ -481,12 +561,19 @@ export async function expireStaleOrders() {
         { paymentMethod: "COD", paymentStatus: "ADVANCE_DUE", createdAt: { lt: new Date(Date.now() - UNPAID_HOLD_MINUTES * 60_000) } },
       ],
     },
-    select: { id: true },
+    select: { id: true, subscriptionId: true },
     take: 50,
   });
   for (const o of stale) {
     const done = await changeOrderStatus(o.id, "CANCELLED", "system", { note: `Payment not completed within ${UNPAID_HOLD_MINUTES} minutes`, cancel: { by: "SYSTEM", reason: "UNPAID" }, silent: true }).catch(() => null);
     if (done?.status !== "CANCELLED") continue;
+    // A new subscription whose first order was never paid is cancelled too, so no renewals or pay links follow.
+    if (o.subscriptionId) {
+      const paidBefore = await db.order.count({ where: { subscriptionId: o.subscriptionId, id: { not: o.id }, paymentStatus: "PAID" } });
+      if (!paidBefore) {
+        await db.subscription.updateMany({ where: { id: o.subscriptionId, status: { in: ["ACTIVE", "PAYMENT_ISSUE"] } }, data: { status: "CANCELLED", cancelledAt: new Date(), cancelReason: "First payment not completed" } });
+      }
+    }
     // "Your order wasn't placed, buy again" replaces the usual "cancelled" message (src/lib/paymentRecovery.ts);
     // nothing at all when the customer has already ordered again. Other cases (subscription renewals,
     // B2B, the message turned off) get the usual one.
@@ -504,24 +591,27 @@ export async function recordB2BPayment(
   p: { amountPaise: number; method: string; reference: string; receivedAt: Date },
   actor: string,
 ) {
-  const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
+  const order = await db.order.findUniqueOrThrow({ where: { id: orderId }, include: { creditNotes: { select: { totalPaise: true } } } });
   if (!order.businessId) throw new Error("Not a business order");
-  const due = order.totalPaise - order.amountPaidPaise;
+  // Credit notes (returns, price corrections) reduce what is owed.
+  const due = orderBalance(order);
   if (p.amountPaise <= 0 || p.amountPaise > due) throw new Error(`Amount must be between ₹1 and ₹${(due / 100).toFixed(2)}`);
   const paid = order.amountPaidPaise + p.amountPaise;
-  const full = paid >= order.totalPaise;
-  await db.$transaction([
-    db.b2BPayment.create({ data: { ...p, businessId: order.businessId, orderId, recordedBy: actor } }),
-    db.order.update({
+  const full = p.amountPaise >= due;
+  await db.$transaction(async (tx) => {
+    // Only applies if nobody recorded another payment since we read the order (double click, two staff).
+    const r = await tx.order.updateMany({ where: { id: orderId, amountPaidPaise: order.amountPaidPaise }, data: { amountPaidPaise: paid } });
+    if (r.count !== 1) throw new Error("Another payment was just recorded on this order. Reload the page and check the amount still due.");
+    await tx.b2BPayment.create({ data: { ...p, businessId: order.businessId!, orderId, recordedBy: actor } });
+    await tx.order.update({
       where: { id: orderId },
       data: {
-        amountPaidPaise: paid,
         ...(full && order.status !== "PENDING_PAYMENT" ? { paymentStatus: "PAID" } : {}),
         ...(!full ? { paymentStatus: order.paymentMethod === "CREDIT" || (order.paymentMethod === "ADVANCE" && order.status !== "PENDING_PAYMENT") ? "PART_PAID" : order.paymentStatus } : {}),
         events: { create: { status: order.status, actor, note: `Payment received ₹${(p.amountPaise / 100).toFixed(2)} by ${p.method} (${p.reference})` } },
       },
-    }),
-  ]);
+    });
+  });
   if (full && order.status === "PENDING_PAYMENT") {
     await changeOrderStatus(orderId, "CONFIRMED", actor, { paymentStatus: "PAID", paymentRef: p.reference, note: "Bank transfer received" });
   } else if (order.paymentMethod === "ADVANCE" && order.status === "PENDING_PAYMENT" && paid >= order.advancePaise) {

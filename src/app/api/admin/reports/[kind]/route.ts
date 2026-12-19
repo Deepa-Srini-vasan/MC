@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { BUCKET_LABEL, CLEARANCE_PREFIX, daysLeft, expiryBucket } from "@/lib/expiryRules";
 import { requireStaff } from "@/lib/auth";
 import { parseRange, salesOrders, istDay, gstInvoiceOrders, creditNotesInRange, isB2CL, salesByCampaign, salesByStaff } from "@/lib/reports";
 import { orderTaxLines, isIntraState } from "@/lib/tax";
@@ -28,9 +29,10 @@ const gstDate = (d: Date) => {
 };
 
 export async function GET(req: Request, { params }: { params: Promise<{ kind: string }> }) {
-  const staff = await requireStaff("reports");
-  if (!staff || staff.mustChangePassword) return new Response("Not allowed", { status: 403 });
   const { kind } = await params;
+  // The expiry report is also for inventory staff (Inventory → Expiry report).
+  const staff = (await requireStaff("reports")) ?? (kind === "expiry" ? await requireStaff("inventory") : null);
+  if (!staff || staff.mustChangePassword) return new Response("Not allowed", { status: 403 });
   const sp = Object.fromEntries(new URL(req.url).searchParams);
   const range = parseRange(sp);
   const settings = await getSettings();
@@ -42,12 +44,34 @@ export async function GET(req: Request, { params }: { params: Promise<{ kind: st
   if (kind === "stock") {
     const now = new Date();
     const batches = await db.batch.findMany({ where: { qtyOnHand: { gt: 0 } }, include: { variant: { include: { product: true } } }, orderBy: [{ variant: { sku: "asc" } }, { expiryDate: "asc" }] });
-    header = ["SKU", "Product", "Pack", "Batch", "Mfg date", "Expiry date", "Expired", "Units on hand", "Selling price (₹)", "Value at selling price (₹)", "MRP (₹)", "Value at MRP (₹)"];
-    rows = batches.map((b) => [
-      b.variant.sku, b.variant.product.name, b.variant.label, b.batchNo, istDay(b.mfgDate), istDay(b.expiryDate), b.expiryDate <= now ? "Yes" : "No",
-      b.qtyOnHand, inr(b.variant.pricePaise), inr(b.variant.pricePaise * b.qtyOnHand), inr(b.variant.mrpPaise), inr(b.variant.mrpPaise * b.qtyOnHand),
-    ]);
+    // Cost (before GST) is what the books use; batch cost first, then the pack's default cost. Blank when neither is set.
+    header = ["SKU", "Product", "Pack", "Batch", "Mfg date", "Expiry date", "Expired", "Units on hand", "Cost (₹)", "Value at cost (₹)", "Selling price (₹)", "Value at selling price (₹)", "MRP (₹)", "Value at MRP (₹)"];
+    rows = batches.map((b) => {
+      const cost = b.costPaise ?? b.variant.costPaise ?? null;
+      return [
+        b.variant.sku, b.variant.product.name, b.variant.label, b.batchNo, istDay(b.mfgDate), istDay(b.expiryDate), b.expiryDate <= now ? "Yes" : "No",
+        b.qtyOnHand, cost == null ? "" : inr(cost), cost == null ? "" : inr(cost * b.qtyOnHand),
+        inr(b.variant.pricePaise), inr(b.variant.pricePaise * b.qtyOnHand), inr(b.variant.mrpPaise), inr(b.variant.mrpPaise * b.qtyOnHand),
+      ];
+    });
     name = `stock-valuation_${istDay(now)}`;
+  } else if (kind === "expiry") {
+    // QA-109: batches expiring within the window (default 90 days), expired ones included.
+    const now = new Date();
+    const win = [30, 60, 90, 180].find((d) => String(d) === new URL(req.url).searchParams.get("days")) ?? 90;
+    const batches = await db.batch.findMany({
+      where: { qtyOnHand: { gt: 0 }, recalledAt: null, expiryDate: { lte: new Date(now.getTime() + win * 86400000) } },
+      include: { variant: { include: { product: true } }, warehouse: { select: { code: true } } }, orderBy: { expiryDate: "asc" },
+    });
+    const clear = new Map((await db.offer.findMany({ where: { isActive: true, appliesTo: "VARIANT", name: { startsWith: CLEARANCE_PREFIX }, OR: [{ endsAt: null }, { endsAt: { gt: now } }] }, select: { targetIds: true, value: true } })).map((o) => [o.targetIds, o.value]));
+    header = ["SKU", "Product", "Pack", "Batch", "Warehouse", "Expiry date", "Days left", "Status", "Units on hand", "Cost (₹)", "Value at cost (₹)", "Selling price (₹)", "Value at selling price (₹)", "Clearance offer"];
+    rows = batches.map((b) => {
+      const d = daysLeft(b.expiryDate, now);
+      const cost = b.costPaise ?? b.variant.costPaise ?? null;
+      return [b.variant.sku, b.variant.product.name, b.variant.label, b.batchNo, b.warehouse.code, istDay(b.expiryDate), d, BUCKET_LABEL[expiryBucket(d)], b.qtyOnHand,
+        cost == null ? "" : inr(cost), cost == null ? "" : inr(cost * b.qtyOnHand), inr(b.variant.pricePaise), inr(b.variant.pricePaise * b.qtyOnHand), clear.has(b.variantId) ? `${clear.get(b.variantId)}% off` : ""];
+    });
+    name = `expiry-report_${win}-days_${istDay(now)}`;
   } else if (kind === "campaigns") {
     // Placed orders (not cancelled, not unpaid online) by utm source / medium / campaign.
     const label = { none: "No campaign (direct or not tracked)", staff: "Entered by staff (phone / WhatsApp / store)", utm: "" };

@@ -86,7 +86,11 @@ export async function SiteHeader() {
               </Link>
             ))}
             <Link href="/boxes" className={`${LINK} hidden lg:block`}>{t("header.buildBox")}</Link>
-            <Link href="/recipes" className={`${LINK} hidden lg:block`}>{t("header.recipes")}</Link>
+            <Link href="/recipes" className={`${LINK} hidden items-center gap-1.5 lg:flex`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={categoryIcon("recipes")!} alt="" className="-my-2 h-8 w-10 rounded-md object-contain" />
+              {t("header.recipes")}
+            </Link>
           </nav>
 
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">

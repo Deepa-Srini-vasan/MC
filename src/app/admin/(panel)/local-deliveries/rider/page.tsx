@@ -40,7 +40,7 @@ export default async function RiderScreen() {
     <div className="mx-auto grid max-w-xl gap-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold">My deliveries today</h1>
+          <h1 className="page-title">My deliveries today</h1>
           <p className="text-sm text-ink-soft">{out.length} out with you{coming.length ? ` · ${coming.length} still at the store` : ""}</p>
         </div>
         {isOffice && <Link href="/admin/local-deliveries" className="text-sm text-leaf-700 underline">← All local deliveries</Link>}

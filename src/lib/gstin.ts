@@ -14,6 +14,7 @@ export const GST_STATE_CODES: Record<string, string> = {
   "24": "Gujarat", "26": "Dadra and Nagar Haveli and Daman and Diu", "27": "Maharashtra", "29": "Karnataka",
   "30": "Goa", "31": "Lakshadweep", "32": "Kerala", "33": "Tamil Nadu", "34": "Puducherry",
   "35": "Andaman and Nicobar Islands", "36": "Telangana", "37": "Andhra Pradesh", "38": "Ladakh",
+  "97": "Other Territory", "99": "Centre Jurisdiction",
 };
 
 export function gstinCheckChar(first14: string) {

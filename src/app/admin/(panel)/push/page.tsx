@@ -28,7 +28,7 @@ export default async function PushPage() {
   return (
     <div className="grid max-w-4xl gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Push notifications</h1>
+        <h1 className="page-title">Push notifications</h1>
         <p className="mt-1 text-sm text-ink-soft">
           Shoppers can allow notifications from the site on their phone or computer (on the order page and in My account). Signed-in customers get their order updates
           {settings.pushOrderUpdates ? "" : " (switched off in Settings)"}; everyone who ticked &ldquo;Offers and news&rdquo; gets what you send here.
