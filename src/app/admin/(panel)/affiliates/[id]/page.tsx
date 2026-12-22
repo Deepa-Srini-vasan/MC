@@ -9,6 +9,8 @@ import { COMMISSION_LABEL, commissionTotals, type CommissionStatus } from "@/lib
 import { resetPartnerLink, voidCommission } from "../../../affiliateActions";
 import { AffiliateForm } from "../AffiliateForm";
 import { PayoutForm } from "./PayoutForm";
+import { DeleteButton } from "../../DeleteButton";
+import { deleteAffiliate } from "../../../deleteActions";
 
 export const metadata = { title: "Affiliate" };
 
@@ -123,6 +125,11 @@ export default async function AffiliatePage({ params }: { params: Promise<{ id: 
             maxDiscount: c.maxDiscountPaise ? String(c.maxDiscountPaise / 100) : "", payoutDetails: a.payoutDetails ?? "", notes: a.notes ?? "", isActive: a.isActive,
           }}
         />
+        {editor && (
+          <div className="mt-5 border-t border-line pt-4">
+            <DeleteButton action={deleteAffiliate} id={a.id} label="Delete partner" confirm={`Delete the partner ${a.name}? Their code ${c.code} is removed too if no order used it. This can't be undone.`} hint="Only a partner with no commissions and no payouts can be deleted. Otherwise switch them off." />
+          </div>
+        )}
       </section>
     </div>
   );

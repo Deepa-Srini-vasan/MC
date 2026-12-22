@@ -114,7 +114,7 @@ function ReviewOn({ t, product }: { t: T; product: { slug: string; name: string 
 
 /**
  * Icon beside a section's small label, chosen by what the section shows (not its wording, which
- * staff can edit and which is translated). Client artwork (originals in design/world-originals), resized into /brand/icons.
+ * staff can edit and which is translated). Client artwork (originals in design/originals), resized into /brand/icons.
  */
 function eyebrowIconFor(s: Loaded["s"]): string | null {
   switch (s.type) {

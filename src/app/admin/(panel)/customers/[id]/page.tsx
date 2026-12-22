@@ -150,7 +150,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
         <div className="grid content-start gap-6">
           {!c.deletedAt && <>
           <section className="card p-5"><NoteForm id={c.id} note={c.adminNote ?? ""} /></section>
-          <section className="card grid gap-3 p-5">
+          <section id="block" className="card grid scroll-mt-24 gap-3 p-5">
             <h2 className="font-bold">{c.blocked ? "Unblock customer" : "Block customer"}</h2>
             <BlockForm id={c.id} blocked={c.blocked} />
           </section>

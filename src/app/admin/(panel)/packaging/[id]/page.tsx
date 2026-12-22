@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { PACKAGING_REASON, stockState } from "@/lib/packagingRules";
 import { saveMaterial, setPackagingUse } from "../../../packagingActions";
 import { pageGuard } from "../../guard";
+import { DeleteButton } from "../../DeleteButton";
+import { deletePackagingMaterial } from "../../../deleteActions";
 import { InvForm } from "../../inventory/InvForm";
 import { PKG_STATE_PILL } from "../pills";
 
@@ -78,6 +80,9 @@ export default async function MaterialPage({ params, searchParams }: { params: P
           <div><label className="label" htmlFor="so">Order</label><input id="so" name="sortOrder" type="number" min={0} max={999} defaultValue={m.sortOrder} className="input tnum" /></div>
           <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="isActive" defaultChecked={m.isActive} /> In use (switched off: packing no longer takes it off stock)</label>
         </InvForm>
+        <div className="border-t border-line px-5 py-4">
+          <DeleteButton action={deletePackagingMaterial} id={m.id} label="Delete material" confirm={`Delete the packaging material “${m.name}”? This can't be undone.`} hint="Only a material with no stock history can be deleted. One that has been received or used can be switched off instead." />
+        </div>
       </details>
 
       <section className="card overflow-x-auto" aria-labelledby="hist-h">

@@ -127,7 +127,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
                   <td className="whitespace-nowrap px-4 py-3 tnum"><time dateTime={r.createdAt.toISOString()}>{fmt.format(r.createdAt)}</time></td>
                   <td className="py-3">{name ?? "Unknown"}<span className="block text-xs tnum text-ink-faint">{r.actor}</span></td>
                   <td className="py-3"><span className="pill bg-leaf-50 text-leaf-800">{r.area}</span></td>
-                  <td className="py-3">{r.action}</td>
+                  <td className="whitespace-nowrap py-3">{r.action}</td>
                   <td className="py-3">{href ? <Link href={href} className="font-semibold text-leaf-700 hover:underline">{label}</Link> : label}</td>
                   <td className="max-w-xs break-words px-4 py-3 text-ink-soft">{r.detail ?? ""}</td>
                 </tr>

@@ -35,7 +35,7 @@ export default async function PushPage() {
         </p>
       </div>
       {settings.pushOn !== 1 && <p className="rounded-lg bg-grain-50 px-3 py-2 text-sm">Push is switched off in Settings → &ldquo;Browser push notifications&rdquo;.</p>}
-      {keys === "missing" && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">VAPID keys are not set, so push is off. Run <code>npx tsx scripts/make-vapid-keys.ts</code> and add the three VAPID_ values to the server environment.</p>}
+      {keys === "missing" && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">VAPID keys are not set, so push is off. Run <code>npx tsx scripts/setup/make-vapid-keys.ts</code> and add the three VAPID_ values to the server environment.</p>}
       {keys === "dev" && <p className="rounded-lg bg-grain-50 px-3 py-2 text-sm">Development: using a key pair kept in the database. Set VAPID keys in production; subscriptions made with these dev keys won&rsquo;t work there.</p>}
 
       <dl className="grid gap-3 sm:grid-cols-4">

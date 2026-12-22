@@ -59,8 +59,8 @@ export default async function AdminSubscriptions({ searchParams }: { searchParam
               <tr key={s.id}>
                 <td className="px-4 py-3">{s.user.name ?? s.shipName}<span className="block text-xs text-ink-faint">{s.user.phone} · {s.shipCity}</span></td>
                 <td className="text-xs">{s.items.map((i) => `${i.variant.product.name} (${i.variant.label}) × ${i.qty}`).join(", ")}</td>
-                <td>{frequencyLabel(s.frequencyDays)}<span className="block text-xs text-ink-faint">{s.discountPct}% off</span></td>
-                <td className={s.status === "ACTIVE" && s.nextRunAt <= now ? "font-semibold text-grain-700" : ""}>{s.status === "CANCELLED" ? "—" : s.nextRunAt.toLocaleDateString("en-IN")}</td>
+                <td className="whitespace-nowrap">{frequencyLabel(s.frequencyDays)}<span className="block text-xs text-ink-faint">{s.discountPct}% off</span></td>
+                <td className={`whitespace-nowrap ${s.status === "ACTIVE" && s.nextRunAt <= now ? "font-semibold text-grain-700" : ""}`}>{s.status === "CANCELLED" ? "—" : s.nextRunAt.toLocaleDateString("en-IN")}</td>
                 <td className="text-xs">{s.payMode === "AUTOPAY" ? s.mandateStatus.toLowerCase() : "pay link"}</td>
                 <td className="tnum text-right">{s._count.orders}</td>
                 <td><span className="pill bg-leaf-100 text-leaf-800">{SUB_STATUS_LABEL[s.status]}</span>{s.cancelReason && <span className="block text-[11px] text-ink-faint">{s.cancelReason}</span>}</td>

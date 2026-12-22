@@ -34,7 +34,7 @@ export default async function SoftwareUpdates() {
             Updates from this page work when the store runs under the update launcher on a Linux server (VPS). This copy of the store
             is running without it (for example on a developer’s computer), so nothing can be installed here.
           </p>
-          <p className="text-sm text-ink-soft">The developer’s guide is in the project: <b>docs/software-updates.md</b>.</p>
+          <p className="text-sm text-ink-soft">The developer’s guide is in the project: <b>docs/launch/software-updates.md</b>.</p>
         </section>
         <Kept />
       </div>

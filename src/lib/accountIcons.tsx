@@ -3,7 +3,7 @@ import path from "node:path";
 
 /**
  * Icons for the My account page, one per kind of content. The pictures come from the client
- * (millet-world style; list and prompts in docs/image-prompts.md) and live in
+ * (millet-world style; list and prompts in docs/art-prompts/image-prompts.md) and live in
  * public/brand/icons/account/<name>.webp. Until a file is there, the spot keeps the icon it had
  * before (the fallback) or shows nothing.
  */

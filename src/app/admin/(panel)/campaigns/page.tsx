@@ -8,6 +8,8 @@ import { followupSummary } from "@/lib/followups";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
 import { STATUS_PILL } from "./shared";
+import { deleteCampaign } from "../../campaignActions";
+import { RowActions } from "../RowActions";
 
 export const metadata = { title: "Broadcasts" };
 
@@ -73,6 +75,7 @@ export default async function Campaigns() {
                   <th scope="col" className="text-right">Sent / failed</th>
                   <th scope="col" className="text-right" title={`Recipients who ordered within ${CONVERSION_DAYS} days`}>Ordered ({CONVERSION_DAYS} days)</th>
                   <th scope="col" className="px-5 text-right">Revenue</th>
+                  <th scope="col" className="row-actions px-4">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -95,6 +98,7 @@ export default async function Campaigns() {
                       <td className="tnum py-3 text-right">{c.sentCount.toLocaleString("en-IN")}{c.failedCount > 0 && <span className="text-red-700"> / {c.failedCount}</span>}</td>
                       <td className="tnum py-3 text-right">{cv ? <>{cv.buyers}{rate != null && <span className="block text-xs text-ink-faint">{rate}%</span>}</> : "—"}</td>
                       <td className="tnum px-5 py-3 text-right font-semibold">{cv ? rupees(cv.revenuePaise) : "—"}</td>
+                      <td className="row-actions px-4 py-3"><RowActions label={c.name} view={`/admin/campaigns/${c.id}`} del={c.status === "DRAFT" ? { action: deleteCampaign, id: c.id, confirm: `Delete the draft “${c.name}”? This can't be undone.`, name: "Delete draft" } : undefined} /></td>
                     </tr>
                   );
                 })}

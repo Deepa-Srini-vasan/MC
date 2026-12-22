@@ -6,6 +6,8 @@ import { OPEN_RUN_STATUSES, RUN_PILL, RUN_STATUS_LABEL, defaultBatchNo } from "@
 import { receiveProduction, setProductionRunStatus } from "../../../productionActions";
 import { ActionForm } from "../../suppliers/ActionForm";
 import { pageGuard } from "../../guard";
+import { DeleteButton } from "../../DeleteButton";
+import { deleteProductionRun } from "../../../deleteActions";
 import { listWarehouses } from "@/lib/warehouses";
 
 export const metadata = { title: "Production run" };
@@ -58,6 +60,9 @@ export default async function ProductionRunPage({ params }: { params: Promise<{ 
             {made > 0 && status("DONE", "Mark done", "btn-ghost", "Mark this run done? Lines not fully made stay short; the plan will suggest them again.")}
             {made === 0 && status("CANCELLED", "Cancel run", "btn-ghost", "Cancel this production run?")}
           </div>
+        )}
+        {made === 0 && (run.status === "PLANNED" || run.status === "CANCELLED") && (
+          <DeleteButton action={deleteProductionRun} id={run.id} label="Delete run" confirm={`Delete production run ${run.number}? This can't be undone.`} />
         )}
       </div>
 

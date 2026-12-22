@@ -102,7 +102,7 @@ export function AttemptTable({ attempts, maskPhones }: { attempts: Attempt[]; ma
         <tbody className="divide-y divide-line">
           {attempts.map((a) => (
             <tr key={a.id}>
-              <td className="py-2 pr-3 text-xs">{when(a.createdAt)}</td>
+              <td className="whitespace-nowrap py-2 pr-3 text-xs">{when(a.createdAt)}</td>
               {maskPhones && <td className="tnum pr-3">{maskPhone(a.phone)}</td>}
               <td className="pr-3">
                 <span className={`pill ${a.ok ? "bg-leaf-100 text-leaf-800" : "bg-red-100 text-red-800"}`}>{REASON_LABEL[a.reason ?? ""] ?? (a.ok ? "OK" : "Failed")}</span>

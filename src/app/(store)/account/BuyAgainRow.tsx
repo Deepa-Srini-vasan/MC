@@ -22,7 +22,7 @@ export function BuyAgainRow({ items }: { items: BuyAgainItem[] }) {
   const { add } = useCart();
   const t = useT();
   return (
-    <ul className="no-scrollbar -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible">
+    <ul className="no-scrollbar -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible xl:grid-cols-4">
       {items.map((it) => (
         <li key={it.variantId} className="card grid w-40 shrink-0 snap-start content-start gap-2 p-3 sm:w-auto">
           <Link href={`/p/${it.slug}`} className="grid gap-2">

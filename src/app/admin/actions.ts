@@ -427,10 +427,13 @@ export async function reviewBusiness(fd: FormData) {
     await notify("WHATSAPP", b.user.phone, "b2b_rejected", `We couldn't approve the business account for ${b.businessName}: ${note}`);
   } else if (decision === "suspend") {
     await db.businessAccount.update({ where: { id }, data: { status: "SUSPENDED", statusNote: note } });
+    // Tell the business now, not when their next order fails.
+    await notify("WHATSAPP", b.user.phone, "b2b_suspended", `Your Nutri Foodzee business account for ${b.businessName} is on hold${note ? `: ${note}` : ""}. Business prices and credit are paused. Please contact our sales team.`);
   } else if (decision === "reactivate") {
     // Only a suspended account is reactivated (a pending or rejected one goes through approval with terms).
     if (b.status !== "SUSPENDED") throw new Error("Only a suspended account can be reactivated");
     await db.businessAccount.update({ where: { id }, data: { status: "APPROVED", statusNote: null } });
+    await notify("WHATSAPP", b.user.phone, "b2b_reactivated", `Your Nutri Foodzee business account for ${b.businessName} is active again. Log in at ${siteUrl()}/b2b to order at your business prices.`);
   }
   await logActivity(u.phone, "b2b", ({ approve: "approved", reject: "rejected", suspend: "suspended", reactivate: "reactivated" } as Record<string, string>)[decision] + " business account", { target: b.businessName, targetId: id, detail: note ?? undefined });
   revalidatePath(`/admin/b2b/${id}`);

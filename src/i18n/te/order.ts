@@ -58,6 +58,7 @@ const order: NS<"order"> = {
     box: "బాక్స్: {name}",
     boxSaving: "బాక్స్ ఆదా: {name}",
     freeGift: "ఉచిత బహుమతి",
+    writeReview: "రివ్యూ రాయండి",
     offer: "ఆఫర్: {label}",
     subDiscount: "సబ్‌స్క్రిప్షన్ తగ్గింపు",
     discount: "తగ్గింపు",

@@ -160,6 +160,8 @@ export const MESSAGE_TEMPLATES: Record<string, TemplateSpec> = {
   staff_2fa_reset: util("mc_staff_security", "Nutri Foodzee Admin security notice: {{1}}"),
   b2b_approved: util("mc_b2b_update", "Nutri Foodzee business account update: {{1}}"),
   b2b_rejected: util("mc_b2b_update", "Nutri Foodzee business account update: {{1}}"),
+  b2b_suspended: util("mc_b2b_update", "Nutri Foodzee business account update: {{1}}"),
+  b2b_reactivated: util("mc_b2b_update", "Nutri Foodzee business account update: {{1}}"),
   b2b_quote_sent: util("mc_b2b_update", "Nutri Foodzee business account update: {{1}}"),
   b2b_team_invite: util("mc_b2b_update", "Nutri Foodzee business account update: {{1}}"),
   b2b_dues_overdue: util("mc_b2b_update", "Nutri Foodzee business account update: {{1}}"),

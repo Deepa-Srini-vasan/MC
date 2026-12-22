@@ -48,7 +48,7 @@ export default async function ProformaPage({ params }: { params: Promise<{ numbe
       <div className="mb-6 flex justify-end gap-2 print:hidden"><a href={`/b2b/quotes/${q.number}`} className="btn-ghost px-3 py-1.5 text-sm">← Back to quote</a><PrintButton /></div>
       <header className="flex flex-wrap justify-between gap-6 border-b-2 border-ink pb-4">
         <div>
-          <Image src="/brand/nutri-foodzee-logo.png" alt="Nutri Foodzee" width={150} height={58} className="mb-2 h-12 w-auto" priority />
+          <Image src="/brand/nutri-foodzee-logo.webp" alt="Nutri Foodzee" width={150} height={58} className="mb-2 h-12 w-auto" priority />
           <h1 className="text-xl font-bold">{LEGAL_ENTITY}</h1>
           <p>{store.address}</p>
           <p>GSTIN: <span className="font-mono">{legal.gstin || "[to be added]"}</span> · FSSAI: <span className="font-mono">{legal.fssai || "[to be added]"}</span></p>

@@ -49,6 +49,8 @@ export function OtpLogin({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState("");
   const [loginEmail, setLoginEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [forgot, setForgot] = useState(false);
   const codeRef = useRef<HTMLInputElement>(null);
   const resendLeft = useCountdown(timers.resend, timers.n);
   const expiresLeft = useCountdown(timers.expires, timers.n);
@@ -102,11 +104,19 @@ export function OtpLogin({ onDone }: { onDone: () => void }) {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    if (newPassword && !email.includes("@")) { setBusy(false); return setError(t("auth.passwordNeedsEmail")); }
     const res = await post("/api/auth/name", { name, email });
     const j = await res?.json().catch(() => null);
+    if (!res) { setBusy(false); return setError(t("common.networkError")); }
+    if (!res.ok) { setBusy(false); return setError(apiText(t, j)); }
+    if (newPassword) {
+      // Turn on email + password login straight away (the mobile code just proved who they are).
+      const pr = await post("/api/account/password", { email, password: newPassword });
+      const pj = await pr?.json().catch(() => null);
+      if (!pr) { setBusy(false); return setError(t("common.networkError")); }
+      if (!pr.ok) { setBusy(false); return setError(apiText(t, pj)); }
+    }
     setBusy(false);
-    if (!res) return setError(t("common.networkError"));
-    if (!res.ok) return setError(apiText(t, j));
     onDone();
   }
 
@@ -125,10 +135,24 @@ export function OtpLogin({ onDone }: { onDone: () => void }) {
   }
 
   const Err = () => (error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null);
+  // Two ways in, side by side: mobile code or email + password.
+  const Tabs = () => (
+    <div role="tablist" aria-label={t("auth.title")} className="grid grid-cols-2 gap-1 rounded-2xl bg-leaf-50 p-1 ring-1 ring-leaf-100">
+      {(["phone", "email"] as const).map((k) => (
+        <button key={k} type="button" role="tab" aria-selected={step === k}
+          onClick={() => { setStep(k); setError(null); setForgot(false); }}
+          className={`rounded-xl px-3 py-2.5 text-sm font-bold transition ${step === k ? "bg-white text-leaf-800 shadow-sm" : "text-ink-soft hover:text-ink"}`}>
+          {t(k === "phone" ? "auth.tabMobile" : "auth.tabEmail")}
+        </button>
+      ))}
+    </div>
+  );
 
   if (step === "phone") {
     return (
       <form onSubmit={(e) => send("SMS", e)} className="grid gap-3" noValidate>
+        <Tabs />
+        {forgot && <p role="status" className="rounded-2xl bg-grain-50 px-3 py-2 text-sm text-grain-700 ring-1 ring-grain-100">{t("auth.forgotNote")}</p>}
         <label htmlFor="ph" className="label">{t("auth.mobile")}</label>
         <div className="flex">
           <span className="grid place-items-center rounded-l-[3px] border border-r-0 border-line bg-leaf-50 px-3 text-sm" aria-hidden>+91</span>
@@ -147,7 +171,6 @@ export function OtpLogin({ onDone }: { onDone: () => void }) {
           <input type="checkbox" className="mt-0.5 h-4 w-4 accent-leaf-700" checked={offers} onChange={(e) => setOffers(e.target.checked)} />
           <span>{t("auth.whatsappOffers")}</span>
         </label>
-        <button type="button" className="justify-self-start text-sm text-leaf-700 underline" onClick={() => { setStep("email"); setError(null); }}>{t("auth.useEmail")}</button>
         <p className="text-xs text-ink-faint">
           {rich(t("auth.consent"), {
             terms: <Link href="/policies/terms" className="underline hover:text-leaf-700" target="_blank">{t("auth.terms")}</Link>,
@@ -161,14 +184,15 @@ export function OtpLogin({ onDone }: { onDone: () => void }) {
   if (step === "email") {
     return (
       <form onSubmit={passwordLogin} className="grid gap-3" noValidate>
+        <Tabs />
         <label htmlFor="le" className="label">{t("auth.emailLabel")}</label>
         <input id="le" type="email" autoComplete="username" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} className="input" required autoFocus />
         <label htmlFor="lp" className="label">{t("auth.passwordLabel")}</label>
         <input id="lp" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="input" required />
+        <button type="button" className="justify-self-end text-sm font-semibold text-leaf-700 hover:underline" onClick={() => { setStep("phone"); setError(null); setForgot(true); }}>{t("auth.forgotPassword")}</button>
         <Err />
         <button className="btn-primary py-3" disabled={busy || !loginEmail.includes("@") || !password}>{busy ? t("auth.checking") : t("auth.logIn")}</button>
-        <p className="text-xs text-ink-faint">{t("auth.emailNote")}</p>
-        <button type="button" className="justify-self-start text-sm text-leaf-700 underline" onClick={() => { setStep("phone"); setError(null); }}>{t("auth.useMobile")}</button>
+        <p className="text-xs text-ink-faint">{t("auth.emailNewHere")}</p>
       </form>
     );
   }
@@ -223,6 +247,9 @@ export function OtpLogin({ onDone }: { onDone: () => void }) {
       <label htmlFor="em" className="label">{t("auth.emailLabel")} <span className="font-normal normal-case tracking-normal text-ink-faint">({t("auth.optional")})</span></label>
       <input id="em" type="email" className="input" autoComplete="email" maxLength={120} value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby="em-help" />
       <p id="em-help" className="text-xs text-ink-faint">{t("auth.emailHelp")}</p>
+      <label htmlFor="np" className="label">{t("auth.createPassword")} <span className="font-normal normal-case tracking-normal text-ink-faint">({t("auth.optional")})</span></label>
+      <input id="np" type="password" className="input" autoComplete="new-password" maxLength={128} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} aria-describedby="np-help" />
+      <p id="np-help" className="text-xs text-ink-faint">{t("auth.createPasswordHelp")}</p>
       <Err />
       <button className="btn-primary py-3" disabled={busy || name.trim().length < 2}>{busy ? t("auth.saving") : t("auth.continue")}</button>
       <button type="button" className="text-sm text-ink-soft underline" onClick={onDone} disabled={busy}>{t("auth.skip")}</button>

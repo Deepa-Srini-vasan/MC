@@ -114,7 +114,7 @@ export function ProductCardView({ c, showStock = false, children }: { c: PublicC
           {inStock ? (
             <AddToCartButton
               variantId={v.id}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-grain-500 px-4 text-[14px] font-semibold text-ink transition hover:bg-grain-300 active:translate-y-px min-w-[9.5rem] flex-1 sm:h-[50px] sm:px-5 sm:text-[15px]"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#22b04b] to-[#137a32] px-4 text-[14px] font-bold text-white shadow-[0_8px_18px_-8px_rgba(19,122,50,.65)] transition hover:from-[#2cc457] hover:to-[#168a39] hover:shadow-[0_10px_22px_-8px_rgba(19,122,50,.8)] active:translate-y-px min-w-[9.5rem] flex-1 sm:h-[50px] sm:px-5 sm:text-[15px]"
               info={{ name: c.name, variantLabel: v.label, pricePaise: v.pricePaise }}
               label={t("card.addLabel", { name: c.name, size: v.label })}
             >

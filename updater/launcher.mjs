@@ -522,7 +522,7 @@ async function setup(pkgFile) {
     applySchema(dest, m, s.env, console.log);
     console.log("✓ Database tables are ready");
   }
-  console.log(`\nStart the store with: node ${path.join(L.current, "updater", "launcher.mjs")}  (or the systemd service in docs/software-updates.md)`);
+  console.log(`\nStart the store with: node ${path.join(L.current, "updater", "launcher.mjs")}  (or the systemd service in docs/launch/software-updates.md)`);
 }
 
 async function main() {

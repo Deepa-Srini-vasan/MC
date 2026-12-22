@@ -4,7 +4,9 @@ import { istDateTime, sectionState } from "@/lib/homeSections";
 import { LP_LIMITS, PAGE_STATE, landingPath } from "@/lib/landingPageRules";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
-import { createLandingPage } from "../../landingPageActions";
+import { createLandingPage, deleteLandingPage } from "../../landingPageActions";
+import { RowActions } from "../RowActions";
+import { switchLandingPage } from "../../switchActions";
 
 export const metadata = { title: "Landing pages" };
 
@@ -46,7 +48,7 @@ export default async function LandingPages({ searchParams }: { searchParams: Pro
         <table className="w-full min-w-[640px] text-sm">
           <caption className="sr-only">Landing pages</caption>
           <thead className="border-b border-line text-left text-xs uppercase">
-            <tr><th scope="col" className="px-4 py-3">Page</th><th scope="col">Status</th><th scope="col" className="text-right">Sections</th><th scope="col" className="px-4">Updated</th></tr>
+            <tr><th scope="col" className="px-4 py-3">Page</th><th scope="col">Status</th><th scope="col" className="text-right">Sections</th><th scope="col" className="px-4">Updated</th><th scope="col" className="row-actions px-4">Actions</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {pages.map((p) => {
@@ -63,10 +65,11 @@ export default async function LandingPages({ searchParams }: { searchParams: Pro
                   </td>
                   <td className="tnum text-right">{p._count.sections}</td>
                   <td className="px-4">{istDateTime(p.updatedAt)}</td>
+                  <td className="row-actions px-4"><RowActions label={p.title} edit={`/admin/landing-pages/${p.id}`} toggle={{ action: switchLandingPage, id: p.id, on: p.isActive, offLabel: "Unpublish", onLabel: "Publish", confirm: `Unpublish “${p.title}”? Its link stops working for customers.` }} del={{ action: deleteLandingPage, id: p.id, confirm: `Delete the landing page “${p.title}”? Its link stops working. This can't be undone.` }}><a href={landingPath(p.slug)} target="_blank" rel="noreferrer" className="btn-ghost h-8 whitespace-nowrap !px-3 text-xs">View ↗</a></RowActions></td>
                 </tr>
               );
             })}
-            {pages.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-ink-soft">No landing pages yet. Create one above.</td></tr>}
+            {pages.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-ink-soft">No landing pages yet. Create one above.</td></tr>}
           </tbody>
         </table>
       </div>

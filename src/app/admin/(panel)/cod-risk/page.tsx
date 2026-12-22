@@ -8,6 +8,7 @@ import { codAdvanceFor, flagLabel, parseFlags, riskyPincodePrefixes, scoreCod, R
 import { pageGuard } from "../guard";
 import { CodToggleForm } from "./CodForms";
 import { RiskBadge } from "./RiskBadge";
+import { RowActions } from "../RowActions";
 
 export const metadata = { title: "COD risk" };
 
@@ -136,21 +137,22 @@ export default async function CodRisk({ searchParams }: { searchParams: Promise<
         </div>
         <table className="mt-3 w-full min-w-[760px] text-sm">
           <thead className="border-b border-line text-left text-xs uppercase text-ink-soft">
-            <tr><th className="px-5 py-2">Order</th><th>Customer</th><th>Status</th><th className="text-right">Total</th><th className="px-3">Advance</th><th>Score</th><th className="px-5">Reasons</th></tr>
+            <tr><th className="px-5 py-2">Order</th><th>Customer</th><th>Status</th><th className="text-right">Total</th><th className="px-3">Advance</th><th>Score</th><th className="px-5">Reasons</th><th scope="col" className="row-actions px-4">Actions</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {orders.map((o) => (
               <tr key={o.id} className="align-top hover:bg-leaf-50">
-                <td className="px-5 py-2.5"><Link href={`/admin/orders/${o.id}`} className="font-semibold text-leaf-700 hover:underline">{o.number}</Link><span className="block text-xs text-ink-faint">{dateTime(o.createdAt)}</span></td>
-                <td>{o.shipName}<span className="tnum block text-xs text-ink-faint">{o.shipPhone} · {o.shipPincode}</span></td>
+                <td className="px-5 py-2.5"><Link href={`/admin/orders/${o.id}`} className="font-semibold text-leaf-700 hover:underline">{o.number}</Link><span className="block whitespace-nowrap text-xs text-ink-faint">{dateTime(o.createdAt)}</span></td>
+                <td className="whitespace-nowrap">{o.shipName}<span className="tnum block text-xs text-ink-faint">{o.shipPhone} · {o.shipPincode}</span></td>
                 <td><span className="pill bg-leaf-100 text-leaf-800">{ORDER_STATUS_LABEL[o.status] ?? o.status}</span></td>
                 <td className="tnum text-right">{rupees(o.totalPaise)}</td>
                 <td className="tnum px-3 text-xs">{o.codAdvancePaise > 0 ? <>{rupees(o.codAdvancePaise)} {o.codAdvancePaid ? <span className="text-leaf-700">paid</span> : <span className="text-grain-700">due</span>}</> : "—"}</td>
                 <td><RiskBadge score={o.riskScore} advance={s.codRiskAdvanceScore} block={s.codRiskBlockScore} /></td>
-                <td className="px-5 text-xs text-ink-soft">{parseFlags(o.riskFlags).map(flagLabel).join(" · ") || "—"}</td>
+                <td className="min-w-[15rem] px-5 py-2.5 text-xs leading-snug text-ink-soft">{(() => { const f = parseFlags(o.riskFlags).map(flagLabel); return f.length ? <ul className="grid gap-0.5">{f.map((x) => <li key={x}>{x}</li>)}</ul> : "—"; })()}</td>
+                <td className="row-actions px-4 py-2"><RowActions label={`order ${o.number}`} view={`/admin/orders/${o.id}`} /></td>
               </tr>
             ))}
-            {orders.length === 0 && <tr><td colSpan={7} className="px-5 py-6 text-center text-ink-soft">{high ? "No risky COD orders yet." : "No scored COD orders yet. Orders placed from now on are scored at checkout."}</td></tr>}
+            {orders.length === 0 && <tr><td colSpan={8} className="px-5 py-6 text-center text-ink-soft">{high ? "No risky COD orders yet." : "No scored COD orders yet. Orders placed from now on are scored at checkout."}</td></tr>}
           </tbody>
         </table>
       </section>
@@ -180,7 +182,7 @@ export default async function CodRisk({ searchParams }: { searchParams: Promise<
               <tbody className="tnum divide-y divide-line">
                 {pincodes.map((p) => (
                   <tr key={p.prefix}>
-                    <td className="py-1.5 font-mono">{p.prefix}xxx</td>
+                    <td className="py-2 font-mono">{p.prefix}xxx</td>
                     <td className="text-right">{p.shipped}</td>
                     <td className="text-right">{p.rto}</td>
                     <td className={`text-right font-semibold ${p.enoughData && p.rate >= RISK_RULES.pincodeHighRate ? "text-red-700" : ""}`}>{pct(p.rate)}{!p.enoughData && <span className="font-normal text-ink-faint"> (few orders)</span>}</td>

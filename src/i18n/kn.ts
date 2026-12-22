@@ -26,6 +26,8 @@ import recs from "./kn/recs";
 import privacy from "./kn/privacy";
 import faq from "./kn/faq";
 import chat from "./kn/chat";
+import game from "./kn/game";
+import story from "./kn/story";
 
 export const kn: Dict = {
   common,
@@ -51,6 +53,8 @@ export const kn: Dict = {
   privacy,
   faq,
   chat,
+  game,
+  story,
 };
 
 

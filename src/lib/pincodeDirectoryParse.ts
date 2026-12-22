@@ -3,7 +3,7 @@ import { INDIAN_STATES } from "./indianStates";
 /**
  * Reading the India Post "All India Pincode Directory" CSV (data.gov.in) into PincodeArea rows, and
  * choosing what to pre-fill from a pincode's post offices. Pure (no database), tested by
- * src/lib/pincodeDirectory.test.ts. The import script is scripts/import-pincodes.ts.
+ * src/lib/pincodeDirectory.test.ts. The import script is scripts/database/import-pincodes.ts.
  *
  * Expected columns (names matched case-insensitively, any order): officename, pincode, officetype,
  * delivery, district (or districtname), statename. Other columns are ignored.

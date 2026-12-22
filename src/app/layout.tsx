@@ -15,7 +15,7 @@ const kidDisplay = Fraunces({ subsets: ["latin"], variable: "--font-kid-display"
 const kidBody = Nunito({ subsets: ["latin"], variable: "--font-kid-body", weight: ["400", "600", "700", "800"] });
 // Storefront "classic" theme: a traditional serif for headings (body text is Inter).
 const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-serif", weight: ["500", "600", "700"] });
-// Storefront "organic" theme (design-system/nutri-foodzee/MASTER.md): Lora headings, Nunito Sans text.
+// Storefront "organic" theme (design/system/MASTER.md): Lora headings, Nunito Sans text.
 const organicDisplay = Lora({ subsets: ["latin"], variable: "--font-lora", weight: ["500", "600", "700"] });
 const organicBody = Nunito_Sans({ subsets: ["latin"], variable: "--font-nunito-sans" });
 // Indian-language pages: glyph fallbacks after the storybook fonts (Latin text keeps the storybook look).
@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
     title: { default: t("home.meta.title"), template: "%s | Nutri Foodzee" },
     description: t("home.meta.description"),
-    // Installable app: manifest is src/app/manifest.ts; icons from scripts/make-app-icons.mjs.
+    // Installable app: manifest is src/app/manifest.ts; icons from scripts/art/make-app-icons.mjs.
     icons: { apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }] },
     appleWebApp: { capable: true, title: "Nutri Foodzee", statusBarStyle: "default" },
   };

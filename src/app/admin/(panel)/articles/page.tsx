@@ -6,7 +6,7 @@ import { ArticleCover } from "@/components/product/ArticleCover";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { Icon } from "../icons";
-import { setArticleStatus } from "../../articleActions";
+import { deleteArticle, setArticleStatus } from "../../articleActions";
 
 export const metadata = { title: "Recipes & blog" };
 
@@ -89,6 +89,10 @@ export default async function Articles({ searchParams }: { searchParams: SP }) {
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="status" value={live ? "DRAFT" : "PUBLISHED"} />
                   <button className={live ? "btn-ghost py-1.5" : "btn-primary py-1.5"} aria-label={`${live ? "Unpublish" : "Publish"} ${a.title}`}>{live ? "Unpublish" : "Publish"}</button>
+                </ActionForm>
+                <ActionForm action={deleteArticle} confirm={`Delete “${a.title}”? This can't be undone.`} className="grid gap-1">
+                  <input type="hidden" name="id" value={a.id} />
+                  <button className="btn-ghost py-1.5 text-red-700 hover:border-red-400" aria-label={`Delete ${a.title}`}>Delete</button>
                 </ActionForm>
               </div>
             </li>

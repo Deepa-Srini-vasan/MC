@@ -5,6 +5,8 @@ import { rupees } from "@/lib/money";
 import { OPEN_PO_STATUSES, PO_STATUSES, PO_STATUS_LABEL, PO_STATUS_PILL, billedPaise, fmtDay, purchasingStats, startOfTodayIst } from "@/lib/purchasing";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
+import { deletePurchaseOrder } from "../../deleteActions";
+import { RowActions } from "../RowActions";
 
 export const metadata = { title: "Purchase orders" };
 
@@ -102,7 +104,7 @@ export default async function PurchaseOrders({ searchParams }: { searchParams: P
           <thead className="border-b border-line text-left text-xs uppercase">
             <tr>
               <th scope="col" className="px-4 py-3">PO</th><th scope="col">Supplier</th><th scope="col">Status</th><th scope="col">Expected</th>
-              <th scope="col" className="text-right">Received</th><th scope="col" className="text-right">Total</th><th scope="col" className="px-4 text-right">To pay</th>
+              <th scope="col" className="text-right">Received</th><th scope="col" className="text-right">Total</th><th scope="col" className="px-4 text-right">To pay</th><th scope="col" className="row-actions px-4">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -128,11 +130,16 @@ export default async function PurchaseOrders({ searchParams }: { searchParams: P
                     {due > 0 ? rupees(due, { decimals: true }) : "–"}
                     {payLate && <span className="block text-xs">due {fmtDay(p.dueDate)}</span>}
                   </td>
+                  <td className="row-actions px-4">
+                    <RowActions label={`purchase order ${p.number}`} view={`/admin/purchase-orders/${p.id}`}
+                      edit={p.status === "DRAFT" ? `/admin/purchase-orders/${p.id}/edit` : undefined}
+                      del={p.status === "DRAFT" ? { action: deletePurchaseOrder, id: p.id, confirm: `Delete the draft ${p.number}? This can't be undone.` } : undefined} />
+                  </td>
                 </tr>
               );
             })}
             {rows.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-8 text-center text-ink-soft">{q ? "No purchase orders match your search." : late ? "No late deliveries." : "No purchase orders here."}</td></tr>
+              <tr><td colSpan={8} className="px-4 py-8 text-center text-ink-soft">{q ? "No purchase orders match your search." : late ? "No late deliveries." : "No purchase orders here."}</td></tr>
             )}
           </tbody>
         </table>

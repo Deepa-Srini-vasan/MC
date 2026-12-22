@@ -3,7 +3,7 @@ import path from "node:path";
 
 /**
  * Admin dashboard pictures. All artwork comes from the client (millet-world style, see
- * docs/image-prompts.md); a picture whose file isn't in public/ yet simply doesn't show.
+ * docs/art-prompts/image-prompts.md); a picture whose file isn't in public/ yet simply doesn't show.
  */
 export const ADMIN_ART = {
   banner: "/brand/admin/banner-valley.webp",

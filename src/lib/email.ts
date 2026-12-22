@@ -55,7 +55,7 @@ export async function sendOrderEmail(orderNumber: string, status: string) {
   if (!key) return false;
   const o = await db.order.findUnique({ where: { number: orderNumber }, select: { userId: true, number: true, totalPaise: true, customerDeletedAt: true } });
   if (!o || o.customerDeletedAt) return false;
-  const link = status === "SHIPPED" ? `/track` : `/order/${o.number}`;
+  const link = status === "SHIPPED" ? `/track?number=${encodeURIComponent(o.number)}` : `/order/${o.number}`;
   // The confirmed email carries the tax invoice as a PDF.
   let attachments: EmailParts["attachments"];
   if (status === "CONFIRMED") {

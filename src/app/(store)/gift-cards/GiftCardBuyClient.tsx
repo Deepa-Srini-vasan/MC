@@ -137,7 +137,7 @@ export function GiftCardBuyClient({ user, amounts, min, max, mode }: Props) {
           </div>
         )}
         <div className="flex flex-wrap justify-center gap-2">
-          <Link href="/account#wallet" className="btn-primary">{t("giftCards.buy.myCards")}</Link>
+          <Link href="/account/rewards#wallet" className="btn-primary">{t("giftCards.buy.myCards")}</Link>
           <button type="button" className="btn-ghost" onClick={() => { setDone(null); setPending(null); setRecipientName(""); setRecipientPhone(""); setMessage(""); setCopied(false); }}>{t("giftCards.buy.sendAnother")}</button>
         </div>
       </section>

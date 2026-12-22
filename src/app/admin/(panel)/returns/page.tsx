@@ -4,6 +4,7 @@ import { db, ci } from "@/lib/db";
 import { rupees } from "@/lib/money";
 import { pageGuard } from "../guard";
 import { OPEN_STATUSES, RETURN_REASON_LABEL, RETURN_STATUS_LABEL, RETURN_TYPE_LABEL, returnStats } from "@/lib/returns";
+import { RowActions } from "../RowActions";
 
 export const metadata = { title: "Returns & exchanges" };
 
@@ -110,7 +111,7 @@ export default async function Returns({ searchParams }: { searchParams: Promise<
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[820px] text-sm">
           <thead className="border-b border-line text-left text-xs uppercase text-ink-soft">
-            <tr><th className="px-4 py-3">Request</th><th>Order</th><th>Customer</th><th>Type · reason</th><th>Status</th><th className="text-right">Age</th><th className="px-4 text-right">Value</th></tr>
+            <tr><th className="px-4 py-3">Request</th><th>Order</th><th>Customer</th><th>Type · reason</th><th>Status</th><th className="text-right">Age</th><th className="px-4 text-right">Value</th><th scope="col" className="row-actions px-4">Actions</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {rows.map((r) => {
@@ -125,10 +126,11 @@ export default async function Returns({ searchParams }: { searchParams: Promise<
                   <td><span className="pill bg-leaf-100 text-leaf-800">{RETURN_STATUS_LABEL[r.status] ?? r.status}</span></td>
                   <td className={`tnum text-right ${OPEN_STATUSES.includes(r.status) && age >= 3 ? "font-semibold text-red-700" : ""}`}>{age === 0 ? "today" : `${age} d`}</td>
                   <td className="tnum px-4 text-right">{r.refundPaise ? rupees(r.refundPaise) : "–"}</td>
+                  <td className="row-actions px-4"><RowActions label={`return ${r.number}`} view={`/admin/returns/${r.id}`} /></td>
                 </tr>
               );
             })}
-            {rows.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-ink-soft">No requests here.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-ink-soft">No requests here.</td></tr>}
           </tbody>
         </table>
       </div>

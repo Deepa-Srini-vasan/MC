@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
-import { visibleProductWhere } from "@/lib/catalog";
+import { liveCategoryWhere, visibleProductWhere } from "@/lib/catalog";
 import { siteUrl } from "@/lib/site";
 import { landingPath } from "@/lib/landingPageRules";
 import { publishedWhere } from "@/lib/articles";
@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const [products, categories, articles, landing] = await Promise.all([
     db.product.findMany({ where: visibleProductWhere(), select: { slug: true, updatedAt: true, categoryId: true }, orderBy: { name: "asc" } }),
-    db.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, slug: true, parentId: true } }),
+    db.category.findMany({ where: liveCategoryWhere, orderBy: { sortOrder: "asc" }, select: { id: true, slug: true, parentId: true } }),
     db.article.findMany({ where: publishedWhere(), select: { slug: true, updatedAt: true }, orderBy: { publishedAt: "desc" } }),
     // Published landing pages inside their dates, unless hidden from Google.
     db.landingPage.findMany({

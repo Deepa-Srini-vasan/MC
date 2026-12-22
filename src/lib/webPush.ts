@@ -6,7 +6,7 @@ import { encryptPayload, makeVapidKeys, orderPushText, vapidAuthHeader, type Pus
 
 /**
  * Browser push notifications. Keys: VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY (make them with
- * `npx tsx scripts/make-vapid-keys.ts`) and VAPID_SUBJECT (mailto: or https: contact for push services).
+ * `npx tsx scripts/setup/make-vapid-keys.ts`) and VAPID_SUBJECT (mailto: or https: contact for push services).
  * In development without keys, a key pair is made once and kept in the Setting "push.vapid.dev".
  * Without keys in production push is switched off (the opt-in button doesn't show).
  */

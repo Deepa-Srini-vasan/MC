@@ -20,16 +20,37 @@ export function mimeFor(fileName: string) {
   return TYPES.find((t) => fileName.endsWith("." + t.ext))?.mime ?? "application/octet-stream";
 }
 
-/** Checks the file's real content (not just its name), then stores it under a random name. */
+/** Longest side of a stored photo; bigger uploads are scaled down (never up). */
+export const MAX_IMAGE_SIDE = 2400;
+
+/**
+ * Re-saves any accepted photo as WebP: turned upright from its camera orientation, scaled down to
+ * MAX_IMAGE_SIDE, and without metadata (so a phone photo's GPS location is never kept).
+ */
+export async function toWebp(buf: Buffer): Promise<Buffer> {
+  const sharp = (await import("sharp")).default;
+  return sharp(buf, { limitInputPixels: 40_000_000 })
+    .rotate()
+    .resize(MAX_IMAGE_SIDE, MAX_IMAGE_SIDE, { fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 85 })
+    .toBuffer();
+}
+
+/** Checks the file's real content (not just its name), then stores it as WebP under a random name. */
 export async function saveImage(file: File): Promise<{ fileName: string; mimeType: string; sizeBytes: number }> {
   if (file.size === 0) throw new Error("One of the photos is empty");
   if (file.size > MAX_IMAGE_BYTES) throw new Error("Each photo must be under 5 MB");
   const buf = Buffer.from(await file.arrayBuffer());
-  const type = TYPES.find((t) => t.test(buf));
-  if (!type) throw new Error("Photos must be JPG, PNG or WebP images");
-  const fileName = `${crypto.randomBytes(16).toString("hex")}.${type.ext}`;
-  await storage().put(fileName, buf, type.mime);
-  return { fileName, mimeType: type.mime, sizeBytes: buf.length };
+  if (!TYPES.some((t) => t.test(buf))) throw new Error("Photos must be JPG, PNG or WebP images");
+  let webp: Buffer;
+  try {
+    webp = await toWebp(buf);
+  } catch {
+    throw new Error("Photos must be JPG, PNG or WebP images");
+  }
+  const fileName = `${crypto.randomBytes(16).toString("hex")}.webp`;
+  await storage().put(fileName, webp, "image/webp");
+  return { fileName, mimeType: "image/webp", sizeBytes: webp.length };
 }
 
 export async function readImage(fileName: string) {

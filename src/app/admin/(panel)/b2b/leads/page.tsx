@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import { updateLead } from "../../../actions";
 import { pageGuard } from "../../guard";
+import { DeleteButton } from "../../DeleteButton";
+import { deleteLead } from "../../../deleteActions";
 import { B2BTabs, b2bCounts } from "../B2BTabs";
 
 export const metadata = { title: "Leads" };
@@ -29,6 +31,7 @@ export default async function Leads() {
               <select id={`ls-${l.id}`} name="status" defaultValue={l.status} className="input w-auto py-1.5">{STATUSES.map((s) => <option key={s} value={s}>{s.charAt(0) + s.slice(1).toLowerCase()}</option>)}</select>
               <button className="btn-ghost py-1.5">Update</button>
             </form>
+            <DeleteButton action={deleteLead} id={l.id} label="Delete enquiry" confirm={`Delete the enquiry from ${l.company} (${l.name})? This can't be undone.`} />
           </li>
         ))}
         {leads.length === 0 && <li className="card p-6 text-sm text-ink-soft">No enquiries yet. They arrive from the “For business” page.</li>}

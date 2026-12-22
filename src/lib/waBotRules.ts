@@ -1,3 +1,5 @@
+import { BUILD_A_BOX } from "./features";
+
 /**
  * WhatsApp menu bot (client questionnaire 8.6 / 8.7), pure rules; tested by src/lib/waBot.test.ts.
  * A customer who messages the store's WhatsApp number gets a numbered menu: Shop, Track my order, Offers,
@@ -44,7 +46,7 @@ export const BOT_TEXT = {
   en: {
     menu: (site: string) => `Welcome to Nutri Foodzee! Reply with a number:\n1. Shop millet foods\n2. Track my order\n3. Offers\n4. Bulk / business enquiry\n5. Talk to us\n\nOr visit ${site}`,
     notUnderstood: "Sorry, I didn't get that.",
-    shop: (site: string) => `Shop all our millet foods: ${site}/c/all\nCombos: ${site}/c/all?combo=1\nBuild your own box: ${site}/boxes\n\nReply 0 for the menu.`,
+    shop: (site: string) => `Shop all our millet foods: ${site}/c/all\nCombos: ${site}/c/all?combo=1${BUILD_A_BOX ? `\nBuild your own box: ${site}/boxes` : ""}\n\nReply 0 for the menu.`,
     noOrders: (site: string) => `We couldn't find an order for this number. Track any order with its order number: ${site}/track\n\nReply 5 to talk to us.`,
     orderLine: (number: string, status: string, extra: string) => `• ${number}: ${status}${extra}`,
     awb: (courier: string, awb: string) => ` (${courier}, tracking no. ${awb})`,
@@ -59,7 +61,7 @@ export const BOT_TEXT = {
   ta: {
     menu: (site: string) => `நியூட்ரி ஃபுட்ஸீக்கு வரவேற்கிறோம்! ஒரு எண்ணை அனுப்பவும்:\n1. சிறுதானிய உணவுகள் வாங்க\n2. என் ஆர்டர் நிலை\n3. சலுகைகள்\n4. மொத்த / வணிக விசாரணை\n5. எங்களுடன் பேச\n\nஅல்லது ${site} பார்க்கவும்`,
     notUnderstood: "மன்னிக்கவும், புரியவில்லை.",
-    shop: (site: string) => `எங்கள் சிறுதானிய உணவுகள்: ${site}/ta/c/all\nகாம்போக்கள்: ${site}/ta/c/all?combo=1\nஉங்கள் பெட்டியை உருவாக்க: ${site}/ta/boxes\n\nமெனுவுக்கு 0 அனுப்பவும்.`,
+    shop: (site: string) => `எங்கள் சிறுதானிய உணவுகள்: ${site}/ta/c/all\nகாம்போக்கள்: ${site}/ta/c/all?combo=1${BUILD_A_BOX ? `\nஉங்கள் பெட்டியை உருவாக்க: ${site}/ta/boxes` : ""}\n\nமெனுவுக்கு 0 அனுப்பவும்.`,
     noOrders: (site: string) => `இந்த எண்ணுக்கு ஆர்டர் எதுவும் இல்லை. ஆர்டர் எண் மூலம் கண்காணிக்க: ${site}/ta/track\n\nஎங்களுடன் பேச 5 அனுப்பவும்.`,
     orderLine: (number: string, status: string, extra: string) => `• ${number}: ${status}${extra}`,
     awb: (courier: string, awb: string) => ` (${courier}, கண்காணிப்பு எண் ${awb})`,

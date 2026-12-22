@@ -7,6 +7,9 @@ import { adjustPackaging, receivePackaging, saveMaterial } from "../../packaging
 import { pageGuard } from "../guard";
 import { InvForm } from "../inventory/InvForm";
 import { PKG_STATE_PILL } from "./pills";
+import { deletePackagingMaterial } from "../../deleteActions";
+import { RowActions } from "../RowActions";
+import { switchPackaging } from "../../switchActions";
 
 export const metadata = { title: "Packaging" };
 
@@ -44,7 +47,7 @@ export default async function Packaging() {
             <thead className="text-left text-xs uppercase text-ink-soft">
               <tr>
                 <th scope="col" className="px-5 py-2">Material</th><th scope="col" className="text-right">On hand</th><th scope="col" className="text-right">Used, 30 days</th>
-                <th scope="col" className="text-right">Lasts</th><th scope="col" className="px-3">Receive</th><th scope="col" className="px-5">Count</th>
+                <th scope="col" className="text-right">Lasts</th><th scope="col" className="px-3">Receive</th><th scope="col" className="px-5">Count</th><th scope="col" className="row-actions px-4">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -86,6 +89,7 @@ export default async function Packaging() {
                         </select>
                       </InvForm>
                     </td>
+                    <td className="row-actions px-4 py-2"><RowActions label={m.name} edit={`/admin/packaging/${m.id}`} toggle={{ action: switchPackaging, id: m.id, on: m.isActive }} del={{ action: deletePackagingMaterial, id: m.id, confirm: `Delete “${m.name}”? This can't be undone.` }} /></td>
                   </tr>
                 );
               })}

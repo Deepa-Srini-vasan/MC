@@ -44,7 +44,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   }
   const order = await db.order.findFirst({
     where: { number, userId: s.uid },
-    include: { items: true, events: { orderBy: { createdAt: "asc" } }, shipmentEvents: { orderBy: { at: "desc" }, take: 30 } },
+    include: { items: { include: { variant: { select: { product: { select: { slug: true, isActive: true } } } } } }, events: { orderBy: { createdAt: "asc" } }, shipmentEvents: { orderBy: { at: "desc" }, take: 30 } },
   });
   if (!order) notFound();
   const [t, locale] = await Promise.all([getT(), getLocale()]);
@@ -144,7 +144,10 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         ))}
         {order.items.filter((i) => !i.bundleKey).map((i) => (
           <div key={i.id} className="flex justify-between gap-3 p-4 text-sm">
-            <span className="min-w-0">{i.productName} <span className="text-ink-faint">· {i.variantLabel} × {i.qty}</span>{i.isFreeGift && <span className="pill ml-2 bg-grain-100 text-grain-700">{t("order.page.freeGift")}</span>}</span>
+            <span className="min-w-0">{i.productName} <span className="text-ink-faint">· {i.variantLabel} × {i.qty}</span>{i.isFreeGift && <span className="pill ml-2 bg-grain-100 text-grain-700">{t("order.page.freeGift")}</span>}
+              {/* The delivered message asks for a review: give a way to write one. */}
+              {order.status === "DELIVERED" && i.variant?.product.isActive && <a href={`/p/${i.variant.product.slug}#reviews`} className="ml-2 whitespace-nowrap text-xs font-semibold text-leaf-700 underline">{t("order.page.writeReview")}</a>}
+            </span>
             <span className="tnum">{i.isFreeGift ? "₹0" : rupees(i.linePaise)}</span>
           </div>
         ))}

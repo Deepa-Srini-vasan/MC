@@ -3,7 +3,7 @@ import type { HomeSection } from "@prisma/client";
 import { db } from "./db";
 import { expandCategoryList } from "./categories";
 import { localizeArticles, localizeCategories } from "./translate";
-import { listProducts, toCard, cardsByIds, visibleProductWhere, type CardProduct } from "./catalog";
+import { listProducts, toCard, cardsByIds, liveCategoryWhere, visibleProductWhere, type CardProduct } from "./catalog";
 import { activeOffers, badgeFor, isLive, ids as splitIds } from "./offers";
 import type { PublicCard } from "./cards";
 import {
@@ -104,7 +104,7 @@ export async function productsFor(c: ProductsConfig): Promise<PublicCard[]> {
 
 export async function categoriesFor(c: CategoriesConfig): Promise<CategoryTile[]> {
   const rows = await localizeCategories(await db.category.findMany({
-    where: c.categoryIds.length ? { id: { in: c.categoryIds } } : { parentId: null }, // "all" = the main categories
+    where: { AND: [c.categoryIds.length ? { id: { in: c.categoryIds } } : { parentId: null }, liveCategoryWhere] }, // "all" = the main categories; switched-off ones never show
     orderBy: { sortOrder: "asc" },
     include: c.showImages ? { products: { where: visibleProductWhere(), take: 1, orderBy: { createdAt: "asc" }, select: { name: true, imageColor: true, imageUrl: true } } } : undefined,
   }));

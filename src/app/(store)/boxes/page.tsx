@@ -8,6 +8,8 @@ import { BoxArt } from "@/components/boxes/BoxArt";
 import { Sparkle } from "@/components/story/Scenery";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 import { siteUrl } from "@/lib/site";
+import { BUILD_A_BOX } from "@/lib/features";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BoxesPage() {
+  if (!BUILD_A_BOX) notFound();
   const [bundles, t] = await Promise.all([liveBundles(), getT()]);
   const counts = await Promise.all(bundles.map((b) => eligiblePacks(b).then((p) => p.length)));
   const shown = bundles.map((b, i) => ({ b, count: counts[i] })).filter((x) => x.count > 0);

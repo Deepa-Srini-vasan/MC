@@ -26,6 +26,8 @@ import recs from "./te/recs";
 import privacy from "./te/privacy";
 import faq from "./te/faq";
 import chat from "./te/chat";
+import game from "./te/game";
+import story from "./te/story";
 
 export const te: Dict = {
   common,
@@ -51,6 +53,8 @@ export const te: Dict = {
   privacy,
   faq,
   chat,
+  game,
+  story,
 };
 
 

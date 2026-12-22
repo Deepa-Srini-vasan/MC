@@ -8,6 +8,8 @@ import { ORDER_STATUS_LABEL } from "@/lib/orders";
 import { BUSINESS_STATUS_LABEL, TIERS, creditPosition, orderBalance } from "@/lib/b2b";
 import { recheckBusinessGstin, reviewBusiness, updateBusinessTerms } from "../../../actions";
 import { pageGuard } from "../../guard";
+import { DeleteButton } from "../../DeleteButton";
+import { deleteBusinessAccount } from "../../../deleteActions";
 import { canDecideB2B } from "@/lib/refundLimits";
 
 export default async function BusinessDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ gst?: string; gstmsg?: string }> }) {
@@ -167,6 +169,12 @@ export default async function BusinessDetail({ params, searchParams }: { params:
             <section className="card grid gap-2 p-5 text-sm">
               <h2 className="font-bold">Recent quotes</h2>
               {b.quotes.map((q) => <Link key={q.id} href={`/admin/b2b/quotes/${q.id}`} className="flex justify-between hover:underline"><span>{q.number}</span><span className="text-ink-soft">{q.status.toLowerCase()}</span></Link>)}
+            </section>
+          )}
+          {canDecide && (
+            <section className="card grid gap-2 p-5">
+              <h2 className="font-bold">Delete account</h2>
+              <DeleteButton action={deleteBusinessAccount} id={b.id} label="Delete business account" confirm={`Delete the business account ${b.businessName}? The person can still sign in as a normal customer. This can't be undone.`} hint="Only an account with no orders, quotes or payments can be deleted, e.g. a rejected application. Otherwise suspend it." />
             </section>
           )}
         </div>

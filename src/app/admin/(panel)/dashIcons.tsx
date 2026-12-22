@@ -1,6 +1,6 @@
 /**
  * 3D icons for the admin side menu and dashboard: client artwork cut from
- * design/world-originals/Nutri Foodzee Dashboard Icon Set.png into public/brand/admin/icons/<name>.webp.
+ * design/originals/nutri-foodzee-dashboard-icon-set.webp into public/brand/admin/icons/<name>.webp.
  * Anything not listed keeps its plain line icon.
  */
 const DIR = "/brand/admin/icons";

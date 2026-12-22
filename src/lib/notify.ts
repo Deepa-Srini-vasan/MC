@@ -265,11 +265,14 @@ function warnOnce(msg: string) {
 
 // ---------- Order status messages ----------
 
+/** The track page with the order number filled in, so the customer only types their mobile number. */
+const trackLink = (n: string) => `${siteUrl()}/track?number=${encodeURIComponent(n)}`;
+
 const STATUS_MESSAGES: Record<string, (n: string) => string> = {
   CONFIRMED: (n) => `Your Nutri Foodzee order ${n} is confirmed. We'll let you know when it ships.`,
   COD_CONFIRM: (n) => `Please reply YES to confirm your cash-on-delivery order ${n}.`,
   PACKED: (n) => `Your order ${n} is packed and waiting for courier pickup.`,
-  SHIPPED: (n) => `Your order ${n} has shipped. Track it at ${siteUrl()}/track`,
+  SHIPPED: (n) => `Your order ${n} has shipped. Track it at ${trackLink(n)}`,
   DELIVERED: (n) => `Your order ${n} was delivered. Enjoy! Tell us how you liked it.`,
   CANCELLED: (n) => `Your order ${n} has been cancelled. If you paid anything, it comes back to you: wallet refunds are instant, UPI/card/bank refunds take 5–7 working days.`,
   RTO: (n) => `We couldn't deliver order ${n}. Our team will contact you.`,
@@ -304,7 +307,7 @@ export async function notifyOrderStatus(order: { number: string; shipPhone: stri
       return;
     }
   }
-  await notify("WHATSAPP", order.shipPhone, `order_${status.toLowerCase()}`, msg(order.number), { orderNumber: order.number, link: `${siteUrl()}/track` });
+  await notify("WHATSAPP", order.shipPhone, `order_${status.toLowerCase()}`, msg(order.number), { orderNumber: order.number, link: trackLink(order.number) });
   await orderSms(order.number, order.shipPhone, status);
 }
 
@@ -319,5 +322,5 @@ async function orderSms(number: string, phone: string, status: string) {
   const template = `order_${status.toLowerCase()}`;
   const eff = await effectiveTemplate(template);
   if (!eff?.spec?.sms?.msg91TemplateId || eff.off) return;
-  await notify("SMS", phone, template, STATUS_MESSAGES[status](number), { orderNumber: number, link: `${siteUrl()}/track` });
+  await notify("SMS", phone, template, STATUS_MESSAGES[status](number), { orderNumber: number, link: trackLink(number) });
 }

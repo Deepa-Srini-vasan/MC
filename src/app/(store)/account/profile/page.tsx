@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { currentUser } from "@/lib/auth";
@@ -6,6 +5,8 @@ import { getSettings } from "@/lib/settings";
 import { GENDERS, LANGUAGES, DIET_PREFS, KIDS_AGES, birthdayInput } from "@/lib/profile";
 import { ProfileForm } from "./ProfileForm";
 import { SignInSecurity } from "./SignInSecurity";
+import { ProfilePhoto } from "./ProfilePhoto";
+import { AccountHeading } from "../AccountHeading";
 import { getT } from "@/i18n/server";
 
 /** Option labels in the visitor's language (keys stay as stored). */
@@ -23,11 +24,10 @@ export default async function ProfilePage() {
   if (!user) redirect("/login?next=/account/profile");
   const [settings, t] = await Promise.all([getSettings(), getT()]);
   return (
-    <div className="wrap grid max-w-3xl gap-6 py-10">
-      <div>
-        <Link href="/account" className="text-sm font-semibold text-ink-soft hover:underline">← {t("account.backToAccount")}</Link>
-        <h1 className="text-3xl font-semibold">{t("account.meta.profile")}</h1>
-      </div>
+    <>
+      <AccountHeading icon="profile" title={t("account.meta.profile")} />
+      <div className="acct-panel acct-cards grid min-w-0 gap-6">
+      <ProfilePhoto url={user.avatarFile ? `/api/account/avatar/${user.avatarFile}` : null} initial={(user.name?.trim()[0] ?? "★").toUpperCase()} />
       <ProfileForm
         user={{
           name: user.name ?? "", phone: user.phone, email: user.email ?? "", birthday: birthdayInput(user.birthday), gender: user.gender ?? "",
@@ -37,6 +37,7 @@ export default async function ProfilePage() {
         genders={tr(t, "genders", GENDERS)} languages={LANGUAGES} diets={tr(t, "diets", DIET_PREFS)} kidsAges={tr(t, "kidsAges", KIDS_AGES)} birthdayPoints={settings.birthdayPoints}
       />
       <SignInSecurity phone={user.phone} loginEmail={user.loginEmail} email={user.email} />
-    </div>
+      </div>
+    </>
   );
 }

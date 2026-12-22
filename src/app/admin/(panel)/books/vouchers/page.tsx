@@ -5,6 +5,7 @@ import { istDay } from "@/lib/reports";
 import { VOUCHER_TYPES, isVoucherType } from "@/lib/booksRules";
 import { pageGuard } from "../../guard";
 import { BooksNav } from "../BooksNav";
+import { RowActions } from "../../RowActions";
 
 export const metadata = { title: "Expenses & vouchers" };
 
@@ -37,7 +38,7 @@ export default async function Vouchers({ searchParams }: { searchParams: Promise
       </div>
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-leaf-50 text-left text-xs text-ink-soft"><tr><th className="p-2.5">Date</th><th className="p-2.5">No.</th><th className="p-2.5">Type</th><th className="p-2.5">Narration</th><th className="p-2.5">Party</th><th className="p-2.5 text-right">Amount</th></tr></thead>
+          <thead className="bg-leaf-50 text-left text-xs text-ink-soft"><tr><th className="p-2.5">Date</th><th className="p-2.5">No.</th><th className="p-2.5">Type</th><th className="p-2.5">Narration</th><th className="p-2.5">Party</th><th className="p-2.5 text-right">Amount</th><th className="row-actions p-2.5">Actions</th></tr></thead>
           <tbody>
             {vouchers.map((v) => (
               <tr key={v.id} className={`border-t border-line ${v.cancelledAt ? "text-ink-soft line-through" : ""}`}>
@@ -47,9 +48,10 @@ export default async function Vouchers({ searchParams }: { searchParams: Promise
                 <td className="p-2.5">{v.narration}</td>
                 <td className="p-2.5">{v.partyName}</td>
                 <td className="p-2.5 tnum text-right">{rupees(v.lines.reduce((s, l) => s + l.debitPaise, 0), { decimals: true })}</td>
+                <td className="row-actions p-2.5"><RowActions label={`voucher ${v.number}`} view={`/admin/books/vouchers/${v.id}`} /></td>
               </tr>
             ))}
-            {!vouchers.length && <tr><td colSpan={6} className="p-6 text-center text-ink-soft">No vouchers yet. Sales, payments, purchases and supplier payments are already in the books automatically; add expenses and other money movements here.</td></tr>}
+            {!vouchers.length && <tr><td colSpan={7} className="p-6 text-center text-ink-soft">No vouchers yet. Sales, payments, purchases and supplier payments are already in the books automatically; add expenses and other money movements here.</td></tr>}
           </tbody>
         </table>
       </div>

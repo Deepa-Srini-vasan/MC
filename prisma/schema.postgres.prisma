@@ -1,4 +1,4 @@
-// GENERATED FILE: do not edit. Made from prisma/schema.prisma by scripts/make-postgres-schema.mjs.
+// GENERATED FILE: do not edit. Made from prisma/schema.prisma by scripts/database/make-postgres-schema.mjs.
 // Edit schema.prisma, then run `npm run db:pg:generate`.
 
 // Nutri Foodzee — Phase 1 data model.
@@ -131,6 +131,8 @@ model Category {
   name        String
   description String?
   sortOrder   Int       @default(0)
+  // Switched off: hidden from the store (menu, home page, its page) with its products and sub-categories.
+  isActive    Boolean   @default(true)
   // Sub-categories: one level deep (rules in src/lib/categoryTree.ts). null = a main category.
   parentId    String?
   parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
@@ -1351,7 +1353,7 @@ model FaqItem {
 }
 
 // India Post pincode directory (data.gov.in "All India Pincode Directory"), loaded with
-// scripts/import-pincodes.ts. Used only to pre-fill city, state and area in address forms.
+// scripts/database/import-pincodes.ts. Used only to pre-fill city, state and area in address forms.
 model PincodeArea {
   id         String  @id @default(cuid())
   pincode    String

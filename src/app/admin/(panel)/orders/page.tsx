@@ -150,7 +150,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
           <thead className="border-b border-line text-left text-xs uppercase text-ink-soft">
             <tr>
               <th className="w-10 pl-4"><SelectAll form="bulk" /></th>
-              <th className="px-2 py-3">Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Payment</th><th>Source</th><th>Status</th><th className="px-4 text-right">Total</th><th className="pr-4"><span className="sr-only">Print</span></th>
+              <th className="px-2 py-3">Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Payment</th><th>Source</th><th>Status</th><th className="px-4 text-right">Total</th><th className="row-actions pr-4">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -164,16 +164,17 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
                   {o.priority > 0 && <span className="ml-1"><PriorityMark priority={o.priority} /></span>}
                   <TagPills tags={o.tags.map((t) => t.tag)} className="mt-1 flex max-w-[220px]" />
                 </td>
-                <td>{o.createdAt.toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</td>
+                <td className="whitespace-nowrap">{o.createdAt.toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</td>
                 <td>{o.shipName}<span className="block text-xs text-ink-faint">{o.shipCity}, {o.shipPincode}</span></td>
                 <td className="tnum">{o._count.items}</td>
                 <td>{o.paymentMethod === "COD" ? "COD" : o.paymentMethod === "ONLINE" ? "Online" : PAYMENT_METHOD_LABEL[o.paymentMethod] ?? o.paymentMethod}<span className="block text-xs text-ink-faint">{o.paymentStatus}</span></td>
                 <td className="text-xs">{SOURCE_LABEL[o.source] ?? o.source}</td>
                 <td><span className="pill bg-leaf-100 text-leaf-800">{ORDER_STATUS_LABEL[o.status]}</span></td>
                 <td className="tnum px-4 text-right font-semibold">{rupees(o.totalPaise)}</td>
-                <td className="pr-4">
+                <td className="row-actions pr-4"><div className="flex items-center justify-end gap-1.5">
+                  <Link href={`/admin/orders/${o.id}`} className="btn-ghost h-8 whitespace-nowrap !px-3 text-xs" aria-label={`View ${o.number}`}>View</Link>
                   {/* A popover sits above the page, so the table's scroll box can't cut it off. */}
-                  <button type="button" popoverTarget={`print-${o.id}`} className="btn-ghost px-3 py-1 text-xs" aria-label={`Print ${o.number}`}>Print</button>
+                  <button type="button" popoverTarget={`print-${o.id}`} className="btn-ghost h-8 whitespace-nowrap !px-3 text-xs" aria-label={`Print ${o.number}`}>Print</button>
                   <div id={`print-${o.id}`} popover="auto" className="card m-auto hidden w-64 [&:popover-open]:grid gap-1 p-3 text-sm backdrop:bg-black/20">
                     <p className="px-3 pb-1 font-bold">Print {o.number}</p>
                     {!["PENDING_PAYMENT", "CANCELLED"].includes(o.status) && <Link href={`/invoice/${o.number}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Invoice</Link>}
@@ -182,7 +183,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
                     {(o.giftWrap || !!o.giftMessage || !!o.giftFrom) && <Link href={`/admin/print/gift-card?ids=${o.id}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Gift message card</Link>}
                     <button type="button" popoverTarget={`print-${o.id}`} popoverTargetAction="hide" className="btn-ghost mt-1 px-3 py-1.5">Close</button>
                   </div>
-                </td>
+                </div></td>
               </tr>
             ))}
             {orders.length === 0 && <tr><td colSpan={10} className="px-4 py-8 text-center text-ink-soft">No orders found.</td></tr>}

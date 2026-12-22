@@ -32,9 +32,19 @@ export const isAgeTag = (t: string) => AGE_TAGS.includes(t);
  * Every customer-facing product query goes through this (lists, search, product page, cart pricing, sitemap…).
  * It's time-based, so a scheduled product appears/disappears on its own without a cron job.
  */
+/** A category shown on the store: switched on, and so is its main category. */
+export const liveCategoryWhere: Prisma.CategoryWhereInput = { isActive: true, OR: [{ parentId: null }, { parent: { isActive: true } }] };
+
+/** Same rule as liveCategoryWhere, for a category already loaded (with its parent's flag when it has one). */
+export function isCategoryLive(c: { isActive: boolean; parent?: { isActive: boolean } | null }) {
+  return c.isActive && (c.parent ? c.parent.isActive : true);
+}
+
 export function visibleProductWhere(now = new Date()): Prisma.ProductWhereInput {
   return {
     isActive: true,
+    // A switched-off category hides its products, and a switched-off main category its sub-categories' too.
+    category: liveCategoryWhere,
     AND: [
       { OR: [{ publishAt: null }, { publishAt: { lte: now } }] },
       { OR: [{ unpublishAt: null }, { unpublishAt: { gt: now } }] },
@@ -43,8 +53,8 @@ export function visibleProductWhere(now = new Date()): Prisma.ProductWhereInput 
 }
 
 /** Same rule as visibleProductWhere, for a product already loaded. */
-export function isProductVisible(p: { isActive: boolean; publishAt: Date | null; unpublishAt: Date | null }, now = new Date()) {
-  return p.isActive && (!p.publishAt || p.publishAt <= now) && (!p.unpublishAt || p.unpublishAt > now);
+export function isProductVisible(p: { isActive: boolean; publishAt: Date | null; unpublishAt: Date | null; category?: { isActive: boolean; parent?: { isActive: boolean } | null } }, now = new Date()) {
+  return p.isActive && (!p.publishAt || p.publishAt <= now) && (!p.unpublishAt || p.unpublishAt > now) && (!p.category || isCategoryLive(p.category));
 }
 
 /** Schedule state for admin screens. */

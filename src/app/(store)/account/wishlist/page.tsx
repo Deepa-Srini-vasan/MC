@@ -1,9 +1,9 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { cardsByIds } from "@/lib/catalog";
 import { WishlistView } from "./WishlistView";
+import { AccountHeading } from "../AccountHeading";
 import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -19,13 +19,11 @@ export default async function WishlistPage() {
     : [];
   const [cards, t] = await Promise.all([cardsByIds(ids), getT()]);
   return (
-    <div className="wrap grid gap-6 py-10">
-      <div>
-        {user && <Link href="/account" className="text-sm text-ink-soft hover:underline">← {t("account.backToAccount")}</Link>}
-        <h1 className="text-3xl font-bold">{t("account.meta.wishlist")}</h1>
-        <p className="text-ink-soft">{t("account.wishlist.intro")}</p>
-      </div>
+    <>
+      <AccountHeading icon="wishlist" title={t("account.meta.wishlist")} sub={t("account.wishlist.intro")} />
+      <div className="acct-panel acct-cards grid min-w-0 gap-6">
       <WishlistView initial={cards} loggedIn={!!user} />
-    </div>
+      </div>
+    </>
   );
 }

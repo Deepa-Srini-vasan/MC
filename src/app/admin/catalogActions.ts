@@ -129,15 +129,35 @@ export async function deleteCategory(_prev: Result, fd: FormData): Promise<Resul
     const id = str(fd, "id");
     const c = await db.category.findUnique({ where: { id }, include: { _count: { select: { products: true, children: true } } } });
     if (!c) return { error: "This category no longer exists" };
-    if (c._count.children > 0) return { error: `${c.name} has ${c._count.children} sub-categor${c._count.children === 1 ? "y" : "ies"}. Move or delete them first.` };
+    if (c._count.children > 0) return { error: `${c.name} has ${c._count.children} sub-categor${c._count.children === 1 ? "y" : "ies"}. Move or delete them first, or switch it off instead.` };
     if (c._count.products > 0) {
-      return { error: `${c.name} still has ${c._count.products} product${c._count.products === 1 ? "" : "s"}. Move them to another category (on each product's page) before deleting it.` };
+      return { error: `${c.name} still has ${c._count.products} product${c._count.products === 1 ? "" : "s"}. Move them to another category (on each product's page) before deleting it, or switch it off instead.` };
     }
     await db.category.delete({ where: { id } });
     await logActivity(u.phone, "categories", "deleted category", { target: c.name, targetId: id });
     revalidatePath("/admin/categories");
     revalidateStore();
     return done(`Deleted ${c.name}.`);
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function toggleCategory(_prev: Result, fd: FormData): Promise<Result> {
+  try {
+    const u = await guard("products");
+    const id = str(fd, "id");
+    const c = await db.category.findUnique({ where: { id }, include: { _count: { select: { products: true, children: true } } } });
+    if (!c) return { error: "This category no longer exists" };
+    await db.category.update({ where: { id }, data: { isActive: !c.isActive } });
+    await logActivity(u.phone, "categories", c.isActive ? "switched category off" : "switched category on", { target: c.name, targetId: id });
+    revalidatePath("/admin/categories");
+    revalidatePath("/admin/products");
+    revalidateStore();
+    if (!c.isActive) return done(`${c.name} is back on the store.`);
+    const hidden = [c._count.products && `${c._count.products} product${c._count.products === 1 ? "" : "s"}`, c._count.children && `${c._count.children} sub-categor${c._count.children === 1 ? "y" : "ies"}`].filter(Boolean).join(" and ");
+    const many = c._count.products + c._count.children > 1;
+    return done(`${c.name} is switched off${hidden ? `; its ${hidden} ${many ? "are" : "is"} hidden from the store too` : ""}.`);
   } catch (e) {
     return fail(e);
   }

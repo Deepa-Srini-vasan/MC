@@ -6,6 +6,8 @@ import { TwoStepPolicyForm } from "./SecurityForms";
 import { pageGuard } from "../guard";
 import { AddStaffForm, Avatar } from "./StaffForms";
 import { initialsOf } from "@/lib/profile";
+import { RowActions } from "../RowActions";
+import { switchStaff } from "../../switchActions";
 
 export const metadata = { title: "Staff & roles" };
 
@@ -27,7 +29,7 @@ export default async function StaffPage() {
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[800px] text-sm">
           <thead className="border-b border-line text-left text-xs uppercase text-ink-soft">
-            <tr><th className="px-4 py-3">Name</th><th>Mobile</th><th>Role</th><th>Last sign-in</th><th>Two-step</th><th className="px-4">Status</th></tr>
+            <tr><th className="px-4 py-3">Name</th><th>Mobile</th><th>Role</th><th>Last sign-in</th><th>Two-step</th><th className="px-4">Status</th><th scope="col" className="row-actions px-4">Actions</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {staff.map((u) => {
@@ -45,8 +47,8 @@ export default async function StaffPage() {
                     </div>
                   </td>
                   <td className="tnum">{u.phone}</td>
-                  <td>{ROLE_INFO[u.role]?.label ?? u.role}</td>
-                  <td className="text-xs">{u.lastLoginAt ? u.lastLoginAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Never"}</td>
+                  <td className="whitespace-nowrap">{ROLE_INFO[u.role]?.label ?? u.role}</td>
+                  <td className="whitespace-nowrap text-xs">{u.lastLoginAt ? u.lastLoginAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Never"}</td>
                   <td>{u.totpEnabled ? <span className="pill bg-leaf-100 text-leaf-800">On</span> : <span className="pill bg-line text-ink-soft">Off</span>}</td>
                   <td className="px-4">
                     {!u.staffActive ? <span className="pill bg-line text-ink-soft">Switched off</span>
@@ -54,6 +56,7 @@ export default async function StaffPage() {
                       : u.mustChangePassword ? <span className="pill bg-grain-100 text-grain-700">Temporary password</span>
                       : <span className="pill bg-leaf-100 text-leaf-800">Active</span>}
                   </td>
+                  <td className="row-actions px-4"><RowActions label={u.name ?? u.phone} edit={`/admin/users/${u.id}`} toggle={u.id === me.id ? undefined : { action: switchStaff, id: u.id, on: u.staffActive, confirm: `Switch off ${u.name ?? u.phone}? They are signed out and can't sign in until switched on.` }} /></td>
                 </tr>
               );
             })}

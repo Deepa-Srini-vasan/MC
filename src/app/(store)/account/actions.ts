@@ -119,3 +119,47 @@ export async function addressAction(fd: FormData) {
   revalidatePath("/account/addresses");
   revalidatePath("/account");
 }
+
+/**
+ * Customer profile photo. The picture is turned upright, cropped to a square and saved as a small WebP, which
+ * also drops the camera details (location, device) a phone photo carries. Pass remove=1 to delete it.
+ */
+export async function updateProfilePhoto(_prev: Result, fd: FormData): Promise<Result> {
+  const s = await readSession();
+  const t = await getT();
+  if (!s || s.role !== "CUSTOMER") return { error: t("account.errors.loginAgain") };
+  const user = await db.user.findUnique({ where: { id: s.uid }, select: { avatarFile: true } });
+  if (!user) return { error: t("account.errors.loginAgain") };
+  const { saveImage, deleteImage, MAX_IMAGE_BYTES } = await import("@/lib/uploads");
+
+  if (fd.get("remove") === "1") {
+    if (user.avatarFile) await deleteImage(user.avatarFile);
+    await db.user.update({ where: { id: s.uid }, data: { avatarFile: null } });
+    revalidatePath("/account", "layout");
+    return { ok: t("account.photo.removed") };
+  }
+
+  const file = fd.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { error: t("account.photo.errChoose") };
+  if (file.size > MAX_IMAGE_BYTES) return { error: t("account.photo.errBig") };
+  let square: Buffer;
+  try {
+    const sharp = (await import("sharp")).default;
+    square = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 40_000_000 })
+      .rotate()
+      .resize(480, 480, { fit: "cover", position: "centre" })
+      .webp({ quality: 82 })
+      .toBuffer();
+  } catch {
+    return { error: t("account.photo.errType") };
+  }
+  try {
+    const saved = await saveImage(new File([new Uint8Array(square)], "photo.webp", { type: "image/webp" }));
+    if (user.avatarFile) await deleteImage(user.avatarFile);
+    await db.user.update({ where: { id: s.uid }, data: { avatarFile: saved.fileName } });
+  } catch {
+    return { error: t("account.photo.errSave") };
+  }
+  revalidatePath("/account", "layout");
+  return { ok: t("account.photo.updated") };
+}

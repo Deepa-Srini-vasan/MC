@@ -130,7 +130,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <Link href="/admin" aria-label="Nutri Foodzee admin home" className="flex items-center">
       {/* Logo only, on a white badge so it reads on the dark green sidebar. */}
       <span className="grid h-[42px] shrink-0 place-items-center rounded-lg bg-white px-1.5 ring-2 ring-[#f6c445]">
-        <Image src="/brand/nutri-foodzee-logo.png" alt="" width={150} height={58} className="h-8 w-auto" priority />
+        <Image src="/brand/nutri-foodzee-logo.webp" alt="" width={150} height={58} className="h-8 w-auto" priority />
       </span>
     </Link>
   );

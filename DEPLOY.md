@@ -111,7 +111,7 @@ Email is not sent yet: sales-team emails (B2B leads, quotes) are only stored in 
 | `BACKUP_RETENTION_DAYS` | Optional | Days of backups to keep (local and in the bucket). | `14` |
 | `BACKUP_UPLOAD` | Recommended | `s3` = also copy each backup to the bucket. | `s3` |
 | `BACKUP_S3_PREFIX` | Optional | Folder in the bucket for backups. | `backups/` |
-| `ADMIN_PASSWORD` | Once | Only for `scripts/create-admin.ts` (first admin). Don't leave it set. | |
+| `ADMIN_PASSWORD` | Once | Only for `scripts/setup/create-admin.ts` (first admin). Don't leave it set. | |
 
 ---
 
@@ -136,7 +136,7 @@ Email is not sent yet: sales-team emails (B2B leads, quotes) are only stored in 
    ```
 5. **Create the first admin** (do **not** run `npm run db:seed` in production; it loads sample products and a test admin):
    ```bash
-   ADMIN_PASSWORD='a-long-temporary-password' npx tsx scripts/create-admin.ts 98XXXXXXXX "Owner Name"
+   ADMIN_PASSWORD='a-long-temporary-password' npx tsx scripts/setup/create-admin.ts 98XXXXXXXX "Owner Name"
    ```
    Sign in at `https://<your-domain>/admin/login`, change the password, then turn on two-step login (Admin → My account) and require it for staff (Staff & roles).
 6. **Start the site** with the standalone server that the build makes (`npm start` also works but prints a warning about this setting):
@@ -157,7 +157,7 @@ Email is not sent yet: sales-team emails (B2B leads, quotes) are only stored in 
 
 > **Updates from the admin:** on a Linux VPS, run the store under the update launcher instead of
 > `node server.js`; the owner then installs new versions from Admin → Software updates, with automatic
-> backup and rollback. Setup and the release steps: [docs/software-updates.md](docs/software-updates.md).
+> backup and rollback. Setup and the release steps: [docs/launch/software-updates.md](docs/launch/software-updates.md).
 
 ## 4. Scheduled jobs (cron)
 
@@ -174,7 +174,7 @@ Each job is a `POST` with the header `x-cron-secret: <CRON_SECRET>`. All are saf
 | `/api/cron/loyalty-tiers` | nightly (e.g. 02:30 IST) | Recalculates loyalty tiers; congratulates upgrades. |
 | `/api/cron/gift-cards` | every 15–60 minutes | Sends gift cards scheduled for a later date, expires unredeemed cards past their expiry, closes unpaid gift card purchases older than a day. |
 | `/api/cron/data-requests` | daily (e.g. 03:30 IST) | Privacy: deletes (anonymises) accounts whose deletion waiting period is over; blocked ones go back to staff. |
-| `scripts/backup-db.sh` | daily (e.g. 02:15 IST) | Database backup (section 7). Runs on the server, not over HTTP. |
+| `scripts/database/backup-db.sh` | daily (e.g. 02:15 IST) | Database backup (section 7). Runs on the server, not over HTTP. |
 
 Example crontab (server clock in UTC; IST = UTC + 5:30):
 ```cron
@@ -187,7 +187,7 @@ Example crontab (server clock in UTC; IST = UTC + 5:30):
 */15 * * * * curl -fsS -X POST -H "x-cron-secret: $CRON_SECRET" https://milletsclub.in/api/cron/gift-cards
 0 21 * * *   curl -fsS -X POST -H "x-cron-secret: $CRON_SECRET" https://milletsclub.in/api/cron/loyalty-tiers
 0 22 * * *   curl -fsS -X POST -H "x-cron-secret: $CRON_SECRET" https://milletsclub.in/api/cron/data-requests
-45 20 * * *  cd /srv/millets && bash scripts/backup-db.sh >> /var/log/millets-backup.log 2>&1
+45 20 * * *  cd /srv/millets && bash scripts/database/backup-db.sh >> /var/log/millets-backup.log 2>&1
 ```
 A job that fails returns HTTP 500 and is reported to `ERROR_WEBHOOK_URL`.
 
@@ -225,7 +225,7 @@ Every send waits at most 10 seconds and is retried twice (after 1 s and 3 s) whe
 
 ## 7. Backups
 
-`scripts/backup-db.sh` makes a timestamped backup and deletes local ones older than `BACKUP_RETENTION_DAYS` (default 14).
+`scripts/database/backup-db.sh` makes a timestamped backup and deletes local ones older than `BACKUP_RETENTION_DAYS` (default 14).
 
 - **PostgreSQL:** `pg_dump -Fc` → `backups/db-YYYYMMDD-HHMMSS.dump` (needs the `postgresql-client` package with the same or newer major version as the server).
 - **SQLite:** `sqlite3 .backup` (safe while the site runs), gzipped → `db-….sqlite.gz`.
@@ -259,7 +259,7 @@ Photos are in the bucket; turn on bucket versioning if you want to protect them 
 - [ ] `DATABASE_URL` is PostgreSQL; `npm run build:pg` and `npm run db:pg:migrate` ran without errors.
 - [ ] `/api/health` shows `ok: true`, `postgresql`, `s3`, `meta-cloud-api` and `msg91`.
 - [ ] `SITE_URL`, `SESSION_SECRET`, `TOTP_ENC_KEY`, `CRON_SECRET` set to real values (not the examples).
-- [ ] First admin created with `scripts/create-admin.ts`; password changed; two-step login on. The sample admin `9000000001` does **not** exist (or is switched off).
+- [ ] First admin created with `scripts/setup/create-admin.ts`; password changed; two-step login on. The sample admin `9000000001` does **not** exist (or is switched off).
 - [ ] Razorpay **live** keys and webhook set; one real ₹1–₹10 order paid and refunded.
 - [ ] Shiprocket API user, pickup location and webhook set; one test shipment booked and cancelled.
 - [ ] Login OTP SMS arrives on two networks (e.g. Jio and Airtel).

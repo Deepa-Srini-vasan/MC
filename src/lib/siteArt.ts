@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 /**
- * Store-wide pictures that replace small drawings (client artwork, see docs/image-prompts.md).
+ * Store-wide pictures that replace small drawings (client artwork, see docs/art-prompts/image-prompts.md).
  * The root layout lists the ones whose file is present in <html data-art="...">; CSS in globals.css
  * then shows the picture and hides the old drawing. Missing files are never requested.
  */

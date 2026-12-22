@@ -6,6 +6,8 @@ import { pageGuard } from "../../guard";
 import { BooksNav } from "../BooksNav";
 import { ActionForm } from "../../products/ActionForm";
 import { saveAccount } from "../../../booksActions";
+import { DeleteButton } from "../../DeleteButton";
+import { deleteLedgerAccount } from "../../../deleteActions";
 
 export const metadata = { title: "Chart of accounts" };
 
@@ -48,6 +50,7 @@ export default async function Accounts() {
                           <button className="btn-primary justify-self-start">Save</button>
                         </ActionForm>
                       )}
+                      {!a.systemKey && <DeleteButton action={deleteLedgerAccount} id={a.id} label="Delete account" className="mt-3" confirm={`Delete the account “${a.name}”? This can't be undone.`} hint="Only an account with no entries and no opening balance can be deleted (admin only)." />}
                     </details>
                   </td>
                   <td className="whitespace-nowrap p-2.5 text-right tnum">{side(a.openingPaise)}</td>

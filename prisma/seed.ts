@@ -177,10 +177,10 @@ async function main() {
       { variantId: noodles.id, tier: "RETAILER", pricePaise: 11200 },
     ],
   });
-  const buyer = await db.user.upsert({ where: { phone: "9000000101" }, update: {}, create: { phone: "9000000101", name: "Karthik (test)" } });
+  const buyer = await db.user.upsert({ where: { phone: "9000000101" }, update: {}, create: { phone: "9000000101", name: "Priya (test)" } });
   await db.businessAccount.create({
     data: {
-      userId: buyer.id, businessName: "Sri Murugan Traders (test)", contactName: "Karthik", email: "orders@example.com",
+      userId: buyer.id, businessName: "Sri Murugan Traders (test)", contactName: "Priya", email: "orders@example.com",
       gstin: gst("33", "AAAFS1234K"), tier: "DISTRIBUTOR", status: "APPROVED", approvedAt: new Date(), approvedBy: "seed",
       line1: "14 Market Street", city: "Erode", state: "Tamil Nadu", pincode: "638001", creditLimitPaise: 20000000, creditDays: 30,
     },

@@ -12,12 +12,12 @@
  *   the page it names (this site only), reusing an open tab when there is one.
  * Bump VERSION to drop old caches after changing this file.
  */
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL = `mc-shell-${VERSION}`;
 const PAGES = `mc-pages-${VERSION}`;
 const ASSETS = `mc-assets-${VERSION}`;
 const OFFLINE_URL = "/offline";
-const SHELL_FILES = [OFFLINE_URL, "/manifest.webmanifest", "/icons/icon-192.png", "/brand/millets-club-emblem.png", "/world/princess-dreaming.webp"];
+const SHELL_FILES = [OFFLINE_URL, "/manifest.webmanifest", "/icons/icon-192.png", "/brand/nutri-foodzee-logo.webp", "/world/princess-dreaming.webp"];
 
 const PRIVATE = [
   "/api", "/admin", "/checkout", "/account", "/pay", "/order", "/login", "/b2b", "/invoice", "/cart",

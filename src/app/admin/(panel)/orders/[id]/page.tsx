@@ -294,6 +294,10 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <h2 className="font-bold">Update status</h2>
             {next.length === 0 && <p className="text-sm text-ink-soft">This order is closed.</p>}
             {next.length > 0 && !canWorkOrders(me.role) && <p className="text-sm text-ink-soft">{NO_ORDER_WORK}</p>}
+            {/* The last thing that happened was a failed courier booking: say so here, next to the button, not only in the history. */}
+            {next.includes("SHIPPED") && o.events[0]?.note?.startsWith("Could not ship:") && (
+              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{o.events[0].note}</p>
+            )}
             {next.includes("SHIPPED") && ewayMissing && (
               <p className="rounded-lg bg-grain-50 px-3 py-2 text-xs text-grain-700">Add the e-way bill number in the Business order panel to enable shipping.</p>
             )}

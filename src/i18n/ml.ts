@@ -26,6 +26,8 @@ import recs from "./ml/recs";
 import privacy from "./ml/privacy";
 import faq from "./ml/faq";
 import chat from "./ml/chat";
+import game from "./ml/game";
+import story from "./ml/story";
 
 export const ml: Dict = {
   common,
@@ -51,6 +53,8 @@ export const ml: Dict = {
   privacy,
   faq,
   chat,
+  game,
+  story,
 };
 
 

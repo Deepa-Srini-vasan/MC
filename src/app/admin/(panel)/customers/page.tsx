@@ -3,6 +3,8 @@ import { rupees } from "@/lib/money";
 import { pageGuard } from "../guard";
 import { TierBadge } from "@/components/TierBadge";
 import { CUSTOMER_FILTERS, CUSTOMER_SORTS, findCustomers, readCustomerQuery, type CustomerFilter } from "./query";
+import { RowActions } from "../RowActions";
+import { unblockCustomer } from "../../switchActions";
 
 export const metadata = { title: "Customers" };
 
@@ -67,7 +69,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead className="border-b border-line text-left text-xs uppercase text-ink-soft">
-            <tr><th className="px-4 py-3">Customer</th><th>Phone</th><th>Joined</th><th className="text-right">Orders</th><th className="text-right">Lifetime value</th><th className="pl-4">Last order</th><th className="px-4 text-right">Points</th></tr>
+            <tr><th className="px-4 py-3">Customer</th><th>Phone</th><th>Joined</th><th className="text-right">Orders</th><th className="text-right">Lifetime value</th><th className="pl-4">Last order</th><th className="px-4 text-right">Points</th><th scope="col" className="row-actions px-4">Actions</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {users.map((u) => (
@@ -86,9 +88,14 @@ export default async function Customers({ searchParams }: { searchParams: Promis
                 <td className="tnum text-right">{rupees(u.ltvPaise)}</td>
                 <td className="pl-4">{u.lastOrderAt ? u.lastOrderAt.toLocaleDateString("en-IN") : "—"}</td>
                 <td className="tnum px-4 text-right">{u.points}</td>
+                <td className="row-actions px-4"><RowActions label={`customer ${u.name ?? u.id}`} view={`/admin/customers/${u.id}`}
+                  toggle={u.blocked ? { action: unblockCustomer, id: u.id, on: false, onLabel: "Unblock" } : undefined}>
+                  {/* Blocking needs a written reason, so it opens the form on the customer's page. */}
+                  {!u.blocked && !u.deletedAt && <a href={`/admin/customers/${u.id}#block`} className="btn-ghost h-8 whitespace-nowrap !px-3 text-xs text-red-700" aria-label={`Block customer ${u.name ?? u.id}`}>Block…</a>}
+                </RowActions></td>
               </tr>
             ))}
-            {users.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-ink-soft">{q || filter !== "all" ? "No customers match these filters." : "No customers yet."}</td></tr>}
+            {users.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-ink-soft">{q || filter !== "all" ? "No customers match these filters." : "No customers yet."}</td></tr>}
           </tbody>
         </table>
       </div>

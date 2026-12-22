@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
@@ -6,6 +5,7 @@ import { currentUser } from "@/lib/auth";
 import { INDIAN_STATES } from "@/lib/shipping";
 import { AddressCard } from "./AddressCard";
 import { AddressForm } from "./AddressForm";
+import { AccountHeading } from "../AccountHeading";
 import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -20,12 +20,9 @@ export default async function AddressesPage() {
   const t = await getT();
   const addresses = await db.address.findMany({ where: { userId: user.id }, orderBy: [{ isDefault: "desc" }, { name: "asc" }] });
   return (
-    <div className="wrap grid max-w-3xl gap-6 py-10">
-      <div>
-        <Link href="/account" className="text-sm font-semibold text-ink-soft hover:underline">← {t("account.backToAccount")}</Link>
-        <h1 className="text-3xl font-bold">{t("account.meta.addresses")}</h1>
-        <p className="text-ink-soft">{t("account.addresses.intro")}</p>
-      </div>
+    <>
+      <AccountHeading icon="addresses" title={t("account.meta.addresses")} sub={t("account.addresses.intro")} />
+      <div className="acct-panel acct-cards grid min-w-0 gap-6">
       {addresses.length > 0 ? (
         <ul className="grid gap-4">
           {addresses.map((a) => <AddressCard key={a.id} address={{ ...a, line2: a.line2 ?? "" }} states={INDIAN_STATES} />)}
@@ -39,6 +36,7 @@ export default async function AddressesPage() {
           <AddressForm states={INDIAN_STATES} submitLabel={t("account.addresses.add")} />
         </section>
       )}
-    </div>
+      </div>
+    </>
   );
 }

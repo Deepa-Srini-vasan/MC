@@ -10,6 +10,7 @@ import { requireStaff } from "@/lib/auth";
 import { BoxBuilder } from "@/components/boxes/BoxBuilder";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 import { siteUrl } from "@/lib/site";
+import { BUILD_A_BOX } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function BoxPage({ params, searchParams }: Props) {
+  if (!BUILD_A_BOX) notFound();
   const sp = await searchParams;
   const r = await load((await params).slug, sp.preview === "1");
   if (!r) notFound();

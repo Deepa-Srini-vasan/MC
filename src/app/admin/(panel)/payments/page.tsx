@@ -247,7 +247,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             <tbody className="tnum divide-y divide-line">
               {d.unsettled.map((p) => (
                 <tr key={p.id}>
-                  <td className="px-5 py-2">{fmtDate(p.capturedAt)}</td>
+                  <td className="whitespace-nowrap px-5 py-2">{fmtDate(p.capturedAt)}</td>
                   <td className="font-mono text-xs">{p.paymentId}{p.kind === "REFUND" && <span className="pill ml-1 bg-red-50 font-sans text-red-700">Refund</span>}{p.gateway === "TEST" && <span className="pill ml-1 bg-grain-100 font-sans text-grain-700">Test</span>}</td>
                   <td>{p.order ? <Link href={`/admin/orders/${p.order.id}`} className="text-leaf-700 underline">{p.order.number}</Link> : "—"}</td>
                   <td className="text-right">{r2(p.amountPaise)}</td>
@@ -275,7 +275,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                   <tr key={o.id}>
                     <td className="px-5 py-2"><Link href={`/admin/orders/${o.id}`} className="font-semibold text-leaf-700 underline">{o.number}</Link><span className="block font-sans text-xs text-ink-faint">{o.shipName}</span></td>
                     <td className="text-xs">{o.courier ?? "—"}{o.awb ? <span className="block font-mono">{o.awb}</span> : null}</td>
-                    <td>{fmtDate(o.since)}</td>
+                    <td className="whitespace-nowrap">{fmtDate(o.since)}</td>
                     <td className="text-right">{r2(o.totalPaise - o.amountPaidPaise)}{o.amountPaidPaise > 0 && <span className="block font-sans text-xs text-ink-faint">of {r2(o.totalPaise)} (advance paid)</span>}</td>
                     <td className={`px-5 text-right ${o.age > 10 ? "font-semibold text-red-700" : ""}`}>{ageText(o.age)}</td>
                   </tr>

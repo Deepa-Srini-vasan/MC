@@ -47,7 +47,7 @@ export async function POST(req: Request) {
   const variants = await db.variant.findMany({
     where: { id: { in: [...wanted.keys()] } },
     select: {
-      id: true, isActive: true, product: { select: { isActive: true, publishAt: true, unpublishAt: true } },
+      id: true, isActive: true, product: { select: { isActive: true, publishAt: true, unpublishAt: true, category: { select: { isActive: true, parent: { select: { isActive: true } } } } } },
       batches: { where: { expiryDate: { gt: now }, qtyOnHand: { gt: 0 }, recalledAt: null }, select: { qtyOnHand: true } },
     },
   });

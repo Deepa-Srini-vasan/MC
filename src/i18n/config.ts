@@ -42,7 +42,7 @@ export const LOCALE_SHORT: Record<Locale, string> = { en: "EN", ta: "த", hi: "
  */
 export const STOREFRONT_SEGMENTS = new Set([
   "", "account", "b2b", "boxes", "business", "c", "cart", "checkout", "compare", "faq", "gift-cards", "login", "offline",
-  "order", "p", "pages", "pay", "policies", "privacy-request", "recipes", "search", "subscribe", "track", "unsubscribe",
+  "order", "p", "pages", "pay", "play", "policies", "privacy-request", "recipes", "search", "story", "subscribe", "track", "unsubscribe",
 ]);
 
 /** Splits "/ta/p/x" into { locale: "ta", path: "/p/x" }. Unprefixed paths give locale null. */

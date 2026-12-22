@@ -7,6 +7,7 @@ import { ActionForm } from "../products/ActionForm";
 import { Icon } from "../icons";
 import { toggleBundle, deleteBundle } from "../../bundleActions";
 import { bundleStatus, nice } from "./data";
+import { BUILD_A_BOX } from "@/lib/features";
 
 export const metadata = { title: "Build-a-box" };
 
@@ -26,6 +27,11 @@ export default async function Bundles({ searchParams }: { searchParams: Promise<
         </div>
         <Link href="/admin/bundles/new" className="btn-primary">New box</Link>
       </div>
+      {!BUILD_A_BOX && (
+        <p className="rounded-xl bg-grain-50 px-4 py-3 text-sm text-grain-700">
+          Build a box is <b>switched off on the store</b>: customers don&apos;t see it in the menu and the box pages are hidden. Your boxes are kept here; ask your developer to switch the feature back on (BUILD_A_BOX in src/lib/features.ts).
+        </p>
+      )}
       {deleted && <p role="status" className="text-sm text-leaf-700">Box deleted.</p>}
 
       <section className="card grid grid-cols-3 gap-4 p-5" aria-label="All boxes">

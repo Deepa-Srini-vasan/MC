@@ -17,6 +17,8 @@ const footer: NS<"footer"> = {
     recipes: "मिलेट रेसिपी",
     giftCards: "गिफ़्ट कार्ड",
     wholesale: "थोक और बल्क ऑर्डर",
+    play: "मिलेट हार्वेस्ट गेम",
+    story: "मिलेट कहानी की किताब",
   },
   help: {
     title: "मदद",

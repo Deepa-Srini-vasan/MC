@@ -6,6 +6,7 @@ import { readSession } from "@/lib/auth";
 import { rupees } from "@/lib/money";
 import { FREQUENCIES, SUB_STATUS_LABEL } from "@/lib/subscriptions";
 import { manageSubscription, updateSubscriptionItem } from "./actions";
+import { AccountHeading } from "../AccountHeading";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 import { localizeProducts } from "@/lib/translate";
@@ -42,11 +43,9 @@ export default async function MySubscriptions() {
   );
   const freqLabel = (d: number) => t.dyn(`account.subs.freq.d${d}`, undefined, t("account.subs.everyDays", { count: d }));
   return (
-    <div className="wrap grid max-w-3xl gap-6 py-10">
-      <div>
-        <Link href="/account" className="text-sm text-ink-soft hover:underline">← {t("account.backToAccount")}</Link>
-        <h1 className="text-3xl font-bold">{t("account.meta.subscriptions")}</h1>
-      </div>
+    <>
+      <AccountHeading icon="subscriptions" title={t("account.meta.subscriptions")} />
+      <div className="acct-panel acct-cards grid min-w-0 gap-6">
       {subs.length === 0 && (
         <div className="card grid justify-items-start gap-3 p-6">
           <p>{t("account.subs.none")}</p>
@@ -145,6 +144,7 @@ export default async function MySubscriptions() {
           </section>
         );
       })}
-    </div>
+      </div>
+    </>
   );
 }

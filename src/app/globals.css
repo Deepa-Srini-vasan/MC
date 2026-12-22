@@ -67,7 +67,7 @@ html[data-locale="hi"] .theme-classic :is(h1, h2, h3) { overflow-wrap: anywhere;
 html[data-locale="ta"] .theme-classic .btn { overflow-wrap: anywhere; text-align: center; }
 
 /* Storefront theme: "organic" (Organic Biophilic, from the UI/UX Pro Max skill; full spec in
-   design-system/nutri-foodzee/MASTER.md). Forest green as the main colour, earth brown and millet gold
+   design/system/MASTER.md). Forest green as the main colour, earth brown and millet gold
    as accents, warm beige paper, Lora headings and Nunito Sans text. Rounded 16–24px shapes, soft natural
    shadows, leaf and wave details. Every text colour below passes WCAG 4.5:1 on paper and on white. */
 .theme-organic {
@@ -329,6 +329,30 @@ html[data-locale="ta"] .theme-organic .btn { overflow-wrap: anywhere; text-align
   .theme-admin .page-frame table thead tr:first-child th:first-child { border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
   .theme-admin .page-frame table thead tr:first-child th:last-child { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
   .theme-admin .page-frame table tbody tr:hover > td { background: #f8fcf3; }
+  /* Every column gets breathing room on both sides, so a heading sits exactly over its column and
+     neighbouring columns never touch. A padding class on a cell (px-4 on the first column) still wins. */
+  :where(.theme-admin .page-frame) :where(th, td) { padding-left: .75rem; padding-right: .75rem; }
+  /* Same top and bottom room in every cell, so in a top-aligned row all first lines sit level. */
+  :where(.theme-admin .page-frame) :where(td) { padding-top: .625rem; padding-bottom: .625rem; }
+  :where(.theme-admin .page-frame) :where(thead th) { white-space: nowrap; vertical-align: middle; }
+  /* Short values never break across lines: amounts, counts, codes, order numbers, status pills.
+     Long text (names, notes) takes the squeeze instead. A whitespace-normal class still wins. */
+  :where(.theme-admin .page-frame) :where(td.tnum, td.text-right, td.font-mono, td.whitespace-nowrap) { white-space: nowrap; }
+  :where(.theme-admin .page-frame) :where(td) :where(a[href^="/admin/orders/"], .pill, .font-mono) { white-space: nowrap; }
+  /* A table wider than its card scrolls sideways; a soft shadow on the cut edge shows there is more. */
+  .theme-admin .page-frame .overflow-x-auto:has(> table) {
+    background:
+      linear-gradient(to right, #fffdf9 30%, rgb(255 253 249 / 0)) left / 32px 100% no-repeat local,
+      linear-gradient(to left, #fffdf9 30%, rgb(255 253 249 / 0)) right / 32px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(27 90 10 / .16), transparent) left / 12px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(27 90 10 / .16), transparent) right / 12px 100% no-repeat scroll,
+      #fffdf9;
+  }
+  /* The Actions column (RowActions.tsx) stays pinned to the right edge while a wide table scrolls. */
+  .theme-admin .page-frame :is(th, td).row-actions { position: sticky; right: 0; z-index: 1; text-align: right; }
+  .theme-admin .page-frame td.row-actions { background: #fffdf9; box-shadow: -10px 0 12px -12px rgb(27 90 10 / .35); }
+  .theme-admin .page-frame thead th.row-actions { box-shadow: -10px 0 12px -12px rgb(27 90 10 / .35); }
+  .theme-admin .page-frame table tbody tr:hover > td.row-actions { background: #f8fcf3; }
   /* Glossy rounded icon square used on tiles and lists */
   .clay {
     @apply grid place-items-center rounded-2xl;
@@ -484,6 +508,8 @@ html[data-art~="eye"] .art-eye { display: inline-block; background-image: url("/
 html[data-art~="eye"] .art-off-eye { display: none; }
 html[data-art~="chat"] .art-chat { display: inline-block; background-image: url("/brand/icons/ui-chat.webp"); }
 html[data-art~="chat"] .art-off-chat { display: none; }
+/* With the client's chat picture, the picture is the button: no circle, ring or shadow behind it. */
+html[data-art~="chat"] .chat-launcher { background: transparent; box-shadow: none; border-radius: 1rem; filter: drop-shadow(0 6px 10px rgb(27 52 16 / .28)); }
 html[data-art~="hills"] .art-hills { display: block; background: url("/brand/deco-hills.webp") center bottom / 100% 100% no-repeat; }
 html[data-art~="hills"] .art-off-hills { display: none; }
 html[data-art~="eyebrow"] .theme-organic .eyebrow::before { width: 20px; height: 20px; background: url("/brand/icons/deco-eyebrow-leaf.webp") center / contain no-repeat; }
@@ -491,3 +517,49 @@ html[data-art~="underline"] .theme-organic .rule { width: 132px; height: 35px; m
 
 /* A section label with its own icon (home page) drops the default leaf mark. */
 .theme-organic .eyebrow.has-icon::before { display: none; }
+
+/* My account: the soft white panels shared by the side menu (layout) and the sections. */
+.acct-panel { border-radius: 22px; background: #fff; padding: 1.25rem; box-shadow: 0 10px 22px -14px rgba(40,32,20,.35), 0 2px 0 rgba(40,32,20,.05); }
+@media (min-width: 640px) { .acct-panel { padding: 1.5rem; } }
+.acct-h2 { display: flex; align-items: center; gap: .5rem; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; }
+/* My account: page heading row, and cards from shared components given the same soft look. */
+.acct-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.acct-cards .card { border-radius: 22px; border: 0; box-shadow: 0 10px 22px -14px rgba(40,32,20,.35), 0 2px 0 rgba(40,32,20,.05); }
+@media (min-width: 640px) { .acct-cards > .card, .acct-cards > * > .card { padding: 1.5rem; } }
+/* Cards inside an account panel sit flat with a thin line, so boxes don't stack shadows. */
+.acct-panel.acct-cards .card { box-shadow: none; border: 1px solid #ece6da; border-radius: 18px; }
+
+/* ---------- "Build your millet world" game (/play) ---------- */
+@keyframes nfzReady { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(255 226 122 / 0); } 50% { transform: scale(1.06); box-shadow: 0 0 14px 4px rgb(255 226 122 / .8); } }
+@keyframes nfzPop { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px); } }
+@media (prefers-reduced-motion: reduce) { [class*="animate-[nfz"] { animation: none !important; } }
+
+/* ---- Story book (/story): matte paper, cloth cover and printed pictures ---- */
+/* Fine paper grain and long fibres, generated (not a picture): keeps the pages looking like uncoated paper. */
+.nfz-paper {
+  background-color: #f2ead9;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .25  0 0 0 0 .16  0 0 0 .15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .22  0 0 0 .1 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
+    radial-gradient(ellipse at 50% 45%, rgba(255, 252, 244, 0.55), rgba(255, 252, 244, 0) 70%);
+}
+/* Linen book cloth for the cover board. */
+.nfz-cloth {
+  background-color: #5d3b25;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    repeating-linear-gradient(0deg, rgba(255, 235, 210, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #6a4329, #4f311e);
+}
+/* Pictures look printed on the page: slightly softer colour, with the paper grain showing through. */
+.nfz-print { filter: saturate(0.88) contrast(0.93) brightness(1.02) sepia(0.06); }
+.nfz-print-grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .24  0 0 0 0 .16  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+/* The stacked edges of the pages beside the open book. */
+.nfz-page-edges {
+  background-color: #e9dfc9;
+  background-image: repeating-linear-gradient(var(--edge-dir, 90deg), rgba(120, 95, 60, 0.28) 0 1px, rgba(255, 250, 238, 0.6) 1px 2px, transparent 2px 3px);
+}

@@ -8,6 +8,7 @@ import { useCart } from "./cart";
 import { useT } from "@/i18n/client";
 import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
 import { categoryIcon, UI_ICONS } from "@/lib/categoryIcons";
+import { BUILD_A_BOX } from "@/lib/features";
 
 const ICON = "relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition-colors hover:bg-leaf-50 hover:text-leaf-800";
 
@@ -106,7 +107,7 @@ export function MobileMenu({ categories, account }: { categories: { slug: string
               <li><Link href="/c/all?offer=1" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-line px-1 py-2 font-medium text-[#b3261e]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={categoryIcon("offers")!} alt="" className="h-9 w-11 shrink-0 rounded-lg bg-[#fdf6e9] object-contain" />{t("header.offers")}</Link></li>
-              <li><Link href="/boxes" onClick={() => setOpen(false)} className="block border-b border-line px-1 py-3 font-medium hover:text-leaf-700">{t("header.buildBox")}</Link></li>
+              {BUILD_A_BOX && <li><Link href="/boxes" onClick={() => setOpen(false)} className="block border-b border-line px-1 py-3 font-medium hover:text-leaf-700">{t("header.buildBox")}</Link></li>}
               <li><Link href="/recipes" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-line px-1 py-2 font-medium hover:text-leaf-700">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={categoryIcon("recipes")!} alt="" className="h-9 w-11 shrink-0 rounded-lg bg-[#fdf6e9] object-contain" />{t("header.recipesStories")}</Link></li>

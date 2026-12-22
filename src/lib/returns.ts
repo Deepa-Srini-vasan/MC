@@ -420,8 +420,9 @@ const RETURN_MESSAGES: Record<string, (r: { number: string; orderNumber: string 
   PICKUP_SCHEDULED: (r, x) => `A courier will pick up the items for ${r.number}${x ? ` (${x})` : ""}. Please keep them packed and ready.`,
   PICKED_UP: (r) => `The items for ${r.number} have been picked up. We'll update you once they reach us.`,
   RECEIVED: (r) => `We've received the items for ${r.number} and are checking them.`,
-  REFUNDED: (r, x) => `Your refund for ${r.number} is done${x ? `: ${x}` : ""}. Bank refunds can take 5–7 working days to show.`,
-  REPLACED: (r, x) => `Your replacement for ${r.number} is on its way${x ? ` as order ${x}` : ""}. Track it at ${siteUrl()}/track`,
+  // Points and store wallet refunds are instant; only money back to a bank, card or UPI takes days to show.
+  REFUNDED: (r, x) => `Your refund for ${r.number} is done${x ? `: ${x}` : ""}.${x && /club points|wallet/i.test(x) ? "" : " Bank refunds can take 5–7 working days to show."}`,
+  REPLACED: (r, x) => `Your replacement for ${r.number} is on its way${x ? ` as order ${x}` : ""}. Track it at ${siteUrl()}/track${x ? `?number=${encodeURIComponent(x)}` : ""}`,
   CLOSED: (r, x) => `Request ${r.number} is now closed.${x ? ` ${x}` : ""}`,
   CANCELLED: (r) => `You cancelled request ${r.number}. Nothing more is needed from you.`,
 };

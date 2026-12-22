@@ -6,7 +6,7 @@ export type { PincodePlace } from "./pincodeDirectoryParse";
 
 /**
  * City, state and area suggestions for a pincode, to pre-fill address forms. Uses the India Post
- * directory loaded into PincodeArea (scripts/import-pincodes.ts); a pincode that isn't in it falls back
+ * directory loaded into PincodeArea (scripts/database/import-pincodes.ts); a pincode that isn't in it falls back
  * to the best guess from its first digits (src/lib/pincodeRegion.ts: state, and the city for big metros).
  * No network call to any outside service. Always a suggestion: the customer can change every field.
  */

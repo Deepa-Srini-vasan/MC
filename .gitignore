@@ -46,9 +46,13 @@ prisma/*.db-journal
 # customer uploads (development)
 /uploads
 
-# database backups (scripts/backup-db.sh)
+# database backups (scripts/database/backup-db.sh)
 /backups
 
 # in-app updater: built packages (never commit) and signing keys
 /release-packages/
 *.nfz
+
+# local test logins (never commit)
+/local-test-login.txt
+

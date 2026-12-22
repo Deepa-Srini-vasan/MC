@@ -8,6 +8,8 @@ import {
 } from "@/lib/purchasing";
 import { deleteSupplierPayment, recordSupplierPayment, setSupplierActive } from "../../../purchasingActions";
 import { pageGuard } from "../../guard";
+import { DeleteButton } from "../../DeleteButton";
+import { deleteSupplier } from "../../../deleteActions";
 import { ActionForm, ConfirmSubmit } from "../ActionForm";
 
 export const metadata = { title: "Supplier" };
@@ -53,6 +55,7 @@ export default async function SupplierDetail({ params }: { params: Promise<{ id:
               ? <ConfirmSubmit label="Deactivate" confirmText={`Deactivate ${s.name}? You won't be able to raise new purchase orders to them. Existing orders and payments are kept.`} />
               : <button className="btn-ghost">Reactivate</button>}
           </form>
+          <DeleteButton action={deleteSupplier} id={s.id} confirm={`Delete the supplier ${s.name}? This can't be undone.`} />
         </div>
       </div>
 

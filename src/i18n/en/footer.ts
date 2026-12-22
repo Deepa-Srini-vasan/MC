@@ -15,6 +15,8 @@ const footer = {
     recipes: "Millet recipes",
     giftCards: "Gift cards",
     wholesale: "Wholesale & bulk orders",
+    play: "Millet harvest game",
+    story: "Millet story book",
   },
   help: {
     title: "Help",
