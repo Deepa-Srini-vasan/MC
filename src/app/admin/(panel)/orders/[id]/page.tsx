@@ -32,6 +32,7 @@ import { shipsFromLabel } from "@/lib/inventory/warehouseRules";
 import { gatewayRefundPlan } from "@/lib/payments/gatewayRefunds";
 import { isShortDated, daysLeft } from "@/lib/catalog/shelfLifeRules";
 import { MANUAL_COURIERS } from "@/lib/shipping/courier/manualCouriers";
+import { courierBookingAvailable } from "@/lib/shipping/courier";
 import { paymentStatusLabel } from "@/lib/orders/paymentStatus";
 
 export default async function OrderDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -69,6 +70,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
       !((o.paymentMethod === "BANK_TRANSFER" || o.paymentMethod === "ADVANCE") && o.status === "PENDING_PAYMENT" && s === "CONFIRMED"),
   );
   const ewayMissing = o.needsEwayBill && !o.ewayBillNo;
+  const canBookCourier = courierBookingAvailable();
   const canRefund = refundable(o);
   const gwPlan = canRefund > 0 ? await gatewayRefundPlan(o) : null;
   const gwRefund = gwPlan && !("error" in gwPlan) ? gwPlan : null;
@@ -311,10 +313,14 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                 )}
                 {s === "SHIPPED" && o.deliveryMode !== "LOCAL" && (
                   <div className="grid grid-cols-2 gap-2">
-                    <input name="courier" className="input" placeholder="Courier (optional)" aria-label="Courier" list="manual-couriers" />
-                    <input name="awb" className="input" placeholder="AWB (optional)" aria-label="AWB number" />
+                    <input name="courier" className="input" placeholder={canBookCourier ? "Courier (optional)" : "Courier"} aria-label="Courier" list="manual-couriers" required={!canBookCourier} />
+                    <input name="awb" className="input" placeholder={canBookCourier ? "AWB (optional)" : "AWB / tracking number"} aria-label="AWB number" required={!canBookCourier} />
                     <datalist id="manual-couriers">{MANUAL_COURIERS.map((c) => <option key={c.name} value={c.name} />)}</datalist>
-                    <p className="col-span-2 text-xs text-ink-faint">Booked with The Professional Couriers (TPC) or another courier without an integration? Enter the courier and consignment number: the customer gets the number and a link to the courier&apos;s tracking page. Leave both blank to book through the courier integration.</p>
+                    <p className="col-span-2 text-xs text-ink-faint">
+                      {canBookCourier
+                        ? <>Booked with The Professional Couriers (TPC) or another courier without an integration? Enter the courier and consignment number: the customer gets the number and a link to the courier&apos;s tracking page. Leave both blank to book through the courier integration.</>
+                        : <>Courier booking isn&apos;t connected yet, so book the parcel with your courier and enter the courier name and AWB here. The customer gets the number and a link to the courier&apos;s tracking page.</>}
+                    </p>
                   </div>
                 )}
                 {s === "CANCELLED" && (

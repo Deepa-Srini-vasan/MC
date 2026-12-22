@@ -1,3 +1,4 @@
+import { courierBookingAvailable } from "@/lib/shipping/courier";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/core/db";
@@ -44,6 +45,7 @@ export default async function ReturnDetail({ params }: { params: Promise<{ id: s
   const canRefund = canResolve || (s === "REPLACED" && r.type === "EXCHANGE" && limit.max > 0);
   const canReplace = canResolve && r.type !== "RETURN";
   const suggestedNoPickup = suggestNoPickup(r.reason, limit.max);
+  const canBookCourier = courierBookingAvailable();
   const prefill = r.resolution === "POINTS" ? limit.max : Math.min(limit.max, orderLeft);
   const defaultMethod = r.resolution === "POINTS" ? "POINTS" : o.paymentMethod === "WALLET" || r.resolution === "WALLET" ? "WALLET" : o.paymentMethod === "COD" ? "UPI" : "SOURCE";
 
@@ -151,8 +153,8 @@ export default async function ReturnDetail({ params }: { params: Promise<{ id: s
                   <input type="hidden" name="id" value={r.id} />
                   <fieldset className="grid gap-2 text-sm">
                     <legend className="label">Pickup</legend>
-                    <label className="flex items-start gap-2"><input type="radio" name="pickup" value="book" defaultChecked={!suggestedNoPickup} className="mt-0.5" /> Book a reverse pickup with the courier now</label>
-                    <label className="flex items-start gap-2"><input type="radio" name="pickup" value="manual" className="mt-0.5" /> Pickup already arranged (enter courier and AWB)</label>
+                    <label className={`flex items-start gap-2 ${canBookCourier ? "" : "text-ink-faint"}`}><input type="radio" name="pickup" value="book" defaultChecked={canBookCourier && !suggestedNoPickup} disabled={!canBookCourier} className="mt-0.5" /> Book a reverse pickup with the courier now{!canBookCourier && " (courier booking isn't connected yet)"}</label>
+                    <label className="flex items-start gap-2"><input type="radio" name="pickup" value="manual" defaultChecked={!canBookCourier && !suggestedNoPickup} className="mt-0.5" /> Pickup already arranged (enter courier and AWB)</label>
                     <label className="flex items-start gap-2"><input type="radio" name="pickup" value="none" defaultChecked={suggestedNoPickup} className="mt-0.5" /> No pickup: customer keeps / throws away the item</label>
                     {suggestedNoPickup && <p className="rounded-lg bg-grain-50 px-3 py-2 text-xs text-grain-700">Suggested: no pickup ({r.reason === "MISSING_ITEM" ? "nothing to collect" : `damaged/expired food under ${rupees(NO_PICKUP_BELOW_PAISE)}`}).</p>}
                   </fieldset>

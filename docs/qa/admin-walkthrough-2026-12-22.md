@@ -82,3 +82,40 @@ Tested in the browser as a real store admin would use it, signed in as the local
 3. **F7 / F8 / F9:** one guided "Add product" flow covering details, pack size and price, photo and opening stock, saved as hidden until it's complete. Add a search to Inventory.
 4. **F3, F4, F5, F11, F13:** small changes with a big daily effect (columns, success messages, call buttons, delete confirmations, scanner focus).
 5. The wording fixes in section 3, and the tour fix (F14).
+
+---
+
+## Re-test after the fixes (22 Dec 2026, afternoon)
+
+Done on `main` after PRs #2 and #3 were merged, on local test data that was restored afterwards.
+
+**Still good**
+- All 74 admin pages checked (menu pages plus one detail page of each kind) open with no errors, each in under 0.07 s.
+- B1, B2, B4, B5 and the COD messages work as fixed:
+  - a price above MRP shows a message, and a valid pack size saves with "Pack size added.";
+  - wrong settings are refused, and a correct save shows "Saved 1 change.";
+  - no raw payment codes appear anywhere;
+  - the COD warning goes away once COD is turned on.
+- Daily jobs work end to end:
+  - a phone order (NFZ-100057, COD, ₹408) was created, then packed by scan (the wrong item was refused), shipped with a hand-entered AWB and delivered, at which point COD turned to "Paid";
+  - return RET-10002 was approved with no pickup and refunded with a UTR, creating credit note CN/2026-27/0004.
+- Dates show India time.
+
+**New small findings** (all fixed on branch `admin-retest-fixes`, see below)
+- **Leftover number codes in three settings hints:** Guest checkout, Partial COD and Courier choice are menus now, but their hints still say "1 lets…", "0 = never…". Also, "Risk score that needs an advance" refers to "partial COD set to 1".
+- **Failed attempts saved in order history:** after "Mark as shipped" with no AWB, the error is also saved in the history as a "Packed · Could not ship…" line.
+- **Returns list shows raw payment codes:** the list shows "ONLINE" / "COD" instead of words.
+- **Pickup default doesn't fit an unconnected courier:** the return approval form selects "Book a reverse pickup with the courier now" by default, even though no courier is connected.
+
+**Still open from the first pass (not part of the fixes)**
+- ~~F13: the packing scan box loses focus after an order loads.~~ Fixed on `admin-retest-fixes`.
+- Phone orders don't offer the customer's past addresses.
+- History shows staff phone numbers instead of names, and return history has duplicate lines.
+- Tables need sideways scrolling on a phone (the orders list is about 3 screens wide).
+
+**Fixed on branch `admin-retest-fixes`**
+- The Guest checkout, Partial COD, Courier choice and COD risk-score hints use the menu words instead of number codes.
+- When courier booking isn't connected, the ship form asks for the courier and AWB (both required) and says why. Shipping with them blank can no longer save a failed attempt in the order history.
+- The returns list shows "Online" / "Cash on delivery".
+- When courier booking isn't connected, "Book a reverse pickup" is greyed out with the reason, and "Pickup already arranged" is selected instead.
+- The packing scan box gets the cursor back after an order loads or is packed.

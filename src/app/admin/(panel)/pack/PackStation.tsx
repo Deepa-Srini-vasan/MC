@@ -45,6 +45,11 @@ export function PackStation() {
     focus();
     setCameraSupported("BarcodeDetector" in window && !!navigator.mediaDevices?.getUserMedia);
   }, []);
+  // The scan box is disabled while a lookup or save runs, which drops the cursor; put it back once it's done,
+  // so a barcode scanner's next scan lands in the box.
+  useEffect(() => {
+    if (!pending) focus();
+  }, [pending]);
 
   const total = order?.lines.reduce((s, l) => s + l.qty, 0) ?? 0;
   const done = order ? order.lines.reduce((s, l) => s + Math.min(counts[l.sku] ?? 0, l.qty), 0) : 0;

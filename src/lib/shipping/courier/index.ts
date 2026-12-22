@@ -8,6 +8,11 @@ export * from "@/lib/shipping/courier/types";
 
 const testAllowed = () => process.env.NODE_ENV !== "production";
 
+/** Whether "book through the courier integration" can work at all (else staff must enter courier + AWB by hand). */
+export function courierBookingAvailable(): boolean {
+  return shiprocketConfigured() || testAllowed();
+}
+
 /** The provider used for new bookings: Shiprocket when its keys are set, else the TEST courier in development. */
 export function activeProvider(): CourierProvider {
   if (shiprocketConfigured()) return shiprocketProvider;
