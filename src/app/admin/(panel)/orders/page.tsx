@@ -9,6 +9,7 @@ import { bulkAddTag } from "../../orderTagActions";
 import { parseFilters, baseWhere, ordersWhere, ordersOrderBy, filterQuery, PAYMENT_METHOD_LABEL, CHANNEL_LABEL, SOURCE_LABEL, SORT_LABEL } from "./filters";
 import { SelectAll } from "./SelectAll";
 import { TagPills, PriorityMark } from "./TagPills";
+import { paymentStatusLabel } from "@/lib/orders/paymentStatus";
 
 export const metadata = { title: "Orders" };
 
@@ -167,7 +168,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
                 <td className="whitespace-nowrap">{o.createdAt.toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</td>
                 <td>{o.shipName}<span className="block text-xs text-ink-faint">{o.shipCity}, {o.shipPincode}</span></td>
                 <td className="tnum">{o._count.items}</td>
-                <td>{o.paymentMethod === "COD" ? "COD" : o.paymentMethod === "ONLINE" ? "Online" : PAYMENT_METHOD_LABEL[o.paymentMethod] ?? o.paymentMethod}<span className="block text-xs text-ink-faint">{o.paymentStatus}</span></td>
+                <td>{o.paymentMethod === "COD" ? "COD" : o.paymentMethod === "ONLINE" ? "Online" : PAYMENT_METHOD_LABEL[o.paymentMethod] ?? o.paymentMethod}<span className="block text-xs text-ink-faint">{paymentStatusLabel(o.paymentStatus)}</span></td>
                 <td className="text-xs">{SOURCE_LABEL[o.source] ?? o.source}</td>
                 <td><span className="pill bg-leaf-100 text-leaf-800">{ORDER_STATUS_LABEL[o.status]}</span></td>
                 <td className="tnum px-4 text-right font-semibold">{rupees(o.totalPaise)}</td>

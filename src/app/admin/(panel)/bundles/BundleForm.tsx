@@ -47,7 +47,7 @@ export function BundleForm({ initial, options }: { initial: BundleFormValues; op
           <div><label className="label" htmlFor={f("name")}>Name (shown to customers)</label><input id={f("name")} name="name" defaultValue={initial.name} required maxLength={80} className="input" placeholder="Snack box — any 5" /></div>
           <div>
             <label className="label" htmlFor={f("slug")}>Web address</label>
-            <div className="flex items-center gap-1 text-sm"><span className="text-ink-faint">/boxes/</span><input id={f("slug")} name="slug" defaultValue={initial.slug} maxLength={60} className="input" placeholder="made from the name" pattern="[a-z0-9-]*" /></div>
+            <div className="flex items-center gap-1 text-sm"><span className="text-ink-faint">/boxes/</span><input id={f("slug")} name="slug" defaultValue={initial.slug} maxLength={60} className="input" placeholder="made from the name" pattern="[a-z0-9\-]*" /></div>
           </div>
           <div className="sm:col-span-2"><label className="label" htmlFor={f("desc")}>Short description</label><textarea id={f("desc")} name="description" defaultValue={initial.description} maxLength={400} rows={2} className="input" placeholder="Mix any 5 snack packs for one box price." /></div>
           <div className="sm:col-span-2 grid gap-2">

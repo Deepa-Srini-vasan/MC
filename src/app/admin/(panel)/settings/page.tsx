@@ -1,5 +1,5 @@
 import { getSettings } from "@/lib/core/settings";
-import { saveSettings } from "../../actions";
+import { SettingsForm } from "./SettingsForm";
 import { pageGuard } from "../guard";
 
 export const metadata = { title: "Settings" };
@@ -15,7 +15,7 @@ export default async function Settings() {
     ["shippingSlabGrams", "Weight slab (grams)", "For delivery fees by weight: the shipping fee (or a location rule's fee) covers the first slab of this weight, packaging included."],
     ["shippingPerSlabPaise", "Extra per weight slab (₹)", "Added for each further slab or part of one. 0 = the same fee whatever the parcel weighs."],
     ["codFeePaise", "COD fee (₹)", "Added when the customer chooses cash on delivery."],
-    ["codMaxOrderPaise", "Max order value for COD (₹)", "Above this, only online payment is offered. 0 turns cash on delivery off."],
+    ["codMaxOrderPaise", "Max order value for COD (₹)", "Above this, only online payment is offered. Careful: 0 switches cash on delivery off for every order (unlike the minimum order, where 0 means no limit)."],
     ["prepaidDiscountPaise", "Discount for paying online (₹)", "Taken off orders paid fully online at checkout. COD shoppers see “save ₹X by paying online”. 0 turns it off."],
     ["partialCodMode", "Partial COD (0, 1 or 2)", "Ask for a small advance online on COD orders: 0 = never, 1 = only on risky orders, 2 = on every COD order."],
     ["partialCodAdvancePaise", "COD advance (₹)", "Paid online to confirm a COD order; the rest is collected on delivery."],
@@ -113,15 +113,7 @@ export default async function Settings() {
   return (
     <div className="grid max-w-6xl gap-5">
       <h1 className="page-title">Store settings</h1>
-      <form action={saveSettings} className="card grid gap-x-10 gap-y-4 p-6 xl:grid-cols-2">
-        {rows.map(([k, l, hint]) => (
-          <div key={k} className="grid gap-1 sm:grid-cols-[1fr_160px] sm:items-center">
-            <div><label htmlFor={k} className="font-semibold">{l}</label><p className="text-xs text-ink-soft">{hint}</p></div>
-            <input id={k} name={k} type="number" step="0.01" min={0} defaultValue={k.endsWith("Paise") ? s[k] / 100 : s[k]} className="input tnum" />
-          </div>
-        ))}
-        <button className="btn-primary justify-self-start xl:col-span-2">Save settings</button>
-      </form>
+      <SettingsForm rows={rows.map(([key, label, hint]) => ({ key, label, hint, value: key.endsWith("Paise") ? s[key] / 100 : s[key] }))} />
       <p className="text-sm text-ink-soft">Payment gateway, SMS, WhatsApp and courier keys are set in the server’s environment file, not here, so they never reach the browser.</p>
     </div>
   );

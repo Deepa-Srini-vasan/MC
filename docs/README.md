@@ -6,6 +6,7 @@
 | | `software-updates.md` | How updates are packaged and installed from Admin → Store → Software updates. |
 | `qa/` | `qa-checklist-a-z.xlsx` | The A–Z QA checklist: every feature, its status, and the open bugs. |
 | | `feature-audit-2026-12-12.md` | Feature audit against the original blueprint. |
+| | `admin-walkthrough-2026-12-22.md` | Difficulties found using the admin panel as a real admin, with a suggested fix order. |
 | `client/` | `client-questionnaire-2026-12-13.md`, `client-questionnaire-answers.xlsx` | The client's questionnaire and answers. |
 | `art-prompts/` | `image-prompts.md` | Every picture the site uses, with the prompt to make it. |
 | | `story-image-prompts.md` | Prompts for the story book pictures. |

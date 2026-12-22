@@ -1,7 +1,7 @@
 "use client";
 
 import { useServerForm } from "@/components/useServerForm";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Product } from "@prisma/client";
 import { saveProduct } from "../../../actions";
 import { toIstInput } from "@/lib/core/ist";
@@ -14,13 +14,17 @@ export function ProductForm({ categories, product }: { categories: { id: string;
   const p = product;
   const [goLive, setGoLive] = useState(toIstInput(p?.publishAt));
   const [hideOn, setHideOn] = useState(toIstInput(p?.unpublishAt));
+  // New products: fill the URL slug from the name until staff type in the slug box themselves.
+  const slugRef = useRef<HTMLInputElement>(null);
+  const [slugEdited, setSlugEdited] = useState(Boolean(p));
+  const slugify = (name: string) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
   const scheduleError = goLive && hideOn && hideOn <= goLive ? "“Hide on” must be after “Go live on”." : null;
   return (
     <form onSubmit={onSubmit} className="card grid gap-5 p-5">
       {p && <input type="hidden" name="id" value={p.id} />}
       <div className="grid gap-4 sm:grid-cols-2">
-        <F name="name" label="Product name"><input id="name" name="name" defaultValue={p?.name} className="input" required /></F>
-        <F name="slug" label="URL slug"><input id="slug" name="slug" defaultValue={p?.slug} className="input font-mono" required pattern="[a-z0-9-]+" /></F>
+        <F name="name" label="Product name"><input id="name" name="name" defaultValue={p?.name} className="input" required onChange={(e) => { if (!slugEdited && slugRef.current) slugRef.current.value = slugify(e.target.value); }} /></F>
+        <F name="slug" label="URL slug (web address)"><input id="slug" name="slug" ref={slugRef} defaultValue={p?.slug} className="input font-mono" required pattern="[a-z0-9\-]+" title="Lowercase letters, numbers and hyphens only, e.g. ragi-noodles-200g" onChange={() => setSlugEdited(true)} /></F>
         <F name="categoryId" label="Category">
           <select id="categoryId" name="categoryId" defaultValue={p?.categoryId} className="input">{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         </F>

@@ -32,6 +32,7 @@ import { shipsFromLabel } from "@/lib/inventory/warehouseRules";
 import { gatewayRefundPlan } from "@/lib/payments/gatewayRefunds";
 import { isShortDated, daysLeft } from "@/lib/catalog/shelfLifeRules";
 import { MANUAL_COURIERS } from "@/lib/shipping/courier/manualCouriers";
+import { paymentStatusLabel } from "@/lib/orders/paymentStatus";
 
 export default async function OrderDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const me = await pageGuard("orders");
@@ -85,7 +86,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
         <div>
           <Link href="/admin/orders" className="text-sm text-ink-soft hover:underline">← Orders</Link>
           <h1 className="page-title">{o.number}</h1>
-          <p className="text-sm text-ink-soft">{o.createdAt.toLocaleString("en-IN")} · {o.paymentMethod === "COD" ? "Cash on delivery" : o.paymentMethod === "ONLINE" ? "Online" : B2B_PAYMENT_LABEL[o.paymentMethod] ?? o.paymentMethod} · payment {o.paymentStatus}</p>
+          <p className="text-sm text-ink-soft">{o.createdAt.toLocaleString("en-IN")} · {o.paymentMethod === "COD" ? "Cash on delivery" : o.paymentMethod === "ONLINE" ? "Online" : B2B_PAYMENT_LABEL[o.paymentMethod] ?? o.paymentMethod} · {paymentStatusLabel(o.paymentStatus)}</p>
           <p className="text-sm text-ink-soft">
             Source: <b className="text-ink">{SOURCE_LABEL[o.source] ?? o.source}</b>
             {o.createdBy && <> · entered by <span className="tnum">{o.createdBy}</span></>}
