@@ -18,7 +18,8 @@ import { shipOrder } from "@/lib/shipping/courier/ship";
 import { LocalDeliveryError, sendOutForDelivery } from "@/lib/shipping/localDelivery";
 import { istParts } from "@/lib/shipping/localSlots";
 import { courierErrorMessage } from "@/lib/shipping/courier/types";
-import { DEFAULT_SETTINGS } from "@/lib/core/settings";
+import { DEFAULT_SETTINGS, getSettings } from "@/lib/core/settings";
+import { checkSetting, checkSettingPairs, type SettingKey } from "@/lib/core/settingRules";
 import { logActivity } from "@/lib/core/audit";
 import { fromIstInput, istShort } from "@/lib/core/ist";
 import { needsApproval, submitChange } from "@/lib/catalog/productApproval";
@@ -211,7 +212,9 @@ export async function saveProduct(_prev: { error?: string } | undefined, fd: For
   return { error: undefined, ok: true };
 }
 
-export async function saveVariant(fd: FormData) {
+/** Admin → product → "Pack sizes & prices". Returns a message for the form instead of throwing, so a
+ *  mistake (price above MRP, a SKU already used) shows next to the row instead of an error page. */
+export async function saveVariant(_prev: unknown, fd: FormData): Promise<{ error?: string; ok?: boolean; message?: string; at?: number }> {
   const u = await guard("products");
   const productId = String(fd.get("productId"));
   const id = String(fd.get("id") ?? "");
@@ -224,14 +227,18 @@ export async function saveVariant(fd: FormData) {
     pricePaise: paise(fd.get("price")),
     isActive: fd.get("isActive") === "on",
   };
-  if (!data.label || !data.sku || data.pricePaise <= 0 || data.mrpPaise < data.pricePaise) {
-    throw new Error("Variant needs a label, SKU, and a price that is not above MRP");
-  }
+  if (!data.label) return { error: "Enter a label for this pack size, e.g. “Pack of 1 – 200 g”." };
+  if (!data.sku) return { error: "Enter a SKU (the product code printed on the barcode)." };
+  if (!(data.netGrams > 0) || !(data.weightGrams > 0)) return { error: "Enter the net weight and the shipping weight in grams." };
+  if (data.pricePaise <= 0) return { error: "Enter a selling price above ₹0." };
+  if (data.mrpPaise < data.pricePaise) return { error: `The price (₹${data.pricePaise / 100}) can't be more than the MRP (₹${data.mrpPaise / 100}). Lower the price or correct the MRP.` };
+  const clash = await db.variant.findUnique({ where: { sku: data.sku }, select: { id: true, product: { select: { name: true } } } });
+  if (clash && clash.id !== id) return { error: `SKU ${data.sku} is already used by “${clash.product.name}”. Each pack size needs its own SKU.` };
   if (await needsApproval(u)) {
     const product = await db.product.findUnique({ where: { id: productId }, select: { isActive: true } });
-    if (!product) throw new Error("This product no longer exists");
+    if (!product) return { error: "This product no longer exists. Reload the page." };
     const current = id ? await db.variant.findUnique({ where: { id } }) : null;
-    if (id && !current) throw new Error("This pack size no longer exists");
+    if (id && !current) return { error: "This pack size no longer exists. Reload the page." };
     const { now, held } = current
       ? splitVariantSave(product.isActive, current, data)
       : product.isActive && data.isActive
@@ -245,12 +252,13 @@ export async function saveVariant(fd: FormData) {
       await logActivity(u.phone, "products", id ? "updated pack size" : "added pack size", { target: `${data.sku} · ${data.label}`, targetId: productId, detail: `₹${data.pricePaise / 100} (MRP ₹${data.mrpPaise / 100})` });
     }
     revalidatePath(`/admin/products/${productId}`);
-    return;
+    return { ok: true, at: Date.now(), message: held ? "Saved. The change waits for approval." : "Saved." };
   }
   if (id) await db.variant.update({ where: { id }, data });
   else await db.variant.create({ data: { ...data, productId } });
   await logActivity(u.phone, "products", id ? "updated pack size" : "added pack size", { target: `${data.sku} · ${data.label}`, targetId: productId, detail: `₹${data.pricePaise / 100} (MRP ₹${data.mrpPaise / 100})` });
   revalidatePath(`/admin/products/${productId}`);
+  return { ok: true, at: Date.now(), message: id ? "Saved." : "Pack size added." };
 }
 
 /* ---------- Inventory ---------- */
@@ -369,19 +377,33 @@ export async function moderateReview(fd: FormData) {
 
 /* ---------- Settings ---------- */
 
-export async function saveSettings(fd: FormData) {
+export type SettingsResult = { errors?: string[]; message?: string; at?: number } | undefined;
+
+/** Admin → Settings. Checks every value against its allowed range (src/lib/core/settingRules.ts) and saves nothing
+ *  if any is wrong, listing all the problems at once; labels come from the form so messages use the words on screen. */
+export async function saveSettings(_prev: SettingsResult, fd: FormData): Promise<SettingsResult> {
   const u = await guard("settings");
-  const changed: string[] = [];
-  for (const key of Object.keys(DEFAULT_SETTINGS)) {
+  const current = await getSettings();
+  const next = { ...current };
+  const errors: string[] = [];
+  for (const key of Object.keys(DEFAULT_SETTINGS) as SettingKey[]) {
     const v = fd.get(key);
-    if (v == null || v === "") continue;
-    const value = key.endsWith("Paise") ? String(paise(v)) : String(Number(v));
-    const old = await db.setting.findUnique({ where: { key } });
-    if ((old?.value ?? String(DEFAULT_SETTINGS[key as keyof typeof DEFAULT_SETTINGS])) !== value) changed.push(key);
+    if (v == null) continue; // not on the form
+    const label = String(fd.get(`label:${key}`) ?? key);
+    const r = checkSetting(key, label, String(v));
+    if ("error" in r) errors.push(r.error);
+    else next[key] = key.endsWith("Paise") ? Math.round(r.value * 100) : r.value;
+  }
+  if (!errors.length) errors.push(...checkSettingPairs(next));
+  if (errors.length) return { errors, at: Date.now() };
+  const changed = (Object.keys(next) as SettingKey[]).filter((k) => next[k] !== current[k]);
+  for (const key of changed) {
+    const value = String(next[key]);
     await db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
   }
   if (changed.length) await logActivity(u.phone, "settings", "changed store settings", { detail: changed.join(", ") });
   revalidatePath("/admin/settings");
+  return { message: changed.length ? `Saved ${changed.length} change${changed.length === 1 ? "" : "s"}.` : "Nothing changed.", at: Date.now() };
 }
 
 /* ---------- B2B ---------- */

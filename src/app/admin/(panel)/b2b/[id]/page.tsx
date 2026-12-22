@@ -5,12 +5,13 @@ import { rupees } from "@/lib/core/money";
 import { validateGstin } from "@/lib/finance/gstin";
 import { GST_PORTAL_SEARCH, gstStatusLabel, lookupConfigured, nameMatches } from "@/lib/finance/gstinLookup";
 import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
-import { BUSINESS_STATUS_LABEL, TIERS, creditPosition, orderBalance } from "@/lib/b2b/b2b";
+import { B2B_PAYMENT_LABEL, BUSINESS_STATUS_LABEL, TIERS, creditPosition, orderBalance } from "@/lib/b2b/b2b";
 import { recheckBusinessGstin, reviewBusiness, updateBusinessTerms } from "../../../actions";
 import { pageGuard } from "../../guard";
 import { DeleteButton } from "../../DeleteButton";
 import { deleteBusinessAccount } from "../../../deleteActions";
 import { canDecideB2B } from "@/lib/orders/refundLimits";
+import { paymentStatusLabel } from "@/lib/orders/paymentStatus";
 
 export default async function BusinessDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ gst?: string; gstmsg?: string }> }) {
   const me = await pageGuard("b2b");
@@ -95,7 +96,7 @@ export default async function BusinessDetail({ params, searchParams }: { params:
                       <td className="px-5 py-2.5"><Link href={`/admin/orders/${o.id}`} className="font-semibold text-leaf-700 hover:underline">{o.number}</Link></td>
                       <td>{o.createdAt.toLocaleDateString("en-IN")}</td>
                       <td>{ORDER_STATUS_LABEL[o.status]}</td>
-                      <td className="text-xs">{o.paymentMethod} · {o.paymentStatus}</td>
+                      <td className="text-xs">{B2B_PAYMENT_LABEL[o.paymentMethod] ?? o.paymentMethod} · {paymentStatusLabel(o.paymentStatus)}</td>
                       <td className={o.dueDate && o.dueDate < now && bal > 0 ? "font-semibold text-red-700" : ""}>{o.dueDate?.toLocaleDateString("en-IN") ?? "—"}</td>
                       <td className="tnum text-right">{rupees(o.totalPaise)}</td>
                       <td className="tnum px-5 text-right">{bal > 0 ? rupees(bal) : "—"}</td>

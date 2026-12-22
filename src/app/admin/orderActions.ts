@@ -268,6 +268,8 @@ export type ManualPreview = {
   couponApplied: string | null;
   problems: string[];
   codAllowed: boolean;
+  /** Why cash on delivery isn't offered for this order, in words staff can act on (null when it is offered). */
+  codReason: string | null;
   pincodeNote: string | null;
 };
 
@@ -293,6 +295,17 @@ export async function previewManualOrder(input: { lines: { variantId: string; qt
     .map((l) => ({ variantId: String(l.variantId), qty: Math.floor(Number(l.qty) || 0) }))
     .filter((l) => l.qty > 0);
   const { quote, pin, pinOk } = await priceManual({ ...input, lines, payment: input?.payment === "PAID" ? "PAID" : "COD" });
+  const { codMaxOrderPaise } = await getSettings();
+  const codSwitchedOff = codMaxOrderPaise <= 0;
+  const codReason = quote.codAllowed
+    ? null
+    : codSwitchedOff
+      ? "Cash on delivery is switched off for every order in Settings (“Max order value for COD” is ₹0)."
+      : pin && !pin.codAllowed
+        ? "Cash on delivery isn't offered for this pincode."
+        : quote.totalPaise > codMaxOrderPaise
+          ? `This order is above the cash-on-delivery limit of ${rupees(codMaxOrderPaise)} (Settings → Max order value for COD).`
+          : "Cash on delivery is switched off for this delivery area (Shipping → delivery rules).";
   return {
     lines: quote.lines.map((l) => ({ variantId: l.variantId, name: `${l.productName} · ${l.variantLabel}`, qty: l.qty, unitPaise: l.unitPaise, linePaise: l.linePaise, available: l.available })),
     subtotalPaise: quote.subtotalPaise,
@@ -305,7 +318,8 @@ export async function previewManualOrder(input: { lines: { variantId: string; qt
     couponApplied: quote.coupon?.code ?? quote.referral?.code ?? null,
     problems: quote.problems,
     codAllowed: quote.codAllowed,
-    pincodeNote: !input?.pincode ? null : !pinOk ? "Enter a valid 6-digit pincode" : !pin?.serviceable ? "We don't deliver to this pincode" : pin.codAllowed ? `Delivers in about ${pin.etaDays} days · COD available` : `Delivers in about ${pin.etaDays} days · prepaid only (no COD)`,
+    codReason,
+    pincodeNote: !input?.pincode ? null : !pinOk ? "Enter a valid 6-digit pincode" : !pin?.serviceable ? "We don't deliver to this pincode" : codSwitchedOff ? `Delivers in about ${pin.etaDays} days · COD is switched off in Settings` : pin.codAllowed ? `Delivers in about ${pin.etaDays} days · COD available` : `Delivers in about ${pin.etaDays} days · prepaid only (no COD)`,
   };
 }
 
@@ -334,7 +348,10 @@ export async function createManualOrder(raw: ManualOrderInput): Promise<{ error?
   if (quote.lines.length === 0) return { error: "None of the chosen products are available" };
   if (quote.problems.length) return { error: quote.problems.join(". ") };
   if (d.couponCode && quote.couponError) return { error: quote.couponError };
-  if (d.payment === "COD" && !quote.codAllowed) return { error: "Cash on delivery isn't available for this order value. Take payment by UPI first." };
+  if (d.payment === "COD" && !quote.codAllowed) {
+    const { codMaxOrderPaise } = await getSettings();
+    return { error: codMaxOrderPaise <= 0 ? "Cash on delivery is switched off for every order in Settings. Take payment by UPI first, or turn COD on in Settings." : "Cash on delivery isn't available for this order. Take payment by UPI first." };
+  }
 
   if (!user) {
     user = await db.user.create({ data: { phone, name: d.name, email: d.email || null, role: "CUSTOMER" } });

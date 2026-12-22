@@ -5,6 +5,7 @@ import { getSettings } from "@/lib/core/settings";
 import { parseOffersApplied } from "@/lib/marketing/offers";
 import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/content/storeContent";
 import type { InvoiceOrder } from "@/lib/orders/invoiceOrder";
+import { paymentStatusLabel } from "@/lib/orders/paymentStatus";
 
 /**
  * The tax invoice as a PDF (same figures as the printable page, src/app/invoice/[number]/page.tsx): downloadable
@@ -58,7 +59,7 @@ function drawInvoice(doc: PdfDoc, order: InvoiceOrder, [settings, legal, store]:
     ...(order.gstin ? [`GSTIN: ${order.gstin}`] : []),
   ];
   const pay = [
-    `${order.paymentMethod === "COD" ? "Cash on delivery" : order.paymentMethod === "WALLET" ? "Store wallet" : "Online"} · ${order.paymentStatus}`,
+    `${order.paymentMethod === "COD" ? "Cash on delivery" : order.paymentMethod === "WALLET" ? "Store wallet" : "Online"} · ${paymentStatusLabel(order.paymentStatus)}`,
     ...(order.paymentRef ? [order.paymentRef] : []),
     ...(order.poNumber ? [`Buyer PO: ${order.poNumber}`] : []),
     ...(order.dueDate ? [`Payment due: ${order.dueDate.toLocaleDateString("en-IN")}`] : []),

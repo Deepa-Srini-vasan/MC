@@ -325,7 +325,7 @@ export function NewOrderForm({ variants, states }: { variants: VariantOption[]; 
                 <div className="flex justify-between border-t border-line pt-1 text-base font-bold"><dt>Total</dt><dd>{rupees(preview.totalPaise)}</dd></div>
                 <div className="flex justify-between text-xs text-ink-faint"><dt>GST included</dt><dd>{rupees(preview.taxPaise, { decimals: true })}</dd></div>
               </dl>
-              {payment === "COD" && !preview.codAllowed && <p className="text-xs text-red-700">Cash on delivery isn&apos;t available for this order. Take payment by UPI first.</p>}
+              {payment === "COD" && !preview.codAllowed && <p role="alert" className="text-xs text-red-700">{preview.codReason ?? "Cash on delivery isn't available for this order."} Choose “Paid already” and take payment by UPI first.</p>}
             </>
           )}
           {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-700">{error}</p>}

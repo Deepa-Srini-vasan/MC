@@ -135,24 +135,24 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
       {product && (
         <section className="card grid gap-4 p-5">
           <h2 className="font-bold">Pack sizes & prices</h2>
-          <p className="text-xs text-ink-soft">Prices in rupees, inclusive of GST. Stock is managed per batch on the Inventory page.</p>
+          <p className="text-xs text-ink-soft">Prices in rupees, inclusive of GST. Net g = weight of the food inside; Ship g = weight of the packed parcel (used for courier charges). Stock is managed per batch on the Inventory page.</p>
           {[...product.variants, null].map((v) => {
             const k = v?.id ?? "new";
             const used = v ? v._count.orderItems + v._count.batches + v._count.quoteItems + v._count.subscriptionItems : 0;
             return (
               <div key={k} className="grid gap-2 rounded-lg border border-line p-3">
-                <form action={saveVariant} className="grid items-end gap-2 sm:grid-cols-[2fr_1.2fr_1fr_1fr_1fr_1fr_auto_auto]">
+                <ActionForm action={saveVariant} reset={!v} messageClassName="sm:col-span-full" className="grid items-end gap-2 sm:grid-cols-[2fr_1.2fr_1fr_1fr_1fr_1fr_auto_auto]">
                   <input type="hidden" name="productId" value={product.id} />
                   {v && <input type="hidden" name="id" value={v.id} />}
                   <div><label className="label" htmlFor={`label-${k}`}>Label</label><input id={`label-${k}`} name="label" defaultValue={v?.label} className="input" placeholder="Pack of 1 – 200 g" required /></div>
                   <div><label className="label" htmlFor={`sku-${k}`}>SKU</label><input id={`sku-${k}`} name="sku" defaultValue={v?.sku} className="input font-mono" required /></div>
-                  <div><label className="label" htmlFor={`net-${k}`}>Net g</label><input id={`net-${k}`} name="netGrams" type="number" min={1} defaultValue={v?.netGrams} className="input" required /></div>
-                  <div><label className="label" htmlFor={`ship-${k}`}>Ship g</label><input id={`ship-${k}`} name="weightGrams" type="number" min={1} defaultValue={v?.weightGrams} className="input" required /></div>
+                  <div><label className="label" htmlFor={`net-${k}`} title="Weight of the food inside, as printed on the pack">Net g</label><input id={`net-${k}`} name="netGrams" type="number" min={1} defaultValue={v?.netGrams} className="input" required /></div>
+                  <div><label className="label" htmlFor={`ship-${k}`} title="Weight of the packed parcel, used for courier charges">Ship g</label><input id={`ship-${k}`} name="weightGrams" type="number" min={1} defaultValue={v?.weightGrams} className="input" required /></div>
                   <div><label className="label" htmlFor={`mrp-${k}`}>MRP ₹</label><input id={`mrp-${k}`} name="mrp" type="number" step="0.01" min={0} defaultValue={v ? v.mrpPaise / 100 : undefined} className="input" required /></div>
                   <div><label className="label" htmlFor={`price-${k}`}>Price ₹</label><input id={`price-${k}`} name="price" type="number" step="0.01" min={0} defaultValue={v ? v.pricePaise / 100 : undefined} className="input" required /></div>
                   <label className="flex items-center gap-1.5 pb-2.5 text-sm"><input key={String(v?.isActive)} type="checkbox" name="isActive" defaultChecked={v?.isActive ?? true} className="accent-leaf-700" />Live</label>
                   <button className={v ? "btn-ghost" : "btn-primary"}>{v ? "Save" : "Add"}</button>
-                </form>
+                </ActionForm>
                 {v && (
                   <ActionForm
                     action={deleteVariant}

@@ -10,6 +10,7 @@ import { PrintButton } from "./PrintButton";
 import { parseOffersApplied } from "@/lib/marketing/offers";
 import { orderBoxNames } from "@/lib/catalog/bundles";
 import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/content/storeContent";
+import { paymentStatusLabel } from "@/lib/orders/paymentStatus";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Tax invoice", robots: { index: false } };
@@ -62,7 +63,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
         </div>
         <div className="sm:text-right">
           <p className="text-xs font-semibold uppercase text-ink-soft">Payment</p>
-          <p>{order.paymentMethod === "COD" ? "Cash on delivery" : order.paymentMethod === "WALLET" ? "Store wallet" : "Online"} · {order.paymentStatus}</p>
+          <p>{order.paymentMethod === "COD" ? "Cash on delivery" : order.paymentMethod === "WALLET" ? "Store wallet" : "Online"} · {paymentStatusLabel(order.paymentStatus)}</p>
           {order.walletPaise > 0 && <p>Paid from store wallet {r2(order.walletPaise)}</p>}
           {order.paymentRef && <p className="font-mono text-xs">{order.paymentRef}</p>}
           {order.poNumber && <p>Buyer PO: {order.poNumber}</p>}
