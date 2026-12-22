@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart";
 import { ProductImage } from "@/components/ProductImage";
 import { BoxArt } from "./BoxArt";
-import { rupees } from "@/lib/money";
-import { priceBox } from "@/lib/bundleMath";
+import { rupees } from "@/lib/core/money";
+import { priceBox } from "@/lib/catalog/bundleMath";
 import { useT } from "@/i18n/client";
 import { describeBoxText } from "./describeBox";
-import type { BoxPack } from "@/lib/bundles";
+import type { BoxPack } from "@/lib/catalog/bundles";
 
 type B = { id: string; slug: string; name: string; description: string | null; image: string | null; pricing: string; value: number; boxSize: number; maxPerItem: number };
 

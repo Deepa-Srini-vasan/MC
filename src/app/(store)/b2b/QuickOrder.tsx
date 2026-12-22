@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { advanceFor } from "@/lib/b2bAdvance";
+import { advanceFor } from "@/lib/b2b/b2bAdvance";
 import { useEffect, useMemo, useState } from "react";
-import { rupees } from "@/lib/money";
-import type { B2BQuote } from "@/lib/b2b";
+import { rupees } from "@/lib/core/money";
+import type { B2BQuote } from "@/lib/b2b/b2b";
+import { orderLines, readSheetFile } from "@/lib/core/sheetFile";
 import { useT } from "@/i18n/client";
 import type { TFn } from "@/i18n/core";
 import type { TKey } from "@/i18n/types";
@@ -45,17 +46,25 @@ type Props = {
   /** Part-advance option: % to pay first (0 = off) and days until the balance is due. */
   advancePct?: number;
   advanceDays?: number;
+  /** Saved delivery sites (QA-028). */
+  sites?: Site[];
 };
+type Site = { id: string; label: string; name: string; phone: string; line1: string; line2: string | null; city: string; pincode: string };
+const EMPTY_SITE = { label: "", name: "", phone: "", line1: "", line2: "", city: "", pincode: "" };
 
 const KEY = "nfz_b2b_sheet_v1";
 
-export function QuickOrder({ rows, business, credit, minOrderPaise, canOrder, reorder, slabs = [], advancePct = 0, advanceDays = 0 }: Props) {
+export function QuickOrder({ rows, business, credit, minOrderPaise, canOrder, reorder, slabs = [], advancePct = 0, advanceDays = 0, sites: initialSites = [] }: Props) {
   const router = useRouter();
   const t = useT();
   const [cases, setCases] = useState<Record<string, number>>({});
   const [filter, setFilter] = useState("");
   const [paste, setPaste] = useState("");
   const [pasteMsg, setPasteMsg] = useState<string | null>(null);
+  const [sites, setSites] = useState<Site[]>(initialSites);
+  const [siteId, setSiteId] = useState("");
+  const [siteForm, setSiteForm] = useState<typeof EMPTY_SITE | null>(null);
+  const [siteMsg, setSiteMsg] = useState<string | null>(null);
   const [quote, setQuote] = useState<B2BQuote | null>(null);
   const [method, setMethod] = useState<"CREDIT" | "BANK_TRANSFER" | "ONLINE" | "ADVANCE">(credit.days > 0 ? "CREDIT" : "BANK_TRANSFER");
   const [po, setPo] = useState("");
@@ -101,12 +110,42 @@ export function QuickOrder({ rows, business, credit, minOrderPaise, canOrder, re
   const shown = rows.filter((r) => !filter || `${r.name} ${r.label} ${r.sku} ${r.category}`.toLowerCase().includes(filter.toLowerCase()));
   const groups = [...new Set(shown.map((r) => r.category))];
 
-  function applyPaste() {
+  /** An uploaded CSV or Excel file (QA-019): its SKU and cases columns go through the same check as pasted lines. */
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      const lines = orderLines(await readSheetFile(file.name, await file.arrayBuffer()));
+      if (!lines.length) { setPasteMsg(t("b2b.quick.fileEmpty")); return; }
+      applyPaste(lines.join("\n"));
+    } catch (e) {
+      const code = e instanceof Error ? e.message : "";
+      setPasteMsg(t(code === "too_big" ? "b2b.quick.fileTooBig" : code === "old_excel" ? "b2b.quick.fileOldExcel" : "b2b.quick.fileBad"));
+    }
+  }
+
+  async function saveSite() {
+    if (!siteForm) return;
+    setSiteMsg(null);
+    const res = await fetch("/api/b2b/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(siteForm) }).catch(() => null);
+    const j = res ? await res.json().catch(() => ({})) : {};
+    if (!res?.ok || !j.site) { setSiteMsg(j.error ?? t("b2b.quick.siteFailed")); return; }
+    setSites((s) => [...s, j.site].sort((a, b) => a.label.localeCompare(b.label)));
+    setSiteId(j.site.id);
+    setSiteForm(null);
+  }
+
+  async function removeSite(id: string) {
+    const res = await fetch(`/api/b2b/sites?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => null);
+    if (res?.ok) { setSites((s) => s.filter((x) => x.id !== id)); setSiteId(""); }
+  }
+
+  function applyPaste(text: string = paste) {
     const next = { ...cases };
     let ok = 0;
     const bad: string[] = [];
-    for (const line of paste.split(/\r?\n/)) {
-      const [sku, n] = line.split(/[,\t;]/).map((x) => x?.trim());
+    for (const line of text.split(/\r?\n/)) {
+      // "SKU, cases", "SKU<tab>cases", "SKU;cases" or just "SKU cases"
+      const [sku, n] = line.trim().split(/\s*[,\t;]\s*|\s+/).map((x) => x?.trim());
       if (!sku) continue;
       const row = rows.find((r) => r.sku.toUpperCase() === sku.toUpperCase());
       const c = Number(n);
@@ -121,7 +160,7 @@ export function QuickOrder({ rows, business, credit, minOrderPaise, canOrder, re
 
   async function placeOrder() {
     setBusy(true); setError(null);
-    const res = await fetch("/api/b2b/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lines, paymentMethod: method, poNumber: po || undefined }) }).catch(() => null);
+    const res = await fetch("/api/b2b/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lines, paymentMethod: method, poNumber: po || undefined, siteId: siteId || undefined }) }).catch(() => null);
     const j = res ? await res.json().catch(() => ({})) : null;
     if (!res) { setBusy(false); return setError(t("common.networkError")); }
     if (!res.ok) { setBusy(false); return setError(apiText(t, j)); }
@@ -154,7 +193,12 @@ export function QuickOrder({ rows, business, credit, minOrderPaise, canOrder, re
             <div className="absolute z-10 mt-2 grid w-80 max-w-[calc(100vw-2rem)] gap-2 rounded-xl border border-line bg-white p-4 shadow-lg">
               <label htmlFor="paste" className="text-sm">{rich(t("b2b.quick.pasteLabel"), { fmt: <b>{t("b2b.quick.pasteFmt")}</b> })}</label>
               <textarea id="paste" className="input min-h-28 font-mono text-xs" placeholder={"NFZ-0001, 10\nNFZ-0004, 5"} value={paste} onChange={(e) => setPaste(e.target.value)} />
-              <button type="button" className="btn-primary" onClick={applyPaste}>{t("b2b.quick.addToOrder")}</button>
+              <button type="button" className="btn-primary" onClick={() => applyPaste()}>{t("b2b.quick.addToOrder")}</button>
+              <label className="grid gap-1 border-t border-line pt-2 text-sm">
+                <span>{t("b2b.quick.uploadFile")}</span>
+                <input type="file" accept=".csv,.txt,.xlsx,text/csv" className="text-xs" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+                <span className="text-xs text-ink-soft">{t("b2b.quick.uploadHint")}</span>
+              </label>
               {pasteMsg && <p className="text-xs text-ink-soft">{pasteMsg}</p>}
             </div>
           </details>
@@ -162,9 +206,9 @@ export function QuickOrder({ rows, business, credit, minOrderPaise, canOrder, re
         </div>
 
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
+          <table className="w-full text-sm xl:min-w-[720px]">
             <thead className="border-b border-line text-left text-xs uppercase text-ink-soft">
-              <tr><th className="px-4 py-3">{t("b2b.quick.product")}</th><th>{t("b2b.quick.sku")}</th><th className="text-right">{t("b2b.quick.case")}</th><th className="text-right">{t("b2b.quick.yourPrice")}</th><th className="text-right">{t("b2b.quick.margin")}</th><th className="text-right">{t("b2b.quick.stock")}</th><th className="px-4 text-center">{t("b2b.quick.cases")}</th></tr>
+              <tr><th className="px-3 py-3 sm:px-4">{t("b2b.quick.product")}</th><th className="hidden xl:table-cell xl:px-2">{t("b2b.quick.sku")}</th><th className="hidden text-right sm:table-cell sm:px-2">{t("b2b.quick.case")}</th><th className="px-2 text-right">{t("b2b.quick.yourPrice")}</th><th className="hidden text-right xl:table-cell xl:px-2">{t("b2b.quick.margin")}</th><th className="hidden text-right sm:table-cell sm:px-2">{t("b2b.quick.stock")}</th><th className="px-2 text-center sm:px-4">{t("b2b.quick.cases")}</th></tr>
             </thead>
             {groups.map((g) => (
               <tbody key={g} className="divide-y divide-line">
@@ -175,7 +219,14 @@ export function QuickOrder({ rows, business, credit, minOrderPaise, canOrder, re
                   const out = r.stock < r.casePack;
                   return (
                     <tr key={r.variantId} className={c > 0 ? "bg-grain-50/60" : ""}>
-                      <td className="px-4 py-2.5">{r.name}<span className="block text-xs text-ink-faint">{r.label}</span>
+                      <td className="px-3 py-2.5 sm:px-4">{r.name}<span className="block text-xs text-ink-faint">{r.label}</span>
+                        {/* Phones: case size, stock and SKU sit under the name instead of in their own columns. */}
+                        <span className="block text-xs text-ink-soft sm:hidden">
+                          {t("b2b.quick.units", { count: r.casePack })}{r.minCases > 1 && <> · {t("b2b.quick.minCases", { count: r.minCases })}</>}
+                          {" · "}<span className={out ? "font-semibold text-red-700" : ""}>{out ? t("b2b.quick.out") : t("b2b.quick.stockCases", { count: Math.floor(r.stock / r.casePack) })}</span>
+                        </span>
+                        {/* Until there's room for its own column (1280px+), the SKU sits under the name. */}
+                        <span className="block font-mono text-[11px] text-ink-faint xl:hidden">{r.sku}</span>
                         {(r.specSheetUrl || r.labReportUrl) && (
                           <span className="mt-0.5 flex gap-2 text-xs">
                             {r.specSheetUrl && <a href={r.specSheetUrl} target="_blank" rel="noopener noreferrer" className="text-leaf-700 underline">{t("b2b.quick.specSheet")}</a>}
@@ -183,12 +234,12 @@ export function QuickOrder({ rows, business, credit, minOrderPaise, canOrder, re
                           </span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap font-mono text-xs">{r.sku}</td>
-                      <td className="tnum text-right">{t("b2b.quick.units", { count: r.casePack })}{r.minCases > 1 && <span className="block text-[11px] text-ink-faint">{t("b2b.quick.minCases", { count: r.minCases })}</span>}</td>
-                      <td className="tnum text-right font-semibold">{rupees(r.unitPaise, { decimals: true })}<span className="block text-[11px] font-normal text-ink-faint">{t("b2b.quick.mrp", { price: rupees(r.mrpPaise) })}</span></td>
-                      <td className="tnum text-right">{margin}%</td>
-                      <td className={`tnum text-right ${out ? "text-red-700" : ""}`}>{out ? t("b2b.quick.out") : t("b2b.quick.stockCases", { count: Math.floor(r.stock / r.casePack) })}</td>
-                      <td className="px-4">
+                      <td className="hidden whitespace-nowrap font-mono text-xs xl:table-cell xl:px-2">{r.sku}</td>
+                      <td className="tnum hidden text-right sm:table-cell sm:px-2">{t("b2b.quick.units", { count: r.casePack })}{r.minCases > 1 && <span className="block text-[11px] text-ink-faint">{t("b2b.quick.minCases", { count: r.minCases })}</span>}</td>
+                      <td className="tnum px-2 text-right font-semibold">{rupees(r.unitPaise, { decimals: true })}<span className="block text-[11px] font-normal text-ink-faint">{t("b2b.quick.mrp", { price: rupees(r.mrpPaise) })}<span className="block whitespace-nowrap xl:hidden">{t("b2b.quick.marginPct", { pct: margin })}</span></span></td>
+                      <td className="tnum hidden text-right xl:table-cell xl:px-2">{margin}%</td>
+                      <td className={`tnum hidden text-right sm:table-cell sm:px-2 ${out ? "text-red-700" : ""}`}>{out ? t("b2b.quick.out") : t("b2b.quick.stockCases", { count: Math.floor(r.stock / r.casePack) })}</td>
+                      <td className="px-2 sm:px-4">
                         <div className="mx-auto flex w-28 items-center rounded-lg border border-line bg-white">
                           <button type="button" className="h-8 w-8 hover:bg-leaf-50" aria-label={t("b2b.quick.fewer", { name: r.name })} onClick={() => setCases((s) => ({ ...s, [r.variantId]: Math.max(0, c - 1) }))}>−</button>
                           <input aria-label={t("b2b.quick.casesOf", { name: r.name, label: r.label })} inputMode="numeric" className="tnum h-8 w-12 border-x border-line text-center text-sm focus:outline-none" value={c || ""} placeholder="0"
@@ -248,7 +299,7 @@ export function QuickOrder({ rows, business, credit, minOrderPaise, canOrder, re
                 <>
                   <fieldset className="grid gap-2 border-t border-line pt-3">
                     <legend className="label">{t("b2b.quick.payment")}</legend>
-                    {(["CREDIT", "BANK_TRANSFER", "ADVANCE", "ONLINE"] as const).filter((m) => m !== "ADVANCE" || advancePct > 0).map((m) => {
+                    {(["CREDIT", "BANK_TRANSFER", "ADVANCE", "ONLINE"] as const).filter((m) => m !== "ADVANCE" || (advancePct > 0 && credit.days > 0)).map((m) => {
                       const disabled = m === "CREDIT" && !quote.credit.allowed;
                       const label = m === "CREDIT" ? t("b2b.payment.creditDays", { count: credit.days }) : t(`b2b.payment.${m}`);
                       const sub = m === "CREDIT" ? (quote.credit.reason ? problemText(t, quote.credit.reason, nameOf) : t("b2b.payment.creditSub")) : m === "BANK_TRANSFER" ? t("b2b.payment.bankSub") : m === "ADVANCE" ? t("b2b.payment.advanceSub", { pct: advancePct, amount: rupees(advanceFor(quote.totalPaise, advancePct)), days: advanceDays }) : t("b2b.payment.onlineSub");
@@ -261,7 +312,33 @@ export function QuickOrder({ rows, business, credit, minOrderPaise, canOrder, re
                     })}
                   </fieldset>
                   <div><label htmlFor="po" className="label">{t("b2b.quick.po")}</label><input id="po" className="input" value={po} onChange={(e) => setPo(e.target.value)} maxLength={40} /></div>
-                  <p className="text-xs text-ink-soft">{t("b2b.quick.deliveringTo", { name: business.name, address: business.address })}</p>
+                  <div className="grid gap-1.5">
+                    <label htmlFor="site" className="label">{t("b2b.quick.deliverySite")}</label>
+                    <select id="site" className="input" value={siteId} onChange={(e) => setSiteId(e.target.value)}>
+                      <option value="">{t("b2b.quick.registeredAddress")}</option>
+                      {sites.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                    </select>
+                    {(() => {
+                      const s = sites.find((x) => x.id === siteId);
+                      return (
+                        <p className="text-xs text-ink-soft">
+                          {s ? t("b2b.quick.deliveringTo", { name: `${s.name} (${s.phone})`, address: `${s.line1}${s.line2 ? `, ${s.line2}` : ""}, ${s.city} ${s.pincode}` }) : t("b2b.quick.deliveringTo", { name: business.name, address: business.address })}
+                          {s && canOrder && <button type="button" className="ml-2 text-red-700 underline" onClick={() => removeSite(s.id)}>{t("b2b.quick.removeSite")}</button>}
+                        </p>
+                      );
+                    })()}
+                    {canOrder && !siteForm && <button type="button" className="justify-self-start text-xs font-semibold text-leaf-700 underline" onClick={() => setSiteForm({ ...EMPTY_SITE })}>{t("b2b.quick.addSite")}</button>}
+                    {siteForm && (
+                      <div className="grid gap-1.5 rounded-lg border border-line p-2.5">
+                        {(["label", "name", "phone", "line1", "line2", "city", "pincode"] as const).map((k) => (
+                          <input key={k} aria-label={t(`b2b.quick.site.${k}`)} placeholder={t(`b2b.quick.site.${k}`)} className="input py-1.5 text-sm" value={siteForm[k]} inputMode={k === "phone" || k === "pincode" ? "numeric" : undefined} onChange={(e) => setSiteForm({ ...siteForm, [k]: e.target.value })} />
+                        ))}
+                        <p className="text-xs text-ink-soft">{t("b2b.quick.siteSameState")}</p>
+                        {siteMsg && <p role="alert" className="text-xs text-red-700">{siteMsg}</p>}
+                        <div className="flex gap-2"><button type="button" className="btn-primary px-3 py-1.5 text-sm" onClick={saveSite}>{t("b2b.quick.saveSite")}</button><button type="button" className="btn-ghost px-3 py-1.5 text-sm" onClick={() => { setSiteForm(null); setSiteMsg(null); }}>{t("common.cancel")}</button></div>
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
               {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{error}</p>}

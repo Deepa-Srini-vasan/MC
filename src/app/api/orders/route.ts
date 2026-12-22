@@ -1,21 +1,21 @@
 import { NextResponse } from "next/server";
-import { checkOtp, maskPhone } from "@/lib/otp";
-import { codOtpNeeded, COD_OTP_PURPOSE } from "@/lib/codOtp";
+import { checkOtp, maskPhone } from "@/lib/auth/otp";
+import { codOtpNeeded, COD_OTP_PURPOSE } from "@/lib/orders/codOtp";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { readSession, normalisePhone } from "@/lib/auth";
-import { quoteCart } from "@/lib/pricing";
-import { getSettings } from "@/lib/settings";
-import { checkPincode, INDIAN_STATES } from "@/lib/shipping";
-import { createOrder, expireStaleOrders } from "@/lib/orders";
-import { markCartOrdered } from "@/lib/cartRecovery";
-import { scoreCod, COD_MESSAGES } from "@/lib/codRisk";
-import { rupees } from "@/lib/money";
-import { limitRequest } from "@/lib/rateLimit";
-import { orderAttributionFromCookie } from "@/lib/utmCookie";
-import { localModeFor, SlotError } from "@/lib/localBooking";
-import { recentSimilarOrder } from "@/lib/orderTags";
-import { rememberGuestOrder } from "@/lib/guestOrders";
+import { db } from "@/lib/core/db";
+import { readSession, normalisePhone } from "@/lib/auth/auth";
+import { quoteCart } from "@/lib/catalog/pricing";
+import { getSettings } from "@/lib/core/settings";
+import { checkPincode, INDIAN_STATES } from "@/lib/shipping/shipping";
+import { createOrder, expireStaleOrders } from "@/lib/orders/orders";
+import { markCartOrdered } from "@/lib/orders/cartRecovery";
+import { scoreCod, COD_MESSAGES } from "@/lib/orders/codRisk";
+import { rupees } from "@/lib/core/money";
+import { limitRequest } from "@/lib/core/rateLimit";
+import { orderAttributionFromCookie } from "@/lib/marketing/utmCookie";
+import { localModeFor, SlotError } from "@/lib/shipping/localBooking";
+import { recentSimilarOrder } from "@/lib/orders/orderTags";
+import { rememberGuestOrder } from "@/lib/orders/guestOrders";
 
 const schema = z.object({
   lines: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(50), bundleId: z.string().max(40).optional().nullable(), bundleKey: z.string().max(40).optional().nullable() })).min(1).max(50),
@@ -64,7 +64,7 @@ const GUEST_LOGIN_MSG = "This mobile number already has an account. Please log i
 function cleanText(raw: string | null | undefined, max: number, multiline: boolean) {
   if (!raw) return null;
   // Drop control and bidi-override characters (keep ZWJ/ZWNJ: Indic scripts and emoji need them).
-  // eslint-disable-next-line no-control-regex
+   
   let t = raw.normalize("NFC").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000B-\u001F\u007F\u200B\u202A-\u202E\u2066-\u2069]/g, "");
   t = multiline ? t.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).join("\n").replace(/\n{2,}/g, "\n").split("\n").slice(0, 6).join("\n") : t.replace(/\s+/g, " ");
   t = t.trim();
@@ -219,6 +219,7 @@ export async function POST(req: Request) {
     }
     if (e instanceof Error && e.message === "OUT_OF_STOCK") return NextResponse.json({ error: "An item just went out of stock. Please review your cart.", code: "out_of_stock_now" }, { status: 409 });
     if (e instanceof Error && e.message === "OFFER_CHANGED") return NextResponse.json({ error: "An offer on your cart has just ended. Please review your order.", code: "offer_changed" }, { status: 409 });
+    if (e instanceof Error && e.message === "COUPON_CHANGED") return NextResponse.json({ error: "Your coupon has just ended or reached its limit. Please review your order.", code: "coupon_changed" }, { status: 409 });
     if (e instanceof Error && e.message === "POINTS_CHANGED") return NextResponse.json({ error: "Your points balance changed. Please review your order.", code: "points_changed" }, { status: 409 });
     if (e instanceof Error && e.message === "WALLET_INSUFFICIENT") return NextResponse.json({ error: "Your wallet balance changed. Please review your order.", code: "wallet_changed" }, { status: 409 });
     throw e;

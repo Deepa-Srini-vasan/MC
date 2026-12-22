@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { API_LIMITS, isApiScope, isWebhookEvent, newApiKey, newWebhookSecret, webhookUrlProblem } from "@/lib/apiRules";
-import { deliver } from "@/lib/webhooks";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { API_LIMITS, isApiScope, isWebhookEvent, newApiKey, newWebhookSecret, webhookUrlProblem } from "@/lib/auth/apiRules";
+import { deliver } from "@/lib/messaging/webhooks";
 
 /**
  * Developers & API (Admin). Settings-area staff only; every change is in the Activity log (never a key or secret).

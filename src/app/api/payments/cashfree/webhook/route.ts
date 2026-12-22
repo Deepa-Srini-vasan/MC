@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { verifyCashfreeSignature } from "@/lib/gatewayRules";
-import { confirmCashfreeOrder } from "@/lib/cashfree";
+import { verifyCashfreeSignature } from "@/lib/payments/gatewayRules";
+import { confirmCashfreeOrder } from "@/lib/payments/cashfree";
 
 /**
  * Cashfree payment webhook (set it in the Cashfree dashboard: Developers → Webhooks, version 2023-08-01).

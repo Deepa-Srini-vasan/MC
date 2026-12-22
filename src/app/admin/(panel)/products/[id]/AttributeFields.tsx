@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ATTRIBUTE_LIMITS, parseOptions, type AttrDef, type AttrValue } from "@/lib/attributeRules";
+import { ATTRIBUTE_LIMITS, parseOptions, type AttrDef, type AttrValue } from "@/lib/catalog/attributeRules";
 import { saveProductAttributes } from "../../../attributeActions";
 import { ActionForm } from "../ActionForm";
 

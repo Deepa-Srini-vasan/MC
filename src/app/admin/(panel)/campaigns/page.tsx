@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { istShort } from "@/lib/ist";
-import { canSend, conversionStats, CONVERSION_DAYS } from "@/lib/campaigns";
-import { describeSegment, parseSegment } from "@/lib/segmentRules";
-import { followupSummary } from "@/lib/followups";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { istShort } from "@/lib/core/ist";
+import { canSend, conversionStats, CONVERSION_DAYS } from "@/lib/marketing/campaigns";
+import { describeSegment, parseSegment } from "@/lib/marketing/segmentRules";
+import { followupSummary } from "@/lib/orders/followups";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
 import { STATUS_PILL } from "./shared";
+import { deleteCampaign } from "../../campaignActions";
+import { RowActions } from "../RowActions";
 
 export const metadata = { title: "Broadcasts" };
 
@@ -21,7 +23,7 @@ export default async function Campaigns() {
     <div className="grid max-w-6xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Broadcasts</h1>
+          <h1 className="page-title">Broadcasts</h1>
           <p className="text-sm text-ink-soft">WhatsApp and SMS offers to a chosen group of customers. Customers who opted out are never messaged.</p>
         </div>
         <Link href="/admin/campaigns/new" className="btn-primary"><Icon name="megaphone" className="h-4 w-4" /> New broadcast</Link>
@@ -73,6 +75,7 @@ export default async function Campaigns() {
                   <th scope="col" className="text-right">Sent / failed</th>
                   <th scope="col" className="text-right" title={`Recipients who ordered within ${CONVERSION_DAYS} days`}>Ordered ({CONVERSION_DAYS} days)</th>
                   <th scope="col" className="px-5 text-right">Revenue</th>
+                  <th scope="col" className="row-actions px-4">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -95,6 +98,7 @@ export default async function Campaigns() {
                       <td className="tnum py-3 text-right">{c.sentCount.toLocaleString("en-IN")}{c.failedCount > 0 && <span className="text-red-700"> / {c.failedCount}</span>}</td>
                       <td className="tnum py-3 text-right">{cv ? <>{cv.buyers}{rate != null && <span className="block text-xs text-ink-faint">{rate}%</span>}</> : "—"}</td>
                       <td className="tnum px-5 py-3 text-right font-semibold">{cv ? rupees(cv.revenuePaise) : "—"}</td>
+                      <td className="row-actions px-4 py-3"><RowActions label={c.name} view={`/admin/campaigns/${c.id}`} del={c.status === "DRAFT" ? { action: deleteCampaign, id: c.id, confirm: `Delete the draft “${c.name}”? This can't be undone.`, name: "Delete draft" } : undefined} /></td>
                     </tr>
                   );
                 })}

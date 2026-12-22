@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { listPublished, publishedTags, normTag } from "@/lib/articles";
+import { listPublished, publishedTags, normTag } from "@/lib/content/articles";
 import { recipeTag } from "@/components/product/recipeText";
 import { getT, getLocale } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";
 import { RecipeCard } from "@/components/product/RecipeCard";
 import { Sparkle } from "@/components/story/Scenery";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
-import { siteUrl, BRAND } from "@/lib/site";
+import { siteUrl, BRAND } from "@/lib/core/site";
 
 export const dynamic = "force-dynamic";
 

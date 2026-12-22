@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { getSettings } from "@/lib/settings";
-import { ACTIVE_REQUEST_STATUSES, DATA_REQUEST_STATUSES, DATA_REQUEST_TYPES, type DataRequestStatus, type DataRequestType } from "@/lib/privacyRules";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { getSettings } from "@/lib/core/settings";
+import { ACTIVE_REQUEST_STATUSES, DATA_REQUEST_STATUSES, DATA_REQUEST_TYPES, type DataRequestStatus, type DataRequestType } from "@/lib/core/privacyRules";
 import { pageGuard } from "../../guard";
 import { CloseRequestForm, RecordRequestForm, RequestNoteForm } from "./PrivacyAdminForms";
 
@@ -51,7 +51,7 @@ export default async function PrivacyRequests({ searchParams }: { searchParams: 
     <div className="grid gap-5">
       <div>
         <Link href="/admin/customers" className="text-sm text-ink-soft hover:underline">← Customers</Link>
-        <h1 className="text-2xl font-bold">Privacy requests</h1>
+        <h1 className="page-title">Privacy requests</h1>
         <p className="mt-1 max-w-3xl text-sm text-ink-soft">
           Data downloads, corrections, account deletions and complaints under India&apos;s data protection law. Answer each by its due date ({settings.privacyResponseDays} days, set in Settings).
           Customers download their own data and schedule their own deletion from their account; those appear here for the record. Check who is asking before acting on a request from the public form or by phone.

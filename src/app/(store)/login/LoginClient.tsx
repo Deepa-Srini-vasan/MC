@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { OtpLogin } from "@/components/OtpLogin";
-import { safeNext } from "@/lib/otpRules";
+import { safeNext } from "@/lib/auth/otpRules";
 
 export function LoginClient() {
   const router = useRouter();

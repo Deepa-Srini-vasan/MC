@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { publishedFaqs } from "@/lib/faq";
-import { markdownToText } from "@/lib/markdown";
+import { publishedFaqs } from "@/lib/content/faq";
+import { markdownToText } from "@/lib/core/markdown";
 import { isLocale } from "@/i18n/config";
 
 /**
  * Published Store FAQ answers as plain text, for the chat widget's "this might help" suggestions.
- * GET ?locale=en|ta|hi. Public content, so it may be cached briefly.
+ * GET ?locale=en|ta|hi|te|ml|kn. Public content, so it may be cached briefly.
  */
 export async function GET(req: Request) {
   const l = new URL(req.url).searchParams.get("locale");

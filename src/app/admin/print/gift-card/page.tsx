@@ -3,7 +3,7 @@ import Link from "next/link";
 import { pageGuard } from "../../(panel)/guard";
 import { PrintButton } from "../PrintButton";
 import { parseIds } from "../orders";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { Sparkle } from "@/components/story/Scenery";
 
 export const metadata = { title: "Gift message cards" };
@@ -41,7 +41,7 @@ export default async function GiftCards({ searchParams }: { searchParams: Promis
               <Sparkle className="absolute left-[11mm] top-[11mm] h-4 w-4" />
               <Sparkle className="absolute right-[12mm] top-[16mm] h-3 w-3" color="#f7cc6a" />
               <Sparkle className="absolute bottom-[14mm] left-[14mm] h-3 w-3" color="#f7cc6a" />
-              <Image src="/brand/nutri-foodzee-logo.png" alt="Nutri Foodzee" width={150} height={58} className="h-auto w-[30mm]" priority />
+              <Image src="/brand/nutri-foodzee-logo.webp" alt="Nutri Foodzee" width={150} height={58} className="h-auto w-[30mm]" priority />
               <p className="mt-2 text-[9pt] font-bold uppercase tracking-[.24em] text-grain-700">A gift for you</p>
               <p className="mt-1 font-display text-[13pt] text-ink-soft">Dear {o.shipName.split(" ")[0]},</p>
               <div className="flex flex-1 items-center">

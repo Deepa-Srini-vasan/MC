@@ -26,6 +26,8 @@ import recs from "./en/recs";
 import privacy from "./en/privacy";
 import faq from "./en/faq";
 import chat from "./en/chat";
+import game from "./en/game";
+import story from "./en/story";
 
 export const en = {
   common,
@@ -51,6 +53,8 @@ export const en = {
   privacy,
   faq,
   chat,
+  game,
+  story,
 };
 
 export type Messages = typeof en;

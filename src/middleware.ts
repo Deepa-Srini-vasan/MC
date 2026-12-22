@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isShownLocale, LOCALE_COOKIE, LOCALE_HEADER, splitLocale, type Locale } from "@/i18n/config";
-import { attributionFromVisit, decodeAttribution, encodeAttribution, withoutConsent, UTM_COOKIE, UTM_MAX_AGE } from "@/lib/utm";
+import { attributionFromVisit, decodeAttribution, encodeAttribution, withoutConsent, UTM_COOKIE, UTM_MAX_AGE } from "@/lib/marketing/utm";
 
 /**
  * Security headers on every page and API response.
@@ -79,7 +79,7 @@ function localeFor(req: NextRequest): { res: NextResponse; locale: Locale; prefi
 }
 
 /**
- * Campaign attribution cookie (mc_utm, see src/lib/utm.ts): set on a storefront page visit that has
+ * Campaign attribution cookie (mc_utm, see src/lib/marketing/utm.ts): set on a storefront page visit that has
  * utm tags, an ad click id or comes from another site; direct visits leave it alone (last non-direct
  * click, 30 days). Without analytics consent only the link's utm_* tags are kept.
  */
@@ -129,5 +129,6 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   // Everything except Next's static build files and image optimiser output.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // The update upload streams a large file: keep it out of middleware, which copies (and cuts) request bodies over 10 MB.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/admin/updates/upload).*)"],
 };

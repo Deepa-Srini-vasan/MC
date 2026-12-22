@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../orders/ActionForm";
 import { SelectAll } from "../orders/SelectAll";
 import { bookCourier, bulkBookCourier, refreshTracking, bulkRefreshTracking, markRtoReceived, saveBlockedCouriers } from "../../shipmentActions";
-import { getSettings } from "@/lib/settings";
-import { COURIER_RULES, MIN_SHIPMENTS_FOR_RTO, STATS_DAYS, isCourierRule, rtoPct } from "@/lib/courierChoice";
-import { BLOCKED_COURIERS_KEY, courierStats } from "@/lib/courierStats";
+import { getSettings } from "@/lib/core/settings";
+import { COURIER_RULES, MIN_SHIPMENTS_FOR_RTO, STATS_DAYS, isCourierRule, rtoPct } from "@/lib/shipping/courierChoice";
+import { BLOCKED_COURIERS_KEY, courierStats } from "@/lib/shipping/courierStats";
 import { NdrActions, NDR_STATUS_LABEL, codeLabel, dt } from "./parts";
-import { PROVIDER_LABEL } from "@/lib/courier/types";
-import { shiprocketConfigured } from "@/lib/courier/config";
+import { PROVIDER_LABEL } from "@/lib/shipping/courier/types";
+import { shiprocketConfigured } from "@/lib/shipping/courier/config";
 
 export const metadata = { title: "Shipments & NDR" };
 export const dynamic = "force-dynamic";
@@ -78,7 +78,7 @@ export default async function Shipments({ searchParams }: { searchParams: Promis
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Shipments & NDR</h1>
+          <h1 className="page-title">Shipments & NDR</h1>
           <p className="text-sm text-ink-soft">
             Courier: <b className="text-ink">{shiprocketConfigured() ? "Shiprocket" : process.env.NODE_ENV === "production" ? "not set up (enter AWBs by hand)" : PROVIDER_LABEL.TEST}</b>
           </p>
@@ -337,7 +337,7 @@ async function CourierChoice() {
   const rule = isCourierRule(s.courierRule) ? s.courierRule : 0;
   const rows = [...stats.values()].sort((a, b) => b.shipped - a.shipped);
   return (
-    <section aria-labelledby="courier-choice" className="grid gap-3 lg:grid-cols-[1fr_1.4fr]">
+    <section aria-labelledby="courier-choice" className="grid gap-3 xl:grid-cols-[1fr_1.4fr]">
       <div className="card grid content-start gap-3 p-4">
         <h2 id="courier-choice" className="font-bold">Courier choice</h2>
         <p className="text-sm">

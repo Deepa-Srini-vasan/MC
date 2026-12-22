@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { nutritionMissing } from "@/lib/nutrition";
-import { treeOrder } from "@/lib/categoryTree";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { nutritionMissing } from "@/lib/catalog/nutrition";
+import { treeOrder } from "@/lib/catalog/categoryTree";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
 import { findProducts, readFilters, STATUSES } from "./query";
 import { ScheduleBadges } from "./ScheduleBadges";
-import { getSettings } from "@/lib/settings";
+import { getSettings } from "@/lib/core/settings";
+import { deleteProduct, toggleProductVisibility } from "../../catalogActions";
+import { RowActions } from "../RowActions";
 
 export const metadata = { title: "Products" };
 
@@ -27,7 +29,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Products</h1>
+        <h1 className="page-title">Products</h1>
         <div className="flex flex-wrap gap-2">
           {(approvalOn || waiting > 0) && (
             <Link href="/admin/products/approvals" className={waiting ? "btn-primary" : "btn-ghost"}>Approvals{waiting ? ` (${waiting})` : ""}</Link>
@@ -74,17 +76,17 @@ export default async function Products({ searchParams }: { searchParams: Promise
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="border-b border-line text-left text-xs uppercase text-ink-soft">
-            <tr><th className="px-4 py-3">Product</th><th>Category</th><th>SKUs</th><th>Price from</th><th className="text-right">Stock</th><th className="px-4">Status</th></tr>
+            <tr><th className="px-4 py-3">Product</th><th>Category</th><th>SKUs</th><th>Price from</th><th className="text-right">Stock</th><th className="px-4">Status</th><th scope="col" className="row-actions px-4">Actions</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {products.length === 0 && (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-ink-soft">No products match these filters.</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-ink-soft">No products match these filters.</td></tr>
             )}
             {products.map((p) => {
               const prices = p.variants.filter((v) => v.isActive).map((v) => v.pricePaise);
               const from = prices.length ? Math.min(...prices) : NaN;
               return (
-                <tr key={p.id} className="hover:bg-leaf-50">
+                <tr key={p.id} className="group hover:bg-leaf-50">
                   <td className="px-4 py-3">
                     <Link href={`/admin/products/${p.id}`} className="flex items-center gap-3 font-semibold text-leaf-700 hover:underline">
                       {p.imageUrl ? (
@@ -96,7 +98,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
                       {p.name}
                     </Link>
                   </td>
-                  <td>{p.category.name}</td>
+                  <td className="whitespace-nowrap">{p.category.name}</td>
                   <td className="font-mono text-xs text-ink-soft">
                     {p.variants.length === 0 ? "—" : p.variants.slice(0, 3).map((v) => <span key={v.id} className={`block ${v.isActive ? "" : "line-through"}`}>{v.sku}</span>)}
                     {p.variants.length > 3 && <span className="block">+{p.variants.length - 3} more</span>}
@@ -107,7 +109,13 @@ export default async function Products({ searchParams }: { searchParams: Promise
                     <span className="flex flex-wrap gap-1">
                       <ScheduleBadges p={p} />
                       {p.stock === 0 && <span className="pill bg-red-50 text-red-800">Out of stock</span>}
+                      {!p.category.isActive && <span className="pill bg-grain-100 text-grain-700" title="Its category is switched off, so it is hidden from the store">Category off</span>}
                     </span>
+                  </td>
+                  <td className="row-actions px-4">
+                    <RowActions label={p.name} edit={`/admin/products/${p.id}`} toggle={{ action: toggleProductVisibility, id: p.id, on: p.isActive, confirm: `Switch off “${p.name}”? It is hidden from the store until you switch it on again.` }} del={{ action: deleteProduct, id: p.id, confirm: `Delete “${p.name}” with its pack sizes and stock batches? This can't be undone. (If it was ever ordered, it can only be hidden.)` }}>
+                      <a href={`/p/${p.slug}`} target="_blank" rel="noreferrer" className="btn-ghost h-8 whitespace-nowrap !px-3 text-xs" aria-label={`View ${p.name} on the store`}>View ↗</a>
+                    </RowActions>
                   </td>
                 </tr>
               );

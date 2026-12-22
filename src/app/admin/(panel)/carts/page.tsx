@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
 
 export const metadata = { title: "Abandoned carts" };
@@ -17,7 +17,7 @@ export default async function Carts() {
   const rate = reminded ? Math.round((recovered.length / reminded) * 100) : 0;
   return (
     <div className="grid gap-5">
-      <h1 className="text-2xl font-bold">Abandoned carts</h1>
+      <h1 className="page-title">Abandoned carts</h1>
       <p className="max-w-2xl text-sm text-ink-soft">Carts of logged-in customers who didn’t check out. The hourly job sends a WhatsApp reminder after 1 hour and another after 24 hours (change these in Settings). Customers who opted out are never messaged.</p>
       <div className="grid gap-3 sm:grid-cols-4">
         {[["Open carts", String(open.length)], ["Reminded this month", String(reminded)], ["Recovered this month", `${recovered.length} (${rate}%)`], ["Recovered revenue", rupees(recoveredValue)]].map(([l, v]) => (

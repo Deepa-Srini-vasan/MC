@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { pageGuard } from "../guard";
-import { rupees } from "@/lib/money";
-import { canSend } from "@/lib/campaigns";
-import { affiliateSummaries } from "@/lib/affiliates";
-import { APPROVE_AFTER_DAYS } from "@/lib/affiliateRules";
+import { rupees } from "@/lib/core/money";
+import { canSend } from "@/lib/marketing/campaigns";
+import { affiliateSummaries } from "@/lib/marketing/affiliates";
+import { APPROVE_AFTER_DAYS } from "@/lib/marketing/affiliateRules";
 import { syncAffiliatesNow } from "../../affiliateActions";
 import { AffiliateForm, NEW_AFFILIATE } from "./AffiliateForm";
+import { deleteAffiliate } from "../../deleteActions";
+import { RowActions } from "../RowActions";
+import { switchAffiliate } from "../../switchActions";
 
 export const metadata = { title: "Affiliates" };
 
@@ -19,7 +22,7 @@ export default async function Affiliates() {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Affiliates & influencers</h1>
+          <h1 className="page-title">Affiliates & influencers</h1>
           <p className="max-w-3xl text-sm text-ink-soft">
             Each partner gets a discount code for their followers and a commission on orders that use it. Commissions are earned {APPROVE_AFTER_DAYS} days after delivery if nothing was returned, and never on cancelled orders or the partner&apos;s own orders.
           </p>
@@ -35,11 +38,11 @@ export default async function Affiliates() {
           <thead className="bg-paper text-left text-xs uppercase tracking-wide text-ink-soft">
             <tr>
               <th scope="col" className="px-4 py-3">Partner</th><th scope="col" className="px-4">Code</th><th scope="col" className="px-4 text-right">Orders</th>
-              <th scope="col" className="px-4 text-right">Sales</th><th scope="col" className="px-4 text-right">Pending</th><th scope="col" className="px-4 text-right">Earned, unpaid</th><th scope="col" className="px-4 text-right">Paid</th>
+              <th scope="col" className="px-4 text-right">Sales</th><th scope="col" className="px-4 text-right">Pending</th><th scope="col" className="px-4 text-right">Earned, unpaid</th><th scope="col" className="px-4 text-right">Paid</th><th scope="col" className="row-actions px-4">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {list.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-ink-soft">No partners yet.{editor ? " Add the first one below." : ""}</td></tr>}
+            {list.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-ink-soft">No partners yet.{editor ? " Add the first one below." : ""}</td></tr>}
             {list.map((a) => (
               <tr key={a.id} className="border-t border-line">
                 <td className="px-4 py-3">
@@ -54,6 +57,7 @@ export default async function Affiliates() {
                 <td className="tnum px-4 text-right text-ink-soft">{rupees(a.totals.pendingPaise, { decimals: true })}</td>
                 <td className={`tnum px-4 text-right ${a.totals.earnedPaise ? "font-bold" : ""}`}>{rupees(a.totals.earnedPaise, { decimals: true })}</td>
                 <td className="tnum px-4 text-right">{rupees(a.totals.paidPaise, { decimals: true })}</td>
+                <td className="row-actions px-4"><RowActions label={a.name} view={`/admin/affiliates/${a.id}`} toggle={editor ? { action: switchAffiliate, id: a.id, on: a.isActive, confirm: `Switch off ${a.name}? Their code ${a.coupon.code} stops working until switched on.` } : undefined} del={editor ? { action: deleteAffiliate, id: a.id, confirm: `Delete the partner “${a.name}”? Their code stops working. This can't be undone.` } : undefined} /></td>
               </tr>
             ))}
           </tbody>

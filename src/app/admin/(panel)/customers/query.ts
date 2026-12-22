@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { db, ci } from "@/lib/db";
+import { db, ci } from "@/lib/core/db";
 
 /** Customer list filters, shared by the Customers page and its CSV export. */
 export const CUSTOMER_FILTERS = {

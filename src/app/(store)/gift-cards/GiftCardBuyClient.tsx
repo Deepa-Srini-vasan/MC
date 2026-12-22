@@ -5,7 +5,7 @@ import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { OtpLogin } from "@/components/OtpLogin";
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 import { useT } from "@/i18n/client";
 import { apiErrorText } from "@/i18n/apiError";
 import { formatDate } from "@/i18n/format";
@@ -137,7 +137,7 @@ export function GiftCardBuyClient({ user, amounts, min, max, mode }: Props) {
           </div>
         )}
         <div className="flex flex-wrap justify-center gap-2">
-          <Link href="/account#wallet" className="btn-primary">{t("giftCards.buy.myCards")}</Link>
+          <Link href="/account/rewards#wallet" className="btn-primary">{t("giftCards.buy.myCards")}</Link>
           <button type="button" className="btn-ghost" onClick={() => { setDone(null); setPending(null); setRecipientName(""); setRecipientPhone(""); setMessage(""); setCopied(false); }}>{t("giftCards.buy.sendAnother")}</button>
         </div>
       </section>

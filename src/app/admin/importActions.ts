@@ -3,14 +3,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { needsApproval } from "@/lib/productApproval";
-import { logActivity } from "@/lib/audit";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { needsApproval } from "@/lib/catalog/productApproval";
+import { logActivity } from "@/lib/core/audit";
 import {
   apply, CsvError, ImportBlocked, isImportKind, KIND_INFO, MAX_BYTES, parseCsv, preview,
   type ImportKind, type ImportLinks, type ImportSummary, type RowResult,
-} from "@/lib/csvImport";
+} from "@/lib/core/csvImport";
 
 /**
  * CSV import actions (Admin → Import from CSV).
@@ -188,11 +188,11 @@ export async function applyImport(_prev: ApplyState | undefined, fd: FormData): 
 
     const s = out.summary;
     const counts = [`${s.create} created`, `${s.update} updated`, `${s.skip} unchanged`, s.error ? `${s.error} row${s.error === 1 ? "" : "s"} with errors skipped` : ""].filter(Boolean).join(", ");
-    await logActivity(u.phone, kind === "STOCK" ? "inventory" : kind === "CUSTOMERS" ? "customers" : "products", `imported ${kind === "PRODUCTS" ? "products" : kind === "PRICES" ? "prices" : kind === "CUSTOMERS" ? "customers" : "stock"} from CSV`, {
+    await logActivity(u.phone, kind === "STOCK" ? "inventory" : kind === "CUSTOMERS" || kind === "ORDERS" ? "customers" : "products", `imported ${({ PRODUCTS: "products", PRICES: "prices", CUSTOMERS: "customers", ORDERS: "past orders", REVIEWS: "reviews", STOCK: "stock" } as const)[kind]} from CSV`, {
       target: job.fileName, detail: `${s.total} rows: ${counts}`,
     });
     if (kind === "STOCK" && out.links.variantIds.length) {
-      void import("@/lib/backInStock").then((m) => m.kickBackInStock(out.links.variantIds)); // tell shoppers waiting for these packs
+      void import("@/lib/catalog/backInStock").then((m) => m.kickBackInStock(out.links.variantIds)); // tell shoppers waiting for these packs
     }
     revalidatePath("/admin/products");
     revalidatePath("/admin/inventory");

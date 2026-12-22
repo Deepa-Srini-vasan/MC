@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { canSend } from "@/lib/campaigns";
-import { rupees } from "@/lib/money";
-import { newStatsToken, recordAffiliatePayout, syncAffiliateCommissions } from "@/lib/affiliates";
-import { AFFILIATE_CODE_RE, MAX_COMMISSION_PCT, cleanCode } from "@/lib/affiliateRules";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { canSend } from "@/lib/marketing/campaigns";
+import { rupees } from "@/lib/core/money";
+import { newStatsToken, recordAffiliatePayout, syncAffiliateCommissions } from "@/lib/marketing/affiliates";
+import { AFFILIATE_CODE_RE, MAX_COMMISSION_PCT, cleanCode } from "@/lib/marketing/affiliateRules";
 
 export type AffResult = { error?: string; message?: string; ok?: boolean; at?: number; id?: string } | undefined;
 

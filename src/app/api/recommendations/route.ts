@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { getSettings } from "@/lib/settings";
-import { currentBusiness } from "@/lib/b2b";
-import { limitRequest } from "@/lib/rateLimit";
-import { recommendFor } from "@/lib/recommendations";
+import { db } from "@/lib/core/db";
+import { getSettings } from "@/lib/core/settings";
+import { currentBusiness } from "@/lib/b2b/b2b";
+import { limitRequest } from "@/lib/core/rateLimit";
+import { recommendFor } from "@/lib/catalog/recommendations";
 
 export const dynamic = "force-dynamic";
 

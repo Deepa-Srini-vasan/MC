@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import {
   PAYMENT_METHODS, PO_STATUS_LABEL, PO_STATUS_PILL, billedPaise, canHandleSupplierMoney, fmtDay, isIntraStateSupplier, istInput,
   lineAmounts, splitGst, startOfTodayIst, todayIst,
-} from "@/lib/purchasing";
+} from "@/lib/inventory/purchasing";
 import { changePOStatus, deleteDraftPO, recordSupplierPayment, savePOInvoice, sendPOWhatsApp } from "../../../purchasingActions";
 import { pageGuard } from "../../guard";
 import { ActionForm, ConfirmSubmit } from "../../suppliers/ActionForm";
 import { ReceiveForm } from "./ReceiveForm";
-import { listWarehouses } from "@/lib/warehouses";
+import { listWarehouses } from "@/lib/inventory/warehouses";
 
 export const metadata = { title: "Purchase order" };
 
@@ -50,7 +50,7 @@ export default async function PODetail({ params }: { params: Promise<{ id: strin
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href="/admin/purchase-orders" className="text-sm text-ink-soft hover:underline">← Purchase orders</Link>
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
+          <h1 className="flex flex-wrap items-center gap-2 page-title">
             {po.number} <span className={`pill ${PO_STATUS_PILL[po.status]}`}>{PO_STATUS_LABEL[po.status]}</span>
           </h1>
           <p className="text-sm text-ink-soft">

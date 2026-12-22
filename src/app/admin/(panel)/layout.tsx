@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { currentUser, isStaff, ROLE_ACCESS } from "@/lib/auth";
+import { currentUser, isStaff, ROLE_ACCESS } from "@/lib/auth/auth";
 import { Suspense } from "react";
 import { AdminSidebar, type NavGroup } from "./AdminNav";
 import { AdminTour } from "./AdminTour";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { TopBar } from "./TopBar";
+import { PageFrame } from "./PageFrame";
 import { adminAlerts } from "./alerts";
 import { Icon } from "./icons";
-import { SidebarWheat } from "./illustrations";
+import { ADMIN_ART, Art } from "./Art";
 import Image from "next/image";
-import { initialsOf } from "@/lib/profile";
+import { initialsOf } from "@/lib/auth/profile";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin" }, robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -25,7 +28,17 @@ const GROUPS: { title: string; items: Area[] }[] = [
       { key: "dashboard", href: "/admin", label: "Overview", icon: "home" },
       { key: "reports", href: "/admin/reports", label: "Reports", icon: "chart" },
       { key: "reports", href: "/admin/payments", label: "Payments & profit", icon: "wallet" },
-      { key: "reports", href: "/admin/accounting", label: "Credit notes & accounts", icon: "list" },
+      { key: "reports", href: "/admin/accounting", label: "Credit notes & exports", icon: "list" },
+    ],
+  },
+  {
+    title: "Accounts",
+    items: [
+      { key: "books", href: "/admin/books", label: "Accounts overview", icon: "wallet" },
+      { key: "books", href: "/admin/books/vouchers", label: "Expenses & vouchers", icon: "list" },
+      { key: "books", href: "/admin/books/bank", label: "Bank reconciliation", icon: "building" },
+      { key: "books", href: "/admin/books/reports/profit-loss", label: "P&L, balance sheet…", icon: "chart" },
+      { key: "books", href: "/admin/books/accounts", label: "Chart of accounts", icon: "layers" },
     ],
   },
   {
@@ -66,7 +79,7 @@ const GROUPS: { title: string; items: Area[] }[] = [
     items: [
       { key: "customers", href: "/admin/customers", label: "Customers", icon: "users" },
       { key: "customers", href: "/admin/push", label: "Push notifications", icon: "bell" },
-      { key: "customers", href: "/admin/chats", label: "Store chat", icon: "chat" },
+      { key: "customers", href: "/admin/chats", label: "Support tickets", icon: "chat" },
       { key: "customers", href: "/admin/loyalty", label: "Loyalty tiers", icon: "crown" },
       { key: "customers", href: "/admin/gift-cards", label: "Gift cards & wallet", icon: "gift" },
       { key: "subscriptions", href: "/admin/subscriptions", label: "Subscriptions", icon: "repeat" },
@@ -95,6 +108,7 @@ const GROUPS: { title: string; items: Area[] }[] = [
       { key: "settings", href: "/admin/redirects", label: "Redirects (old URLs)", icon: "layers" },
       { key: "settings", href: "/admin/settings", label: "Settings", icon: "gear" },
       { key: "settings", href: "/admin/developers", label: "Developers & API", icon: "key" },
+      { key: "users", href: "/admin/updates", label: "Software updates", icon: "up" },
       { key: "users", href: "/admin/users", label: "Staff & roles", icon: "key" },
       { key: "users", href: "/admin/activity", label: "Activity log", icon: "clock" },
       { key: "account", href: "/admin/account", label: "My account", icon: "user" },
@@ -113,14 +127,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const avatarUrl = user.avatarFile ? `/api/admin/avatar/${user.avatarFile}` : null;
 
   const brand = (
-    <Link href="/admin" className="flex items-center gap-3">
-      {/* The logo on a white badge so it reads on the dark green sidebar. */}
-      <span className="grid h-[52px] shrink-0 place-items-center rounded-xl bg-white px-1.5 shadow-[0_6px_14px_-6px_rgba(0,0,0,.45)] ring-2 ring-[#f6c445]">
-        <Image src="/brand/nutri-foodzee-logo.png" alt="" width={150} height={58} className="h-10 w-auto" priority />
-      </span>
-      <span className="leading-tight">
-        <span className="block text-[19px] font-extrabold text-white">Nutri Foodzee</span>
-        <span className="block text-xs font-bold text-white/75">Admin Panel</span>
+    <Link href="/admin" aria-label="Nutri Foodzee admin home" className="flex items-center">
+      {/* Logo only, on a white badge so it reads on the dark green sidebar. */}
+      <span className="grid h-[42px] shrink-0 place-items-center rounded-lg bg-white px-1.5 ring-2 ring-[#f6c445]">
+        <Image src="/brand/nutri-foodzee-logo.webp" alt="" width={150} height={58} className="h-8 w-auto" priority />
       </span>
     </Link>
   );
@@ -128,19 +138,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const footer = (
     <div className="grid gap-1">
       {!user.mustChangePassword && (
-        <Link href="/admin?tour=1" data-tour="tour-button" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-bold text-white/85 hover:bg-white/10 hover:text-white">
-          <Icon name="help" className="h-[18px] w-[18px]" /> Take a tour
+        <Link href="/admin?tour=1" data-tour="tour-button" title="Take a tour" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-bold text-white/85 hover:bg-white/10 hover:text-white">
+          <Icon name="help" className="h-[18px] w-[18px] shrink-0" /> <span className="side-label">Take a tour</span>
         </Link>
       )}
-      <Link href="/" target="_blank" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-bold text-white/85 hover:bg-white/10 hover:text-white">
-        <Icon name="external" className="h-[18px] w-[18px]" /> View store
+      <Link href="/" target="_blank" title="View store" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-bold text-white/85 hover:bg-white/10 hover:text-white">
+        <Icon name="external" className="h-[18px] w-[18px] shrink-0" /> <span className="side-label">View store</span>
       </Link>
       <form action="/api/auth/logout" method="post">
-        <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-bold text-white/85 hover:bg-white/10 hover:text-white">
-          <Icon name="logout" className="h-[18px] w-[18px]" /> Log out
+        <button title="Log out" className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-bold text-white/85 hover:bg-white/10 hover:text-white">
+          <Icon name="logout" className="h-[18px] w-[18px] shrink-0" /> <span className="side-label">Log out</span>
         </button>
       </form>
-      <SidebarWheat className="-mx-5 -mb-6 mt-2 w-[calc(100%+2.5rem)]" />
+      <Art src={ADMIN_ART.sidebar} className="side-art -mx-5 -mb-6 mt-2 w-[calc(100%+2.5rem)]" />
     </div>
   );
 
@@ -150,8 +160,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="theme-admin min-h-screen lg:flex">
       <AdminSidebar groups={groups} brand={brand} footer={footer} />
       <div className="min-w-0 flex-1">
-        <TopBar alerts={alerts} avatar={avatar} canSearch={canSearch} />
-        <main className="min-w-0 px-4 pb-10 pt-2 sm:px-8">{children}</main>
+        <TopBar alerts={alerts} avatar={avatar} canSearch={canSearch} bellIcon={existsSync(path.join(process.cwd(), "public/brand/icons/ui-bell.webp")) ? "/brand/icons/ui-bell.webp" : null} />
+        <main className="min-w-0 px-4 pb-10 pt-2 sm:px-8">
+          <PageFrame banner={existsSync(path.join(process.cwd(), "public", ADMIN_ART.banner)) ? ADMIN_ART.banner : null}>{children}</PageFrame>
+        </main>
       </div>
       <Suspense>
         <AdminTour />

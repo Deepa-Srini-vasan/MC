@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useT } from "@/i18n/client";
 import { HTML_LANG } from "@/i18n/config";
-import { CHAT_LIMITS, isOnline, matchFaqs, type ChatMessageView } from "@/lib/chatRules";
+import { CHAT_LIMITS, isOnline, matchFaqs, type ChatMessageView } from "@/lib/messaging/chatRules";
 
 type Thread = { status: "OPEN" | "CLOSED"; hasPhone: boolean; messages: ChatMessageView[] };
 type Faq = { id: string; question: string; answer: string };
@@ -17,7 +17,7 @@ type Stored = { active?: number; seen?: string };
 const readStore = (): Stored => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}") as Stored; } catch { return {}; } };
 const writeStore = (v: Stored) => { try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...readStore(), ...v })); } catch { /* private mode */ } };
 
-const HIDDEN_ON = /^\/(?:(?:ta|hi)\/)?(?:pay|partner)(?:\/|$)/;
+const HIDDEN_ON = /^\/(?:(?:ta|hi|te|ml|kn)\/)?(?:pay|partner)(?:\/|$)/;
 const ERROR_KEY: Record<string, string> = {
   chat_phone_required: "chat.errPhone", chat_phone_invalid: "chat.errPhoneInvalid", chat_too_many: "chat.errTooMany", chat_full: "chat.errFull", chat_off: "chat.errOff",
 };
@@ -166,9 +166,10 @@ export function ChatPanel({ openHour, closeHour, whatsappHref }: { openHour: num
           onClick={() => setOpen(true)}
           aria-label={unread ? t("chat.openUnread") : t("chat.open")}
           aria-haspopup="dialog"
-          className="fixed bottom-4 right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-leaf-700 text-white shadow-[0_6px_0_rgb(var(--leaf-900)/.9),0_14px_30px_-10px_rgba(43,35,80,.55)] transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-grain-500 sm:bottom-6 sm:right-6"
+          className="chat-launcher fixed bottom-4 right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-leaf-700 text-white shadow-[0_6px_0_rgb(var(--leaf-900)/.9),0_14px_30px_-10px_rgba(43,35,80,.55)] transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-grain-500 sm:bottom-6 sm:right-6"
         >
-          <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <span aria-hidden className="art art-chat h-14 w-14" />
+          <svg viewBox="0 0 24 24" className="art-off-chat h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z" />
             <path d="M8.5 11h.01M12 11h.01M15.5 11h.01" strokeWidth="3" />
           </svg>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MEDIA_LIMITS, formatBytes, libraryUrl, listAssets, usageSummary, usesOf } from "@/lib/media";
+import { MEDIA_LIMITS, formatBytes, libraryUrl, listAssets, usageSummary, usesOf } from "@/lib/content/media";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { deleteMedia, saveMedia, uploadMedia } from "../../mediaActions";
@@ -19,7 +19,7 @@ export default async function MediaLibrary({ searchParams }: { searchParams: Pro
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Media library</h1>
+        <h1 className="page-title">Media library</h1>
         <p className="mt-1 max-w-3xl text-sm text-ink-soft">
           Upload store pictures once and reuse them: “Choose from library” appears on home and landing page sections, product photos and recipe covers.
           Give each picture a short description; it&rsquo;s read out to blind shoppers and helps Google.

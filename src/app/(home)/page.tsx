@@ -1,19 +1,19 @@
-import { localizeCategories } from "@/lib/translate";
+import { localizeCategories } from "@/lib/core/translate";
 import Image from "next/image";
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { listProducts, visibleProductWhere } from "@/lib/catalog";
-import { getSettings } from "@/lib/settings";
+import { db } from "@/lib/core/db";
+import { listProducts, liveCategoryWhere, visibleProductWhere } from "@/lib/catalog/catalog";
+import { getSettings } from "@/lib/core/settings";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductImage } from "@/components/ProductImage";
 import { Bunting, Sparkle } from "@/components/story/Scenery";
 import { RecentlyViewed } from "@/components/recent/RecentlyViewed";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
-import { siteUrl, BRAND } from "@/lib/site";
-import { getStoreContent } from "@/lib/storeContent";
-import { requireStaff } from "@/lib/auth";
-import { activeHomeSections, allHomeSections, countHomeSections } from "@/lib/homeSections";
+import { siteUrl, BRAND } from "@/lib/core/site";
+import { getStoreContent } from "@/lib/content/storeContent";
+import { requireStaff } from "@/lib/auth/auth";
+import { activeHomeSections, allHomeSections, countHomeSections } from "@/lib/content/homeSections";
 import { HomeSections } from "@/components/home/HomeSections";
 import { getLocale, getT } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";
@@ -98,8 +98,12 @@ async function Lead() {
   return (
     <section className="relative aspect-[1678/937] w-full overflow-hidden">
       <h1 className="sr-only">{t("home.lead.title")}</h1>
-      {/* unoptimized: served exactly as saved (no resizing or recompression), so it stays sharp. */}
-      <Image src="/world/bg.png" alt="" fill priority unoptimized className="object-cover" />
+      {/* WebP copies of the client's valley painting (original in design/): 0.6 MB full size, 0.3 MB on phones. */}
+      <picture>
+        <source media="(max-width: 768px)" srcSet="/world/bg-1200.webp" type="image/webp" />
+        <source srcSet="/world/bg.webp" type="image/webp" />
+        <img src="/world/bg.webp" alt="" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      </picture>
     </section>
   );
 }
@@ -107,7 +111,7 @@ async function Lead() {
 /** The hand-built layout from before the home page builder; shown only while no sections exist. */
 async function ClassicSections() {
   const [categories, bestSellers, combos, settings, t] = await Promise.all([
-    db.category.findMany({ orderBy: { sortOrder: "asc" }, include: { products: { where: visibleProductWhere(), take: 1, select: { name: true, imageColor: true, imageUrl: true } } } }).then((rows) => localizeCategories(rows)),
+    db.category.findMany({ where: liveCategoryWhere, orderBy: { sortOrder: "asc" }, include: { products: { where: visibleProductWhere(), take: 1, select: { name: true, imageColor: true, imageUrl: true } } } }).then((rows) => localizeCategories(rows)),
     listProducts({ bestSellers: true }),
     listProducts({ combo: true }),
     getSettings(),

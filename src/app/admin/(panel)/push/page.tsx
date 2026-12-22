@@ -1,7 +1,7 @@
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { PUSH_LIMITS } from "@/lib/webPushRules";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { PUSH_LIMITS } from "@/lib/messaging/webPushRules";
 import { sendPushCampaign } from "../../pushActions";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../suppliers/ActionForm";
@@ -28,14 +28,14 @@ export default async function PushPage() {
   return (
     <div className="grid max-w-4xl gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Push notifications</h1>
+        <h1 className="page-title">Push notifications</h1>
         <p className="mt-1 text-sm text-ink-soft">
           Shoppers can allow notifications from the site on their phone or computer (on the order page and in My account). Signed-in customers get their order updates
           {settings.pushOrderUpdates ? "" : " (switched off in Settings)"}; everyone who ticked &ldquo;Offers and news&rdquo; gets what you send here.
         </p>
       </div>
       {settings.pushOn !== 1 && <p className="rounded-lg bg-grain-50 px-3 py-2 text-sm">Push is switched off in Settings → &ldquo;Browser push notifications&rdquo;.</p>}
-      {keys === "missing" && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">VAPID keys are not set, so push is off. Run <code>npx tsx scripts/make-vapid-keys.ts</code> and add the three VAPID_ values to the server environment.</p>}
+      {keys === "missing" && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">VAPID keys are not set, so push is off. Run <code>npx tsx scripts/setup/make-vapid-keys.ts</code> and add the three VAPID_ values to the server environment.</p>}
       {keys === "dev" && <p className="rounded-lg bg-grain-50 px-3 py-2 text-sm">Development: using a key pair kept in the database. Set VAPID keys in production; subscriptions made with these dev keys won&rsquo;t work there.</p>}
 
       <dl className="grid gap-3 sm:grid-cols-4">

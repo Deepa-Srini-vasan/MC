@@ -1,7 +1,7 @@
-import { db } from "@/lib/db";
-import { readSession, isStaff } from "@/lib/auth";
-import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/uploads";
-import { COVER_PATH, publishedWhere } from "@/lib/articles";
+import { db } from "@/lib/core/db";
+import { readSession, isStaff } from "@/lib/auth/auth";
+import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/content/uploads";
+import { COVER_PATH, publishedWhere } from "@/lib/content/articles";
 
 /**
  * Serves recipe / blog cover photos uploaded in Admin → Recipes & blog. Only files that an

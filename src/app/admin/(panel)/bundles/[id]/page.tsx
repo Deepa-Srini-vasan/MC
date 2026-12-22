@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { bundleStats, splitIds } from "@/lib/bundles";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { bundleStats, splitIds } from "@/lib/catalog/bundles";
 import { pageGuard } from "../../guard";
 import { ActionForm } from "../../products/ActionForm";
 import { BundleForm, type BundleFormValues } from "../BundleForm";
@@ -36,7 +36,7 @@ export default async function EditBundle({ params, searchParams }: { params: Pro
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href="/admin/bundles" className="text-sm text-leaf-700 underline">← All boxes</Link>
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">{b.name} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
+          <h1 className="flex flex-wrap items-center gap-2 page-title">{b.name} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <a href={`/boxes/${b.slug}${st.label === "Live" ? "" : "?preview=1"}`} target="_blank" rel="noreferrer" className="btn-ghost">View on store<span className="sr-only"> (opens in a new tab)</span></a>

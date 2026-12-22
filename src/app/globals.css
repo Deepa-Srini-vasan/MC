@@ -27,7 +27,7 @@
   color: rgb(var(--ink));
 }
 
-/* Tamil / Hindi storefront: storybook fonts for Latin letters, Noto for the script (see app/layout.tsx).
+/* Indian-language storefront (ta, hi, te, ml, kn): storybook fonts for Latin letters, Noto for the script (see app/layout.tsx).
    Tamil words run long, so headings get a slightly smaller line box and break between words. */
 html[data-locale="ta"] .theme-kids {
   --font-display: var(--font-kid-display), var(--font-tamil);
@@ -37,9 +37,11 @@ html[data-locale="hi"] .theme-kids {
   --font-display: var(--font-kid-display), var(--font-deva);
   --font-body: var(--font-kid-body), var(--font-deva);
 }
-html[data-locale="ta"] .theme-kids :is(h1, h2, h3),
-html[data-locale="hi"] .theme-kids :is(h1, h2, h3) { overflow-wrap: anywhere; line-height: 1.3; }
-html[data-locale="ta"] .theme-kids .btn { overflow-wrap: anywhere; text-align: center; }
+html[data-locale="te"] .theme-kids { --font-display: var(--font-kid-display), var(--font-telugu); --font-body: var(--font-kid-body), var(--font-telugu); }
+html[data-locale="ml"] .theme-kids { --font-display: var(--font-kid-display), var(--font-malayalam); --font-body: var(--font-kid-body), var(--font-malayalam); }
+html[data-locale="kn"] .theme-kids { --font-display: var(--font-kid-display), var(--font-kannada); --font-body: var(--font-kid-body), var(--font-kannada); }
+html:not([data-locale="en"]) .theme-kids :is(h1, h2, h3) { overflow-wrap: anywhere; line-height: 1.3; }
+html:is([data-locale="ta"], [data-locale="te"], [data-locale="ml"], [data-locale="kn"]) .theme-kids .btn { overflow-wrap: anywhere; text-align: center; }
 
 /* Storefront theme: "classic". Navy from the logo's blue as the main colour, saffron from the logo as the
    accent, ivory paper, a traditional serif for headings and Inter for text. Square-ish corners, thin rules,
@@ -57,12 +59,15 @@ html[data-locale="ta"] .theme-kids .btn { overflow-wrap: anywhere; text-align: c
 }
 html[data-locale="ta"] .theme-classic { --font-display: var(--font-serif), var(--font-tamil); --font-body: var(--font-inter), var(--font-tamil); }
 html[data-locale="hi"] .theme-classic { --font-display: var(--font-serif), var(--font-deva); --font-body: var(--font-inter), var(--font-deva); }
+html[data-locale="te"] .theme-classic { --font-display: var(--font-serif), var(--font-telugu); --font-body: var(--font-inter), var(--font-telugu); }
+html[data-locale="ml"] .theme-classic { --font-display: var(--font-serif), var(--font-malayalam); --font-body: var(--font-inter), var(--font-malayalam); }
+html[data-locale="kn"] .theme-classic { --font-display: var(--font-serif), var(--font-kannada); --font-body: var(--font-inter), var(--font-kannada); }
 html[data-locale="ta"] .theme-classic :is(h1, h2, h3),
 html[data-locale="hi"] .theme-classic :is(h1, h2, h3) { overflow-wrap: anywhere; line-height: 1.3; }
 html[data-locale="ta"] .theme-classic .btn { overflow-wrap: anywhere; text-align: center; }
 
 /* Storefront theme: "organic" (Organic Biophilic, from the UI/UX Pro Max skill; full spec in
-   design-system/nutri-foodzee/MASTER.md). Forest green as the main colour, earth brown and millet gold
+   design/system/MASTER.md). Forest green as the main colour, earth brown and millet gold
    as accents, warm beige paper, Lora headings and Nunito Sans text. Rounded 16–24px shapes, soft natural
    shadows, leaf and wave details. Every text colour below passes WCAG 4.5:1 on paper and on white. */
 .theme-organic {
@@ -83,6 +88,9 @@ html[data-locale="ta"] .theme-classic .btn { overflow-wrap: anywhere; text-align
 }
 html[data-locale="ta"] .theme-organic { --font-display: var(--font-lora), var(--font-tamil); --font-body: var(--font-nunito-sans), var(--font-tamil); }
 html[data-locale="hi"] .theme-organic { --font-display: var(--font-lora), var(--font-deva); --font-body: var(--font-nunito-sans), var(--font-deva); }
+html[data-locale="te"] .theme-organic { --font-display: var(--font-lora), var(--font-telugu); --font-body: var(--font-nunito-sans), var(--font-telugu); }
+html[data-locale="ml"] .theme-organic { --font-display: var(--font-lora), var(--font-malayalam); --font-body: var(--font-nunito-sans), var(--font-malayalam); }
+html[data-locale="kn"] .theme-organic { --font-display: var(--font-lora), var(--font-kannada); --font-body: var(--font-nunito-sans), var(--font-kannada); }
 html[data-locale="ta"] .theme-organic :is(h1, h2, h3),
 html[data-locale="hi"] .theme-organic :is(h1, h2, h3) { overflow-wrap: anywhere; line-height: 1.3; }
 html[data-locale="ta"] .theme-organic .btn { overflow-wrap: anywhere; text-align: center; }
@@ -101,6 +109,17 @@ html[data-locale="ta"] .theme-organic .btn { overflow-wrap: anywhere; text-align
   .btn-accent { @apply btn bg-grain-500 text-ink hover:bg-grain-600; }
   .btn-ghost { @apply btn border border-line bg-white text-ink hover:border-leaf-500; }
   .input { @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm placeholder:text-ink-faint focus:border-leaf-500 focus:outline-none focus:ring-2 focus:ring-leaf-100; }
+  /* Drop-downs: the browser's own arrow sits right on the edge, so draw a chevron with breathing room
+     and keep the text clear of it. :not([multiple]) also lifts this above the themes' px-4. */
+  select.input:not([multiple]) {
+    -webkit-appearance: none; appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23586850' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .875rem center;
+    background-size: 1rem;
+    text-overflow: ellipsis;
+  }
   .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-soft; }
   .card { @apply rounded-xl border border-line bg-white; }
   .pill { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
@@ -245,12 +264,95 @@ html[data-locale="ta"] .theme-organic .btn { overflow-wrap: anywhere; text-align
   .theme-admin .btn-primary:hover { filter: brightness(1.06); }
   .theme-admin .btn-ghost { @apply border-transparent bg-white; box-shadow: 0 6px 16px -12px rgb(27 90 10 / .5), 0 0 0 1px rgb(var(--line)); }
   .theme-admin .btn-ghost:hover { box-shadow: 0 6px 16px -12px rgb(27 90 10 / .6), 0 0 0 1px rgb(var(--leaf-200)); }
-  .theme-admin .input { @apply rounded-xl; background: #fffdf9; }
+  .theme-admin .input { @apply rounded-xl; background-color: #fffdf9; }
   .theme-admin .label { @apply normal-case tracking-normal text-[13px] font-bold text-ink-soft; }
   .theme-admin .pill { @apply px-3 py-1; }
   .theme-admin h1 { @apply font-extrabold tracking-tight text-[#173d0e]; }
   .theme-admin h2 { @apply font-extrabold text-[#1f3318]; }
   .theme-admin table thead { @apply text-ink-faint; }
+  /* ----- Inner admin pages: the dashboard's look (PageFrame.tsx) ----- */
+  .theme-admin .page-frame { position: relative; padding-top: 6px; }
+  /* A card stretched to the height of its neighbour keeps its content at the top instead of spreading the rows apart. */
+  :where(.theme-admin .page-frame .card.grid) { align-content: start; }
+  /* Phones: a grid column may shrink below its widest child (a table, a tab strip, a long code line),
+     so that child scrolls inside its own box instead of pushing the whole page sideways. */
+  :where(.theme-admin .page-frame) :where(.grid) > * { min-width: 0; }
+  :where(.theme-admin .page-frame) :where(pre, code) { overflow-wrap: anywhere; }
+  /* Screen-reader-only labels inside a scrolling table must stay inside it, not poke out past the page edge. */
+  :where(.theme-admin .page-frame) :where(.overflow-x-auto) { position: relative; }
+  /* From tablet up, a form's main button is as wide as its label instead of stretching across the card
+     (phones keep full-width buttons, easier to tap). Any explicit width or justify-self class still wins. */
+  @media (min-width: 768px) {
+    :where(.theme-admin .page-frame) :where(.grid) > :where(button.btn-primary, button.btn-ghost, a.btn-primary, a.btn-ghost) { justify-self: start; }
+  }
+  /* The valley from the dashboard banner, faded in behind the page title (princess cropped off). */
+  .theme-admin .page-banner {
+    position: absolute; top: -10px; right: -16px; z-index: 0; pointer-events: none;
+    height: 118px; width: min(55%, 520px); object-fit: cover; object-position: right center; opacity: .3;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 60%), linear-gradient(to bottom, #000 45%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0%, #000 60%), linear-gradient(to bottom, #000 45%, transparent 100%);
+    mask-composite: intersect;
+  }
+  @media (min-width: 640px) { .theme-admin .page-banner { right: -32px; height: 150px; } }
+  @media (min-width: 1280px) { .theme-admin .page-banner { opacity: .5; } }
+  .theme-admin .page-title { @apply text-[30px] font-extrabold leading-tight tracking-tight text-[#173d0e] sm:text-[36px]; }
+  .theme-admin .page-frame[data-icon] .page-title::before {
+    content: ""; display: inline-block; flex-shrink: 0; vertical-align: -.3em; margin-right: .55rem;
+    width: 1.35em; height: 1.35em; background: var(--page-icon) center / contain no-repeat;
+    filter: drop-shadow(0 4px 6px rgb(27 90 10 / .18));
+  }
+  /* Number tiles (a card holding a label and one big number): coloured like the dashboard's tiles. */
+  .theme-admin .page-frame .card:has(> .tnum:is(.text-xl, .text-2xl)) {
+    position: relative; overflow: hidden; isolation: isolate; border-color: transparent;
+    background: linear-gradient(135deg, #fff9e8 0%, #fdeec2 100%);
+  }
+  .theme-admin .page-frame .card:has(> .tnum:is(.text-xl, .text-2xl)):nth-child(4n+2) { background: linear-gradient(135deg, #f4faee 0%, #dff0d2 100%); }
+  .theme-admin .page-frame .card:has(> .tnum:is(.text-xl, .text-2xl)):nth-child(4n+3) { background: linear-gradient(135deg, #fff4ec 0%, #fde1cf 100%); }
+  .theme-admin .page-frame .card:has(> .tnum:is(.text-xl, .text-2xl)):nth-child(4n+4) { background: linear-gradient(135deg, #eef8f4 0%, #d4eee2 100%); }
+  .theme-admin .page-frame .card:has(> .tnum:is(.text-xl, .text-2xl))::after {
+    content: ""; position: absolute; z-index: -1; right: -34px; top: -34px; width: 110px; height: 110px; border-radius: 9999px;
+    background: rgb(255 255 255 / .5);
+  }
+  .theme-admin .page-frame .card:has(> .tnum:is(.text-xl, .text-2xl)) > :first-child {
+    text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 800; color: #3e5236;
+  }
+  .theme-admin .page-frame .card:has(> .tnum:is(.text-xl, .text-2xl)) > .tnum {
+    font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; color: #1f3318;
+  }
+  .theme-admin .page-frame .card.border-red-200:has(> .tnum) { box-shadow: inset 0 0 0 2px rgb(254 202 202); }
+  .theme-admin .page-frame .card.border-grain-300:has(> .tnum) { box-shadow: inset 0 0 0 2px rgb(var(--grain-300)); }
+  /* Tables: a soft green header band and a gentle row hover, as on the dashboard lists. */
+  .theme-admin .page-frame table thead th {
+    background: #f1f8ec; color: #5d6f55; font-size: 13px; font-weight: 800; text-transform: none; letter-spacing: 0;
+  }
+  .theme-admin .page-frame table thead tr:first-child th:first-child { border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
+  .theme-admin .page-frame table thead tr:first-child th:last-child { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
+  .theme-admin .page-frame table tbody tr:hover > td { background: #f8fcf3; }
+  /* Every column gets breathing room on both sides, so a heading sits exactly over its column and
+     neighbouring columns never touch. A padding class on a cell (px-4 on the first column) still wins. */
+  :where(.theme-admin .page-frame) :where(th, td) { padding-left: .75rem; padding-right: .75rem; }
+  /* Same top and bottom room in every cell, so in a top-aligned row all first lines sit level. */
+  :where(.theme-admin .page-frame) :where(td) { padding-top: .625rem; padding-bottom: .625rem; }
+  :where(.theme-admin .page-frame) :where(thead th) { white-space: nowrap; vertical-align: middle; }
+  /* Short values never break across lines: amounts, counts, codes, order numbers, status pills.
+     Long text (names, notes) takes the squeeze instead. A whitespace-normal class still wins. */
+  :where(.theme-admin .page-frame) :where(td.tnum, td.text-right, td.font-mono, td.whitespace-nowrap) { white-space: nowrap; }
+  :where(.theme-admin .page-frame) :where(td) :where(a[href^="/admin/orders/"], .pill, .font-mono) { white-space: nowrap; }
+  /* A table wider than its card scrolls sideways; a soft shadow on the cut edge shows there is more. */
+  .theme-admin .page-frame .overflow-x-auto:has(> table) {
+    background:
+      linear-gradient(to right, #fffdf9 30%, rgb(255 253 249 / 0)) left / 32px 100% no-repeat local,
+      linear-gradient(to left, #fffdf9 30%, rgb(255 253 249 / 0)) right / 32px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(27 90 10 / .16), transparent) left / 12px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(27 90 10 / .16), transparent) right / 12px 100% no-repeat scroll,
+      #fffdf9;
+  }
+  /* The Actions column (RowActions.tsx) stays pinned to the right edge while a wide table scrolls. */
+  .theme-admin .page-frame :is(th, td).row-actions { position: sticky; right: 0; z-index: 1; text-align: right; }
+  .theme-admin .page-frame td.row-actions { background: #fffdf9; box-shadow: -10px 0 12px -12px rgb(27 90 10 / .35); }
+  .theme-admin .page-frame thead th.row-actions { box-shadow: -10px 0 12px -12px rgb(27 90 10 / .35); }
+  .theme-admin .page-frame table tbody tr:hover > td.row-actions { background: #f8fcf3; }
   /* Glossy rounded icon square used on tiles and lists */
   .clay {
     @apply grid place-items-center rounded-2xl;
@@ -259,8 +361,10 @@ html[data-locale="ta"] .theme-organic .btn { overflow-wrap: anywhere; text-align
   .admin-sidebar { background: linear-gradient(180deg, #0f3a09 0%, #155010 45%, #1d6614 100%); }
   .admin-active {
     background: linear-gradient(180deg, #ffd96a 0%, #f6b93b 100%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 10px 20px -12px rgb(246 185 59 / .9);
   }
+  /* Minimized admin sidebar: footer links show their icon only, centred. */
+  .admin-sidebar[data-mini] .side-label, .admin-sidebar[data-mini] .side-art { display: none; }
+  .admin-sidebar[data-mini] form button, .admin-sidebar[data-mini] a { justify-content: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -395,4 +499,67 @@ html[data-locale="ta"] .theme-organic .btn { overflow-wrap: anywhere; text-align
       url("/world/footer.webp") top / 100% 100% no-repeat,
       linear-gradient(transparent 9vw, #2d0a44 9vw);
   }
+}
+
+/* ---------- Client artwork replacing small drawings (see src/lib/content/siteArt.ts) ----------
+   <html data-art="..."> lists the pictures that exist; only then is the file loaded and the drawing hidden. */
+.art { display: none; background: center / contain no-repeat; }
+html[data-art~="eye"] .art-eye { display: inline-block; background-image: url("/brand/icons/ui-eye.webp"); }
+html[data-art~="eye"] .art-off-eye { display: none; }
+html[data-art~="chat"] .art-chat { display: inline-block; background-image: url("/brand/icons/ui-chat.webp"); }
+html[data-art~="chat"] .art-off-chat { display: none; }
+/* With the client's chat picture, the picture is the button: no circle, ring or shadow behind it. */
+html[data-art~="chat"] .chat-launcher { background: transparent; box-shadow: none; border-radius: 1rem; filter: drop-shadow(0 6px 10px rgb(27 52 16 / .28)); }
+html[data-art~="hills"] .art-hills { display: block; background: url("/brand/deco-hills.webp") center bottom / 100% 100% no-repeat; }
+html[data-art~="hills"] .art-off-hills { display: none; }
+html[data-art~="eyebrow"] .theme-organic .eyebrow::before { width: 20px; height: 20px; background: url("/brand/icons/deco-eyebrow-leaf.webp") center / contain no-repeat; }
+html[data-art~="underline"] .theme-organic .rule { width: 132px; height: 35px; margin-block: -6px; background: url("/brand/deco-underline.webp") center / contain no-repeat; }
+
+/* A section label with its own icon (home page) drops the default leaf mark. */
+.theme-organic .eyebrow.has-icon::before { display: none; }
+
+/* My account: the soft white panels shared by the side menu (layout) and the sections. */
+.acct-panel { border-radius: 22px; background: #fff; padding: 1.25rem; box-shadow: 0 10px 22px -14px rgba(40,32,20,.35), 0 2px 0 rgba(40,32,20,.05); }
+@media (min-width: 640px) { .acct-panel { padding: 1.5rem; } }
+.acct-h2 { display: flex; align-items: center; gap: .5rem; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; }
+/* My account: page heading row, and cards from shared components given the same soft look. */
+.acct-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.acct-cards .card { border-radius: 22px; border: 0; box-shadow: 0 10px 22px -14px rgba(40,32,20,.35), 0 2px 0 rgba(40,32,20,.05); }
+@media (min-width: 640px) { .acct-cards > .card, .acct-cards > * > .card { padding: 1.5rem; } }
+/* Cards inside an account panel sit flat with a thin line, so boxes don't stack shadows. */
+.acct-panel.acct-cards .card { box-shadow: none; border: 1px solid #ece6da; border-radius: 18px; }
+
+/* ---------- "Build your millet world" game (/play) ---------- */
+@keyframes nfzReady { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(255 226 122 / 0); } 50% { transform: scale(1.06); box-shadow: 0 0 14px 4px rgb(255 226 122 / .8); } }
+@keyframes nfzPop { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px); } }
+@media (prefers-reduced-motion: reduce) { [class*="animate-[nfz"] { animation: none !important; } }
+
+/* ---- Story book (/story): matte paper, cloth cover and printed pictures ---- */
+/* Fine paper grain and long fibres, generated (not a picture): keeps the pages looking like uncoated paper. */
+.nfz-paper {
+  background-color: #f2ead9;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .25  0 0 0 0 .16  0 0 0 .15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .22  0 0 0 .1 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
+    radial-gradient(ellipse at 50% 45%, rgba(255, 252, 244, 0.55), rgba(255, 252, 244, 0) 70%);
+}
+/* Linen book cloth for the cover board. */
+.nfz-cloth {
+  background-color: #5d3b25;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    repeating-linear-gradient(0deg, rgba(255, 235, 210, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #6a4329, #4f311e);
+}
+/* Pictures look printed on the page: slightly softer colour, with the paper grain showing through. */
+.nfz-print { filter: saturate(0.88) contrast(0.93) brightness(1.02) sepia(0.06); }
+.nfz-print-grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .24  0 0 0 0 .16  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+/* The stacked edges of the pages beside the open book. */
+.nfz-page-edges {
+  background-color: #e9dfc9;
+  background-image: repeating-linear-gradient(var(--edge-dir, 90deg), rgba(120, 95, 60, 0.28) 0 1px, rgba(255, 250, 238, 0.6) 1px 2px, transparent 2px 3px);
 }

@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { getSettings } from "@/lib/settings";
-import { FAQ_CATEGORIES, FAQ_LIMITS, starterFaqs } from "@/lib/faq";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { getSettings } from "@/lib/core/settings";
+import { FAQ_CATEGORIES, FAQ_LIMITS, starterFaqs } from "@/lib/content/faq";
 
 export type FaqResult = { error?: string; message?: string; ok?: boolean; at?: number } | undefined;
 

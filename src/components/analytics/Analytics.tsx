@@ -8,7 +8,7 @@ import { useT } from "@/i18n/client";
 import {
   CONSENT_EVENT, OPEN_CONSENT_EVENT, initAnalytics, readConsent, track, writeConsent,
   type AnalyticsConfig, type Consent,
-} from "@/lib/analytics";
+} from "@/lib/marketing/analytics";
 
 /**
  * Cookie banner + GA4/Meta loader for the storefront. Renders nothing when tracking is off.

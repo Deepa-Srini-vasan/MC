@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
 import {
   CHANGED_MIND_PICKUP_FEE_PAISE, MAX_PHOTOS, NO_PICKUP_BELOW_PAISE, PHOTO_REQUIRED, POINTS_BONUS_PCT, RETURN_REASONS, RETURN_REASON_LABEL,
   RETURN_WINDOW_DAYS, exchangeOptions, returnEligibility, typesFor,
-} from "@/lib/returns";
+} from "@/lib/orders/returns";
 import { ReturnForm } from "./ReturnForm";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
@@ -14,7 +14,7 @@ import type { TFn } from "@/i18n/core";
 import type { TKey } from "@/i18n/types";
 import type { Locale } from "@/i18n/config";
 import { rich } from "../../../account/rich";
-import { localizeProducts } from "@/lib/translate";
+import { localizeProducts } from "@/lib/core/translate";
 
 /** returnEligibility() explains itself in English; show the same reason in the visitor's language. */
 function whyText(t: TFn<TKey>, locale: Locale, elig: { why: string | null; windowEndsAt: Date | null; openCount: number }) {

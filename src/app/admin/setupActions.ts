@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireStaff, normalisePhone } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { BANNER_COLORS, CONTENT_KEYS, contentKey, getStoreContent, isSafeLink, GA4_ID_RE, PIXEL_ID_RE, type StoreContent, GRIEVANCE_KEYS, grievanceKey, getGrievanceOfficer, type GrievanceOfficer, LEGAL_KEYS, legalKey, type StoreLegal, FSSAI_RE, IFSC_RE, BANK_ACCOUNT_RE } from "@/lib/storeContent";
-import { validateGstin } from "@/lib/gstin";
-import { ORDER_ALERT_KEYS, getOrderAlertSettings, sendNewOrderAlert } from "@/lib/orderAlerts";
-import { parseAlertRecipients } from "@/lib/orderAlertRules";
+import { db } from "@/lib/core/db";
+import { requireStaff, normalisePhone } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { BANNER_COLORS, CONTENT_KEYS, contentKey, getStoreContent, isSafeLink, GA4_ID_RE, PIXEL_ID_RE, type StoreContent, GRIEVANCE_KEYS, grievanceKey, getGrievanceOfficer, type GrievanceOfficer, LEGAL_KEYS, legalKey, type StoreLegal, FSSAI_RE, IFSC_RE, BANK_ACCOUNT_RE } from "@/lib/content/storeContent";
+import { validateGstin } from "@/lib/finance/gstin";
+import { ORDER_ALERT_KEYS, getOrderAlertSettings, sendNewOrderAlert } from "@/lib/orders/orderAlerts";
+import { parseAlertRecipients } from "@/lib/orders/orderAlertRules";
 
 export type FormResult = { error?: string; ok?: string } | undefined;
 
@@ -221,7 +221,7 @@ export async function saveGrievanceOfficer(_prev: FormResult, fd: FormData): Pro
   return { ok: "Saved. The privacy policy, footer and privacy request page show the new details." };
 }
 
-/* ---------- New-order alerts to staff (src/lib/orderAlerts.ts) ---------- */
+/* ---------- New-order alerts to staff (src/lib/orders/orderAlerts.ts) ---------- */
 
 export async function saveOrderAlerts(_prev: FormResult, fd: FormData): Promise<FormResult> {
   const u = await guard("settings");

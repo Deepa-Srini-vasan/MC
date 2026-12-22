@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { currentUser } from "@/lib/auth";
-import { razorpayEnabled, testPaymentsEnabled } from "@/lib/payments";
-import { GIFT_AMOUNTS_PAISE, GIFT_MAX_PAISE, GIFT_MIN_PAISE, validityMonths } from "@/lib/giftCards";
+import { currentUser } from "@/lib/auth/auth";
+import { razorpayEnabled, testPaymentsEnabled } from "@/lib/payments/payments";
+import { GIFT_AMOUNTS_PAISE, GIFT_MAX_PAISE, GIFT_MIN_PAISE, validityMonths } from "@/lib/payments/giftCards";
 import { GiftCardBuyClient } from "./GiftCardBuyClient";
 import { getT, getLocale } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";

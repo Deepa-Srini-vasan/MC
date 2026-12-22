@@ -1,8 +1,9 @@
+import { AccountIcon } from "@/lib/content/accountIcons";
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { walletBalance, walletLedger, WALLET_TYPE_LABEL } from "@/lib/wallet";
-import { GIFT_STATUS_LABEL } from "@/lib/giftCards";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { walletBalance, walletLedger, WALLET_TYPE_LABEL } from "@/lib/payments/wallet";
+import { GIFT_STATUS_LABEL } from "@/lib/payments/giftCards";
 import { RedeemBox } from "../gift-cards/RedeemBox";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
@@ -24,7 +25,7 @@ export async function WalletCard({ userId }: { userId: string }) {
   ]);
   return (
     <section id="wallet" className="card grid scroll-mt-24 gap-3 p-5" aria-labelledby="wallet-h">
-      <span id="wallet-h" className="text-xs font-semibold uppercase tracking-wide text-ink-soft">{t("account.wallet.title")}</span>
+      <span id="wallet-h" className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-soft"><AccountIcon name="wallet" className="h-6 w-6" />{t("account.wallet.title")}</span>
       <span className="tnum text-3xl font-bold text-leaf-800">{rupees(balance, { decimals: true })}</span>
       <span className="text-sm text-ink-soft">{t("account.wallet.note")}</span>
       <details className="rounded-lg border border-line p-3">

@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useServerForm } from "@/components/useServerForm";
-import { INDIAN_STATES } from "@/lib/indianStates";
+import { INDIAN_STATES } from "@/lib/core/indianStates";
 import { deleteShippingRule, saveShippingRule } from "../../shippingRuleActions";
 import { Msg } from "./ShippingForms";
 
-export type RuleRow = { id: string; name: string; kind: string; matches: string; feePaise: number; freeAbovePaise: number | null; codOff: boolean; active: boolean; expressFeePaise: number | null; expressEtaDays: number | null };
+export type RuleRow = { id: string; name: string; kind: string; matches: string; feePaise: number; freeAbovePaise: number | null; codOff: boolean; noDelivery: boolean; active: boolean; expressFeePaise: number | null; expressEtaDays: number | null };
 
 const rs = (p: number | null) => (p === null ? "" : String(p / 100));
 
@@ -67,6 +67,7 @@ export function ShippingRuleForm({ rule, defaultFeePaise }: { rule?: RuleRow; de
       </div>
       <div className="flex flex-wrap gap-5 text-sm">
         <label className="flex items-center gap-2 font-semibold"><input type="checkbox" name="codOff" defaultChecked={rule?.codOff} className="h-4 w-4 accent-leaf-700" />No cash on delivery here</label>
+        <label className="flex items-center gap-2 font-semibold text-red-800"><input type="checkbox" name="noDelivery" defaultChecked={rule?.noDelivery} className="h-4 w-4 accent-red-700" />We don&rsquo;t deliver here (checkout refuses these pincodes)</label>
         <label className="flex items-center gap-2 font-semibold"><input type="checkbox" name="active" defaultChecked={rule?.active ?? true} className="h-4 w-4 accent-leaf-700" />Active</label>
       </div>
       <Msg state={state} />

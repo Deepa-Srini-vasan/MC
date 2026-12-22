@@ -1,6 +1,6 @@
-import { db } from "@/lib/db";
-import { DIET_PREFS, KIDS_AGES, LANGUAGES } from "@/lib/profile";
-import { toIstInput } from "@/lib/ist";
+import { db } from "@/lib/core/db";
+import { DIET_PREFS, KIDS_AGES, LANGUAGES } from "@/lib/auth/profile";
+import { toIstInput } from "@/lib/core/ist";
 import type { Choices } from "./SegmentBuilder";
 
 export const STATUS_PILL: Record<string, { label: string; cls: string }> = {

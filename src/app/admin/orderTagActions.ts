@@ -1,19 +1,22 @@
 "use server";
 
+import { NO_ORDER_WORK, canWorkOrders } from "@/lib/orders/refundLimits";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { changeOrderStatus, ORDER_STATUS_LABEL, StatusMoveError } from "@/lib/orders";
-import { DUPLICATE_CANCEL_REASON, PRIORITY_LABEL, TAG_COLORS, ensureAutoTag, isPriority } from "@/lib/orderTags";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { changeOrderStatus, ORDER_STATUS_LABEL, StatusMoveError } from "@/lib/orders/orders";
+import { DUPLICATE_CANCEL_REASON, PRIORITY_LABEL, TAG_COLORS, ensureAutoTag, isPriority } from "@/lib/orders/orderTags";
 
-/* Order tags, priority and the duplicate check (src/lib/orderTags.ts). Every change: logActivity + an OrderEvent note. */
+/* Order tags, priority and the duplicate check (src/lib/orders/orderTags.ts). Every change: logActivity + an OrderEvent note. */
 
 async function guard() {
   const u = await requireStaff("orders");
   if (!u) throw new Error("You don't have access to this area");
   if (u.mustChangePassword) throw new Error("Set your own password first");
+  if (!canWorkOrders(u.role)) throw new Error(NO_ORDER_WORK);
   return u;
 }
 

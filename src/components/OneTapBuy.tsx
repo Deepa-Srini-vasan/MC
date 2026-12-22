@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 import { useT } from "@/i18n/client";
 
 type Line = { variantId: string; qty: number; bundleId?: string | null; bundleKey?: string | null };
@@ -14,7 +14,7 @@ let status: Promise<{ ready: boolean }> | null = null;
 const readyCheck = () => (status ??= fetch("/api/checkout/one-tap", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ ready: false })));
 
 /**
- * "Buy now" for signed-in customers with a saved address (src/lib/oneTapRules.ts). Shows where it goes
+ * "Buy now" for signed-in customers with a saved address (src/lib/auth/oneTapRules.ts). Shows where it goes
  * and how it's paid; one tap places the order for exactly the amount shown. Renders nothing otherwise.
  */
 export function OneTapBuy({ lines, label = "buyNow", onPlaced, className = "" }: { lines: Line[]; label?: "buyNow" | "placeOrder"; onPlaced?: () => void; className?: string }) {

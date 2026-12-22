@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { addressChangeBlock, sameState } from "@/lib/orderSelfServiceRules";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { addressChangeBlock, sameState } from "@/lib/orders/orderSelfServiceRules";
 import { getT } from "@/i18n/server";
 import { AddressForm } from "../../../account/addresses/AddressForm";
 import { changeMyOrderAddress } from "../selfActions";

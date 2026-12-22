@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { pageGuard } from "../../guard";
-import { rupees } from "@/lib/money";
-import { canSend } from "@/lib/campaigns";
-import { partnerUrl, shareUrl } from "@/lib/affiliates";
-import { COMMISSION_LABEL, commissionTotals, type CommissionStatus } from "@/lib/affiliateRules";
+import { rupees } from "@/lib/core/money";
+import { canSend } from "@/lib/marketing/campaigns";
+import { partnerUrl, shareUrl } from "@/lib/marketing/affiliates";
+import { COMMISSION_LABEL, commissionTotals, type CommissionStatus } from "@/lib/marketing/affiliateRules";
 import { resetPartnerLink, voidCommission } from "../../../affiliateActions";
 import { AffiliateForm } from "../AffiliateForm";
 import { PayoutForm } from "./PayoutForm";
+import { DeleteButton } from "../../DeleteButton";
+import { deleteAffiliate } from "../../../deleteActions";
 
 export const metadata = { title: "Affiliate" };
 
@@ -34,7 +36,7 @@ export default async function AffiliatePage({ params }: { params: Promise<{ id: 
     <div className="grid gap-5">
       <div>
         <Link href="/admin/affiliates" className="text-sm text-ink-soft hover:underline">← Affiliates</Link>
-        <h1 className="text-2xl font-bold">{a.name} {a.handle && <span className="text-lg font-normal text-ink-soft">{a.handle}</span>} {!a.isActive && <span className="pill ml-2 bg-line align-middle text-sm text-ink-soft">Off</span>}</h1>
+        <h1 className="page-title">{a.name} {a.handle && <span className="text-lg font-normal text-ink-soft">{a.handle}</span>} {!a.isActive && <span className="pill ml-2 bg-line align-middle text-sm text-ink-soft">Off</span>}</h1>
         <p className="text-sm text-ink-soft">Code <b className="font-mono">{c.code}</b> · {c.description}{c.minOrderPaise ? ` on orders of ${rupees(c.minOrderPaise)}+` : ""} · {a.commissionPct}% commission · used {c.usedCount} time{c.usedCount === 1 ? "" : "s"}</p>
       </div>
 
@@ -123,6 +125,11 @@ export default async function AffiliatePage({ params }: { params: Promise<{ id: 
             maxDiscount: c.maxDiscountPaise ? String(c.maxDiscountPaise / 100) : "", payoutDetails: a.payoutDetails ?? "", notes: a.notes ?? "", isActive: a.isActive,
           }}
         />
+        {editor && (
+          <div className="mt-5 border-t border-line pt-4">
+            <DeleteButton action={deleteAffiliate} id={a.id} label="Delete partner" confirm={`Delete the partner ${a.name}? Their code ${c.code} is removed too if no order used it. This can't be undone.`} hint="Only a partner with no commissions and no payouts can be deleted. Otherwise switch them off." />
+          </div>
+        )}
       </section>
     </div>
   );

@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { apiAuth, apiError, apiJson, decodeCursor, encodeCursor, pageSize } from "@/lib/apiKeys";
-import { orderInclude, orderPayload } from "@/lib/apiV1";
+import { db } from "@/lib/core/db";
+import { apiAuth, apiError, apiJson, decodeCursor, encodeCursor, pageSize } from "@/lib/auth/apiKeys";
+import { orderInclude, orderPayload } from "@/lib/auth/apiV1";
 
 export const dynamic = "force-dynamic";
 

@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { getSettings } from "@/lib/settings";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { getSettings } from "@/lib/core/settings";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
 import { LdForm } from "../local-deliveries/LdForm";
 import { addLocalPincodes, changeHoliday, changeLocalPincode, deleteSlot, saveLocalSettings, saveSlot } from "../../localDeliveryActions";
-import { allSlotDays } from "@/lib/localBooking";
-import { dayLabel, istParts, parseDays, timeRange, toClock } from "@/lib/localSlots";
+import { allSlotDays } from "@/lib/shipping/localBooking";
+import { dayLabel, istParts, parseDays, timeRange, toClock } from "@/lib/shipping/localSlots";
 
 export const metadata = { title: "Local delivery" };
 
@@ -48,7 +48,7 @@ export default async function LocalDeliverySettings() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Local delivery</h1>
+        <h1 className="page-title">Local delivery</h1>
         <p className="mt-1 max-w-3xl text-sm text-ink-soft">
           Our own riders deliver to the pincodes below in time slots the customer picks at checkout. Everywhere else ships by courier as before.
           Riders are staff accounts with the <b>Delivery rider</b> role (<Link href="/admin/users" className="text-leaf-700 underline">Staff & roles</Link>); orders are sent out from{" "}

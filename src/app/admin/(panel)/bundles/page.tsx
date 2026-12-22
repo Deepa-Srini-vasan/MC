@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { bundleStats, describeBox, eligiblePacks } from "@/lib/bundles";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { bundleStats, describeBox, eligiblePacks } from "@/lib/catalog/bundles";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { Icon } from "../icons";
 import { toggleBundle, deleteBundle } from "../../bundleActions";
 import { bundleStatus, nice } from "./data";
+import { BUILD_A_BOX } from "@/lib/core/features";
 
 export const metadata = { title: "Build-a-box" };
 
@@ -21,11 +22,16 @@ export default async function Bundles({ searchParams }: { searchParams: Promise<
     <div className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold"><Icon name="box" className="h-6 w-6" /> Build-a-box</h1>
+          <h1 className="flex items-center gap-2 page-title"><Icon name="box" className="h-6 w-6" /> Build-a-box</h1>
           <p className="text-sm text-ink-soft">Customers fill a box with packs they choose (e.g. “any 5 snacks for ₹499”). The box price is checked and applied in the cart; packs in a box don’t get automatic offers or coupons.</p>
         </div>
         <Link href="/admin/bundles/new" className="btn-primary">New box</Link>
       </div>
+      {!BUILD_A_BOX && (
+        <p className="rounded-xl bg-grain-50 px-4 py-3 text-sm text-grain-700">
+          Build a box is <b>switched off on the store</b>: customers don&apos;t see it in the menu and the box pages are hidden. Your boxes are kept here; ask your developer to switch the feature back on (BUILD_A_BOX in src/lib/core/features.ts).
+        </p>
+      )}
       {deleted && <p role="status" className="text-sm text-leaf-700">Box deleted.</p>}
 
       <section className="card grid grid-cols-3 gap-4 p-5" aria-label="All boxes">

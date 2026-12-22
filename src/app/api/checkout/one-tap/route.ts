@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { readSession } from "@/lib/auth";
-import { limitRequest } from "@/lib/rateLimit";
-import { cleanLines, sameTotal } from "@/lib/oneTapRules";
-import { oneTapPrice, oneTapReadiness, oneTapShow } from "@/lib/oneTap";
+import { readSession } from "@/lib/auth/auth";
+import { limitRequest } from "@/lib/core/rateLimit";
+import { cleanLines, sameTotal } from "@/lib/auth/oneTapRules";
+import { oneTapPrice, oneTapReadiness, oneTapShow } from "@/lib/auth/oneTap";
 import { POST as placeOrder } from "../../orders/route";
 
 /**

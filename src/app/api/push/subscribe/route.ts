@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { readSession } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { limitRequest } from "@/lib/rateLimit";
-import { pushAvailable, vapidKeys } from "@/lib/webPush";
-import { deviceLabel, subscriptionProblem } from "@/lib/webPushRules";
+import { readSession } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { limitRequest } from "@/lib/core/rateLimit";
+import { pushAvailable, vapidKeys } from "@/lib/messaging/webPush";
+import { deviceLabel, subscriptionProblem } from "@/lib/messaging/webPushRules";
 
 /**
- * Browser push subscriptions (src/lib/webPush.ts).
+ * Browser push subscriptions (src/lib/messaging/webPush.ts).
  *   GET                       → { on, publicKey } (publicKey only when push is on)
  *   POST   { subscription, offers? } → save / refresh this browser; linked to the signed-in customer
  *   PATCH  { endpoint, orders?, offers? } → change what this browser gets

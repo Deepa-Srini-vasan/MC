@@ -1,6 +1,6 @@
-import { db } from "@/lib/db";
-import { currentUser, requireStaff } from "@/lib/auth";
-import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/uploads";
+import { db } from "@/lib/core/db";
+import { currentUser, requireStaff } from "@/lib/auth/auth";
+import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/content/uploads";
 
 /** Serves return photos. They are private: only the customer who sent them and staff with the orders area. */
 export async function GET(_req: Request, { params }: { params: Promise<{ name: string }> }) {

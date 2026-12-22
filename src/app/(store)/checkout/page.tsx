@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { currentUser } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { INDIAN_STATES } from "@/lib/shipping";
-import { getSettings } from "@/lib/settings";
-import { emiConfigFrom } from "@/lib/emi";
+import { currentUser } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { INDIAN_STATES } from "@/lib/shipping/shipping";
+import { getSettings } from "@/lib/core/settings";
+import { emiConfigFrom } from "@/lib/payments/emi";
 import { CheckoutClient } from "./CheckoutClient";
 import { getT } from "@/i18n/server";
 import { cookies } from "next/headers";
-import { PARTNER_CODE_COOKIE } from "@/lib/cookieList";
+import { PARTNER_CODE_COOKIE } from "@/lib/core/cookieList";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {

@@ -1,6 +1,7 @@
-import { rupees } from "@/lib/money";
-import { getSettings, type StoreSettings } from "@/lib/settings";
-import { TIER_LABEL, tierEarnPct, tierFreeShippingAbove, tierProgress, type Tier } from "@/lib/loyaltyTiers";
+import { AccountIcon } from "@/lib/content/accountIcons";
+import { rupees } from "@/lib/core/money";
+import { getSettings, type StoreSettings } from "@/lib/core/settings";
+import { TIER_LABEL, tierEarnPct, tierFreeShippingAbove, tierProgress, type Tier } from "@/lib/marketing/loyaltyTiers";
 import { TierBadge } from "@/components/TierBadge";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
@@ -8,7 +9,7 @@ import type { TFn } from "@/i18n/core";
 import type { TKey } from "@/i18n/types";
 import { rich } from "./rich";
 
-/** Tier benefits in the visitor's language (same rules as tierBenefits in src/lib/loyaltyTiers.ts). */
+/** Tier benefits in the visitor's language (same rules as tierBenefits in src/lib/marketing/loyaltyTiers.ts). */
 function perksFor(tier: Tier, s: StoreSettings, t: TFn<TKey>): string[] {
   const out: string[] = [];
   const earn = tierEarnPct(tier, s);
@@ -31,8 +32,7 @@ export async function TierCard({ userId }: { userId: string }) {
     <section className="card grid gap-3 p-5" aria-labelledby="tier-h">
       <div className="flex items-center justify-between gap-2">
         <h2 id="tier-h" className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/icons/badge-crown.webp" alt="" className="h-6 w-6 object-contain" />{t("account.tier.title")}</h2>
+          <AccountIcon name="tier" className="h-6 w-6" />{t("account.tier.title")}</h2>
         <TierBadge tier={p.tier} />
       </div>
       <p className="text-sm">

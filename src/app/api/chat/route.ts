@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { currentUser, normalisePhone } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { limitRequest } from "@/lib/rateLimit";
-import { CHAT_LIMITS, cleanPage, isOnline, postVisitorMessage, threadForVisitor } from "@/lib/chat";
+import { currentUser, normalisePhone } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { limitRequest } from "@/lib/core/rateLimit";
+import { CHAT_LIMITS, cleanPage, isOnline, postVisitorMessage, threadForVisitor } from "@/lib/messaging/chat";
 import { isLocale } from "@/i18n/config";
 
 /**

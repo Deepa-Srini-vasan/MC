@@ -2,7 +2,7 @@ import Link from "next/link";
 import { pageGuard } from "../../(panel)/guard";
 import { PrintButton } from "../PrintButton";
 import { ordersForPrint, parseIds } from "../orders";
-import { pickLines } from "@/lib/pickList";
+import { pickLines } from "@/lib/orders/pickList";
 
 export const metadata = { title: "Pick list" };
 

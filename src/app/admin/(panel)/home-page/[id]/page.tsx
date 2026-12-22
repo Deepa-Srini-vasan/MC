@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { countdownOffers, defaultConfig, isSectionType, parseSection, sectionState, SECTION_INFO, toIstInput } from "@/lib/homeSections";
-import { landingPath } from "@/lib/landingPageRules";
-import { pickerAssets } from "@/lib/media";
+import { db } from "@/lib/core/db";
+import { countdownOffers, defaultConfig, isSectionType, parseSection, sectionState, SECTION_INFO, toIstInput } from "@/lib/content/homeSections";
+import { landingPath } from "@/lib/marketing/landingPageRules";
+import { pickerAssets } from "@/lib/content/media";
 import { pageGuard } from "../../guard";
 import { ActionForm } from "../../products/ActionForm";
 import { deleteSection, duplicateSection, toggleSection } from "../../../homeActions";
@@ -42,7 +42,7 @@ export default async function EditHomeSection({ params, searchParams }: { params
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href={back.href} className="text-sm text-leaf-700 underline">← {back.label}</Link>
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">{name} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
+          <h1 className="flex flex-wrap items-center gap-2 page-title">{name} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
           <p className="text-sm text-ink-soft">{SECTION_INFO[row.type].label}: {SECTION_INFO[row.type].hint}</p>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { visibleProductWhere } from "@/lib/catalog";
-import { limitRequest } from "@/lib/rateLimit";
+import { db } from "@/lib/core/db";
+import { visibleProductWhere } from "@/lib/catalog/catalog";
+import { limitRequest } from "@/lib/core/rateLimit";
 
 /** Pack sizes on sale for up to 30 products, for the cart's size picker: { [productId]: [{ variantId, label, pricePaise, inStock }] }. */
 export async function GET(req: Request) {

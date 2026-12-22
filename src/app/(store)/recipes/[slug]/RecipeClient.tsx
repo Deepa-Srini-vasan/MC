@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart";
 import { ProductCardView } from "@/components/ProductCardView";
-import type { PublicCard } from "@/lib/cards";
+import type { PublicCard } from "@/lib/content/cards";
 import { useT } from "@/i18n/client";
 
 /** Counts a view a few seconds after the page opens, once per tab session. Renders nothing. */
@@ -87,7 +87,7 @@ export function ShopRecipe({ cards }: { cards: PublicCard[] }) {
           {t("recipes.share.addAll", { count: inStock.length })}
         </button>
       )}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {cards.map((c) => <ProductCardView key={c.id} c={c} />)}
       </div>
     </div>

@@ -1,15 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { localizeCategories } from "@/lib/translate";
-import { readSession } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { localizeCategories } from "@/lib/core/translate";
+import { readSession } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { rupees } from "@/lib/core/money";
 import { CartButton, MobileMenu, SearchToggle } from "./HeaderClient";
 import { WishlistLink } from "./wishlist/WishlistLink";
 import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
 import { getT } from "@/i18n/server";
-import { categoryIcon, UI_ICONS } from "@/lib/categoryIcons";
+import { categoryIcon, UI_ICONS } from "@/lib/catalog/categoryIcons";
+import { BUILD_A_BOX } from "@/lib/core/features";
 
 /** Plain text link in the minimal bar: grey, darkens on hover with a thin underline. */
 const LINK = "whitespace-nowrap py-2 underline-offset-[6px] decoration-[1.5px] decoration-grain-500 transition-colors hover:text-ink hover:underline";
@@ -18,13 +19,15 @@ export const ICON = "relative grid h-10 w-10 shrink-0 place-items-center rounded
 
 export async function SiteHeader() {
   const [categories, session, settings] = await Promise.all([
-    db.category.findMany({ where: { parentId: null }, orderBy: { sortOrder: "asc" }, select: { id: true, slug: true, name: true } }).then((rows) => localizeCategories(rows)),
+    db.category.findMany({ where: { parentId: null, isActive: true }, orderBy: { sortOrder: "asc" }, select: { id: true, slug: true, name: true } }).then((rows) => localizeCategories(rows)),
     readSession(),
     getSettings(),
   ]);
   const t = await getT();
   const accountHref = session ? "/account" : "/login";
   const accountLabel = session ? t("header.myAccount") : t("header.logIn");
+  // Signed-in customer with a profile photo: show it in place of the account icon.
+  const avatar = session?.role === "CUSTOMER" ? (await db.user.findUnique({ where: { id: session.uid }, select: { avatarFile: true } }))?.avatarFile : null;
   return (
     <>
       <div className="bg-leaf-800 text-center text-[11px] font-semibold tracking-[.06em] text-leaf-50">
@@ -34,7 +37,7 @@ export async function SiteHeader() {
         <div className="wrap relative flex h-16 items-center gap-2">
           <MobileMenu categories={categories} account={{ href: accountHref, label: accountLabel }} />
           <Link href="/" className="shrink-0" aria-label={t("header.homeLink")}>
-            <Image src="/brand/nutri-foodzee-logo.png" alt="Nutri Foodzee" width={150} height={58} priority className="h-9 w-auto sm:h-10" />
+            <Image src="/brand/nutri-foodzee-logo.webp" alt="Nutri Foodzee" width={150} height={58} priority className="h-9 w-auto sm:h-10" />
           </Link>
 
           <nav aria-label={t("header.mainNav")} className="ml-6 hidden items-center gap-5 text-[14px] lg:ml-8 lg:gap-7 font-semibold text-ink-soft md:flex">
@@ -85,16 +88,23 @@ export async function SiteHeader() {
                 {l.label}
               </Link>
             ))}
-            <Link href="/boxes" className={`${LINK} hidden lg:block`}>{t("header.buildBox")}</Link>
-            <Link href="/recipes" className={`${LINK} hidden lg:block`}>{t("header.recipes")}</Link>
+            {BUILD_A_BOX && <Link href="/boxes" className={`${LINK} hidden lg:block`}>{t("header.buildBox")}</Link>}
+            <Link href="/recipes" className={`${LINK} hidden items-center gap-1.5 lg:flex`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={categoryIcon("recipes")!} alt="" className="-my-2 h-8 w-10 rounded-md object-contain" />
+              {t("header.recipes")}
+            </Link>
           </nav>
 
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
             <SearchToggle />
             <LanguageSwitcher className="mx-1 hidden shrink-0 lg:block" />
             <Link href={accountHref} aria-label={accountLabel} title={accountLabel} className={`${ICON} group hidden sm:grid`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={UI_ICONS.account} alt="" className="h-7 w-7 transition-transform group-hover:scale-110" />
+              {avatar
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={`/api/account/avatar/${avatar}`} alt="" className="h-8 w-8 rounded-full object-cover ring-2 ring-leaf-600 ring-offset-2 ring-offset-paper transition-transform group-hover:scale-110" />
+                // eslint-disable-next-line @next/next/no-img-element
+                : <img src={UI_ICONS.account} alt="" className="h-7 w-7 transition-transform group-hover:scale-110" />}
             </Link>
             <WishlistLink loggedIn={!!session} className="!h-10 !w-10 text-ink hover:bg-leaf-50 hover:text-leaf-800" />
             <CartButton />

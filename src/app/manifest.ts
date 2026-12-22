@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-/** Installable app ("Add to home screen"). Icons: node scripts/make-app-icons.mjs → public/icons. */
+/** Installable app ("Add to home screen"). Icons: node scripts/art/make-app-icons.mjs → public/icons. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Nutri Foodzee",

@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { liveBundles, eligiblePacks } from "@/lib/bundles";
+import { liveBundles, eligiblePacks } from "@/lib/catalog/bundles";
 import { describeBoxText } from "@/components/boxes/describeBox";
 import { getT, getLocale } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";
 import { BoxArt } from "@/components/boxes/BoxArt";
 import { Sparkle } from "@/components/story/Scenery";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
-import { siteUrl } from "@/lib/site";
+import { siteUrl } from "@/lib/core/site";
+import { BUILD_A_BOX } from "@/lib/core/features";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BoxesPage() {
+  if (!BUILD_A_BOX) notFound();
   const [bundles, t] = await Promise.all([liveBundles(), getT()]);
   const counts = await Promise.all(bundles.map((b) => eligiblePacks(b).then((p) => p.length)));
   const shown = bundles.map((b, i) => ({ b, count: counts[i] })).filter((x) => x.count > 0);

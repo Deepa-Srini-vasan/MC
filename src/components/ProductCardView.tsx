@@ -5,16 +5,16 @@ import { useState } from "react";
 import { ProductImage } from "./ProductImage";
 import { AddToCartButton } from "./AddToCartButton";
 import { WishlistHeart } from "./wishlist/WishlistHeart";
-import { rupees, pricePerKg, discountPct } from "@/lib/money";
-import type { PublicCard } from "@/lib/cards";
+import { rupees, pricePerKg, discountPct } from "@/lib/core/money";
+import type { PublicCard } from "@/lib/content/cards";
 import { Countdown } from "./promo/Countdown";
 import { QuickViewButton } from "./quickview/QuickView";
 import { CompareToggle } from "./compare/CompareToggle";
 import { useT } from "@/i18n/client";
-import { UI_ICONS } from "@/lib/categoryIcons";
+import { UI_ICONS } from "@/lib/catalog/categoryIcons";
 import type { TFn } from "@/i18n/core";
 
-/** Offer badge text comes from src/lib/offers.ts badgeText() in English; shown in the visitor's language here. */
+/** Offer badge text comes from src/lib/marketing/offers.ts badgeText() in English; shown in the visitor's language here. */
 function offerText(t: Pick<TFn, "dyn">, text: string) {
   let m: RegExpMatchArray | null;
   if ((m = text.match(/^Buy (\d+) Get (\d+)$/))) return t.dyn("card.offer.buyGet", { buy: m[1], get: m[2] }, text);
@@ -56,7 +56,7 @@ export function ProductCardView({ c, showStock = false, children }: { c: PublicC
             {offerText(t, c.offer.text)}<span className="sr-only">: {c.offer.label}</span>
           </span>
         )}
-        {c.isCombo && <span className={`${badge} bottom-2.5 right-2.5 bg-grain-600`}>{t("common.combo")}</span>}
+        {c.isCombo && <span className={`${badge} bottom-2.5 right-2.5 bg-grain-700`}>{t("common.combo")}</span>}
         <WishlistHeart productId={c.id} name={c.name} className="absolute right-2.5 top-2.5 !h-9 !w-9 !ring-0" />
         {/* Quick view stays available, but only shows on hover / keyboard focus so the picture stays clean. */}
         <QuickViewButton slug={c.slug} name={c.name} className="absolute right-2.5 top-[3.25rem] opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100" />
@@ -114,7 +114,7 @@ export function ProductCardView({ c, showStock = false, children }: { c: PublicC
           {inStock ? (
             <AddToCartButton
               variantId={v.id}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-grain-500 px-4 text-[14px] font-semibold text-ink transition hover:bg-grain-300 active:translate-y-px min-w-[9.5rem] flex-1 sm:h-[50px] sm:px-5 sm:text-[15px]"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#22b04b] to-[#137a32] px-4 text-[14px] font-bold text-white shadow-[0_8px_18px_-8px_rgba(19,122,50,.65)] transition hover:from-[#2cc457] hover:to-[#168a39] hover:shadow-[0_10px_22px_-8px_rgba(19,122,50,.8)] active:translate-y-px min-w-[9.5rem] flex-1 sm:h-[50px] sm:px-5 sm:text-[15px]"
               info={{ name: c.name, variantLabel: v.label, pricePaise: v.pricePaise }}
               label={t("card.addLabel", { name: c.name, size: v.label })}
             >

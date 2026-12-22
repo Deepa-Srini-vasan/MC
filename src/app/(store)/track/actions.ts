@@ -2,9 +2,9 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { normalisePhone } from "@/lib/auth";
-import { TRACK_COOKIE } from "@/lib/cookieList";
+import { db } from "@/lib/core/db";
+import { normalisePhone } from "@/lib/auth/auth";
+import { TRACK_COOKIE } from "@/lib/core/cookieList";
 
 /**
  * Checks order number + mobile, then remembers the match in a short-lived cookie so the

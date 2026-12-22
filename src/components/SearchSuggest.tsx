@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/i18n/client";
 import { ProductImage } from "./ProductImage";
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 
 type Item = { slug: string; name: string; imageUrl: string | null; imageColor: string; pricePaise: number | null; label: string | null };
 

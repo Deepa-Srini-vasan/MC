@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useT } from "@/i18n/client";
-import { embedUrl, thumbUrl, type VideoRef } from "@/lib/productVideoRules";
+import { embedUrl, thumbUrl, type VideoRef } from "@/lib/catalog/productVideoRules";
 
 export type StoreVideo = VideoRef & { id: string; title: string };
 

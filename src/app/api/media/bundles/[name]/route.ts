@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/uploads";
+import { db } from "@/lib/core/db";
+import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/content/uploads";
 
 /**
  * Serves pictures uploaded in Admin → Build-a-box. Only files a box points at are served, so this

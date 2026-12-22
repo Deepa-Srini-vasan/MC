@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { initWishlist, useWishlist } from "@/lib/wishlistClient";
-import { UI_ICONS } from "@/lib/categoryIcons";
+import { initWishlist, useWishlist } from "@/lib/orders/wishlistClient";
+import { UI_ICONS } from "@/lib/catalog/categoryIcons";
 import { useT } from "@/i18n/client";
 
 /**

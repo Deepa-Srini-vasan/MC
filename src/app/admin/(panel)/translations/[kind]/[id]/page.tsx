@@ -20,7 +20,7 @@ export default async function EditTranslation({ params }: { params: Promise<{ ki
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href={`/admin/translations?tab=${kind}`} className="text-sm text-leaf-700 underline">← Translations · {TR_TAB_LABEL[kind]}</Link>
-          <h1 className="text-2xl font-bold">{item.title}</h1>
+          <h1 className="page-title">{item.title}</h1>
           <p className="text-sm text-ink-soft">
             {TR_LOCALES.map((l) => {
               const c = completeness(kind, item, l.code);

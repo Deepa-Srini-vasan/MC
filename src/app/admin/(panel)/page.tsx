@@ -1,16 +1,21 @@
-import { PRIORITY_ORDER } from "@/lib/orderTags";
+import { istDate, todayIst } from "@/lib/inventory/purchasing";
+import { orderBalance } from "@/lib/b2b/b2b";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { PRIORITY_ORDER } from "@/lib/orders/orderTags";
 import { PriorityMark } from "./orders/TagPills";
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { ORDER_STATUS_LABEL, expireStaleOrders } from "@/lib/orders";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { ORDER_STATUS_LABEL, expireStaleOrders } from "@/lib/orders/orders";
 import { pageGuard } from "./guard";
-import { ROLE_ACCESS, currentUser } from "@/lib/auth";
+import { ROLE_ACCESS, currentUser } from "@/lib/auth/auth";
 import { redirect } from "next/navigation";
 import { adminAlerts } from "./alerts";
 import { Icon } from "./icons";
 import { SalesChart } from "./SalesChart";
-import { BowlMascot, ClipboardBowl, FarmBanner, FieldScene, Sprout, TileBars, TileLeaves, TileWaves } from "./illustrations";
+import { ADMIN_ART, Art } from "./Art";
+import { ALERT_ART, Art3D } from "./dashIcons";
 
 const NEAR_EXPIRY_DAYS = 45;
 const DAY = 86400000;
@@ -46,6 +51,11 @@ function Trend({ pct }: { pct: number | null }) {
   );
 }
 
+/** A dedicated client icon from public/brand/admin/icons when saved, else the closest one we have. */
+function dashArt(name: string, fallback: string) {
+  return existsSync(path.join(process.cwd(), "public/brand/admin/icons", `${name}.webp`)) ? name : fallback;
+}
+
 function greeting(d: Date) {
   const h = Number(d.toLocaleString("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }));
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
@@ -62,10 +72,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   await expireStaleOrders().catch((e) => console.error("expireStaleOrders failed", e));
 
   const now = new Date();
-  const startOfDay = new Date(now); startOfDay.setHours(0, 0, 0, 0);
-  const startOfMonth = new Date(startOfDay); startOfMonth.setDate(1);
+  // Day and month boundaries in India time, whatever time zone the server runs in.
+  const todayKey = todayIst();
+  const startOfDay = istDate(todayKey)!;
+  const startOfMonth = istDate(`${todayKey.slice(0, 7)}-01`)!;
   // Same days of last month, so the comparison is fair early in the month.
-  const startOfLastMonth = new Date(startOfMonth); startOfLastMonth.setMonth(startOfLastMonth.getMonth() - 1);
+  const [y, m] = todayKey.split("-").map(Number);
+  const startOfLastMonth = istDate(m === 1 ? `${y - 1}-12-01` : `${y}-${String(m - 1).padStart(2, "0")}-01`)!;
   const sameDayLastMonth = new Date(startOfLastMonth.getTime() + (now.getTime() - startOfMonth.getTime()));
   const chartDays = range === "month" ? 30 : 7;
   const chartFrom = new Date(startOfDay.getTime() - (chartDays - 1) * DAY);
@@ -77,7 +90,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     db.user.count({ where: { role: "CUSTOMER", createdAt: { gte: startOfMonth } } }),
     db.user.count({ where: { role: "CUSTOMER", createdAt: { gte: startOfLastMonth, lt: sameDayLastMonth } } }),
     db.order.groupBy({ by: ["status"], where: { createdAt: { gte: startOfMonth } }, _count: true }),
-    db.order.findMany({ where: { ...COUNTED, createdAt: { gte: chartFrom } }, select: { createdAt: true, totalPaise: true } }),
+    // This period plus the one before it (the chart's back layer).
+    db.order.findMany({ where: { ...COUNTED, createdAt: { gte: new Date(chartFrom.getTime() - chartDays * DAY) } }, select: { createdAt: true, totalPaise: true } }),
     can("inventory") || can("products")
       ? db.variant.findMany({ where: { isActive: true }, include: { product: { select: { name: true } }, batches: { where: { expiryDate: { gt: now }, recalledAt: null }, select: { qtyOnHand: true } } } })
       : Promise.resolve([]),
@@ -93,12 +107,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     adminAlerts(me.role),
     can("b2b") ? db.businessAccount.count({ where: { status: "PENDING" } }) : Promise.resolve(0),
     can("b2b") ? db.quote.count({ where: { status: "REQUESTED" } }) : Promise.resolve(0),
-    can("b2b") ? db.order.findMany({ where: { paymentMethod: "CREDIT", dueDate: { lt: now }, paymentStatus: { in: ["CREDIT_DUE", "PART_PAID"] }, status: { notIn: ["CANCELLED", "REFUNDED"] } }, select: { totalPaise: true, amountPaidPaise: true } }) : Promise.resolve([]),
+    can("b2b") ? db.order.findMany({ where: { paymentMethod: "CREDIT", dueDate: { lt: now }, paymentStatus: { in: ["CREDIT_DUE", "PART_PAID"] }, status: { notIn: ["CANCELLED", "REFUNDED"] } }, select: { totalPaise: true, amountPaidPaise: true, creditNotes: { select: { totalPaise: true } } } }) : Promise.resolve([]),
     can("b2b") ? db.lead.count({ where: { status: "NEW" } }) : Promise.resolve(0),
   ]);
 
-  // Daily sales for the chart (server local time = India).
-  const key = (d: Date) => d.toLocaleDateString("en-CA");
+  // Daily sales for the chart, by India date.
+  const key = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const byDay = new Map<string, { v: number; n: number }>();
   for (const o of chartOrders) {
     const k = key(o.createdAt);
@@ -108,9 +122,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const points = Array.from({ length: chartDays }, (_, i) => {
     const d = new Date(chartFrom.getTime() + i * DAY);
     const r = byDay.get(key(d)) ?? { v: 0, n: 0 };
+    const prev = byDay.get(key(new Date(d.getTime() - chartDays * DAY)))?.v ?? 0;
     return {
-      label: range === "week" ? d.toLocaleDateString("en-IN", { weekday: "short" }) : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
-      full: d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }),
+      prevPaise: prev,
+      label: range === "week" ? d.toLocaleDateString("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" }) : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }),
+      full: d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" }),
       valuePaise: r.v,
       orders: r.n,
     };
@@ -121,9 +137,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const lastSales = lastMonth._sum.totalPaise ?? 0;
   const salesPct = change(monthSales, lastSales);
   const tiles = [
-    { label: "Sales this month", value: rupees(monthSales), pct: salesPct, vs: `vs. ${rupees(lastSales)} last month`, icon: "rupee", tone: "lilac" as const, deco: "bars", href: can("reports") ? "/admin/reports" : null },
-    { label: "Orders this month", value: String(month._count), pct: change(month._count, lastMonth._count), vs: `vs. ${lastMonth._count} last month`, icon: "bag", tone: "peach" as const, deco: "waves", href: can("orders") ? "/admin/orders" : null },
-    { label: "New customers", value: String(custNow), pct: change(custNow, custBefore), vs: `vs. ${custBefore} last month`, icon: "users", tone: "butter" as const, deco: "leaves", href: can("customers") ? "/admin/customers" : null },
+    { label: "Sales this month", value: rupees(monthSales), pct: salesPct, vs: `vs. ${rupees(lastSales)} last month`, icon: "rupee", art: "sales", tone: "lilac" as const, bg: "/brand/admin/card-sales.webp", ratio: "900 / 424", href: can("reports") ? "/admin/reports" : null },
+    { label: "Orders this month", value: String(month._count), pct: change(month._count, lastMonth._count), vs: `vs. ${lastMonth._count} last month`, icon: "bag", art: "orders", tone: "peach" as const, bg: "/brand/admin/card-orders.webp", ratio: "900 / 413", href: can("orders") ? "/admin/orders" : null },
+    { label: "New customers", value: String(custNow), pct: change(custNow, custBefore), vs: `vs. ${custBefore} last month`, icon: "users", art: "customers", tone: "butter" as const, bg: "/brand/admin/card-customers.webp", ratio: "900 / 434", href: can("customers") ? "/admin/customers" : null },
   ];
 
   // Order progress this month, by stage.
@@ -148,7 +164,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     .map((v) => ({ v, stock: v.batches.reduce((s, b) => s + b.qtyOnHand, 0) }))
     .filter((x) => x.stock <= x.v.lowStockAt)
     .sort((a, b) => a.stock - b.stock);
-  const overduePaise = overdueCredit.reduce((s, o) => s + o.totalPaise - o.amountPaidPaise, 0);
+  const overduePaise = overdueCredit.reduce((s, o) => s + orderBalance(o), 0);
   const firstName = (me.name ?? "").split(" ")[0] || "there";
   const waiting = alerts.reduce((s, a) => s + a.count, 0);
   // The packing queue: urgent, then high, then oldest (same order as Pack orders).
@@ -165,13 +181,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     : month._count > 0 ? { title: "Steady and growing", body: `${month._count} order${month._count === 1 ? "" : "s"} so far this month. Every parcel counts!` }
     : { title: "A fresh start", body: "A new month, a clean slate. The first order is on its way!" };
 
-  const deco = { bars: <TileBars className="absolute bottom-3 right-4 w-24" />, waves: <TileWaves className="absolute inset-x-0 bottom-0 h-16 w-full" />, leaves: <TileLeaves className="absolute -bottom-1 right-1 w-28" /> };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       {/* Header: title over the harvest banner, which also sits behind the top bar */}
       <div className="relative -mx-4 -mt-[84px] h-[250px] overflow-hidden sm:-mx-8 sm:h-[270px]">
-        <FarmBanner className="absolute inset-y-0 right-0 h-full w-full opacity-60 sm:opacity-100 lg:w-[78%]" />
+        <Art src={ADMIN_ART.banner} className="absolute bottom-[64px] right-0 h-[78%] w-full object-contain object-right-bottom opacity-50 sm:bottom-[70px] sm:opacity-100 lg:w-[72%]" />
         <div className="absolute bottom-16 left-4 sm:bottom-[72px] sm:left-8">
           <h1 className="flex items-center gap-3 text-[40px] leading-none sm:text-5xl">Dashboard <span aria-hidden className="text-4xl">👋</span></h1>
           <p className="mt-2 text-lg font-semibold text-[#3e5236]">Welcome back, {firstName}!</p>
@@ -179,10 +194,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </div>
 
       {/* Row 1: greeting + stat tiles */}
-      <div className="relative -mt-[68px] grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-[1.75fr_1fr_1fr_1fr]" data-tour="dash-sales">
+      <div className="relative -mt-[68px] grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-[1.75fr_1fr_1fr_1fr]" data-tour="dash-sales">
         <section className="card relative min-h-[170px] overflow-hidden !bg-gradient-to-br !from-[#fff7df] !to-[#fde7ae] p-6 sm:col-span-2 xl:col-span-3 2xl:col-span-1">
-          <div className="relative z-10 grid max-w-[72%] gap-2">
-            <p className="whitespace-nowrap text-[26px] font-extrabold leading-tight text-[#173d0e]">{greeting(now)}! <span aria-hidden>☀️</span></p>
+          {/* Client artwork: sunny valley, open sky on the left for the text, village on the right. */}
+          <Art src={ADMIN_ART.greeting} className="absolute inset-0 h-full w-full object-cover object-[78%_55%]" />
+          <div className="relative z-10 grid grid-cols-1 max-w-[72%] gap-2">
+            <p className="text-[26px] font-extrabold sm:whitespace-nowrap leading-tight text-[#173d0e]">{greeting(now)}! <span aria-hidden>☀️</span></p>
             <p className="text-[15px] font-semibold text-[#3e5236]">
               {today._count > 0 ? <>Today so far: <b className="text-[#1f3318]">{rupees(today._sum.totalPaise ?? 0)}</b> from {today._count} order{today._count === 1 ? "" : "s"}.</> : "No sales yet today. Let's make today amazing!"}
             </p>
@@ -199,35 +216,39 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               </div>
             )}
           </div>
-          <BowlMascot className="absolute bottom-1 right-1 w-[30%] max-w-[160px]" />
         </section>
-        {tiles.map((t) => {
+        {tiles.map((t, i) => {
           const inner = (
             <>
+              {/* Client artwork card (elephant / fawn / rabbit meadow) behind the numbers. */}
+              <Art src={t.bg} className="absolute inset-0 -z-10 h-full w-full object-fill" />
               <span className="flex items-center gap-3">
-                <span className={`clay h-12 w-12 shrink-0 ${TONES[t.tone].icon}`}><Icon name={t.icon} className="h-6 w-6" /></span>
+                <Art3D name={t.art} className="h-11 w-11 drop-shadow-sm" />
                 <span className="text-[16px] font-extrabold text-[#1f3318]">{t.label}</span>
               </span>
               <span className="mt-2 flex items-center gap-3">
                 <span className="tnum text-[38px] font-extrabold leading-none tracking-tight text-[#1f3318]">{t.value}</span>
                 <Trend pct={t.pct} />
               </span>
-              <span className="text-sm font-semibold text-[#5d6f55]">{t.vs}</span>
-              {deco[t.deco as keyof typeof deco]}
+              <span className="w-fit rounded-full bg-white/75 px-2.5 py-0.5 text-sm font-semibold text-[#4a5c42] backdrop-blur-sm">{t.vs}</span>
             </>
           );
-          const cls = `card relative grid min-h-[170px] content-start gap-2 overflow-hidden p-5 ${TONES[t.tone].card}`;
+          // The tile takes the shape of its picture (same width-to-height ratio), so the whole card art shows
+          // uncropped and its own rounded border is the tile's edge.
+          // Two-across (tablet up to 1280px) with an odd count: the last tile sits centred under the others, same size.
+          const lone = tiles.length % 2 === 1 && i === tiles.length - 1 ? " sm:col-span-2 sm:w-[calc(50%-10px)] sm:justify-self-center xl:col-span-1 xl:w-auto xl:justify-self-stretch" : "";
+          const cls = `relative isolate grid content-start gap-1 overflow-hidden rounded-[22px] px-[6%] pt-[4%] pb-3 drop-shadow-[0_10px_14px_rgba(60,80,30,.12)]${lone}`;
           return t.href ? (
-            <Link key={t.label} href={t.href} className={`${cls} transition hover:-translate-y-0.5`}>{inner}</Link>
+            <Link key={t.label} href={t.href} style={{ aspectRatio: t.ratio }} className={`${cls} transition hover:-translate-y-0.5`}>{inner}</Link>
           ) : (
-            <div key={t.label} className={cls}>{inner}</div>
+            <div key={t.label} style={{ aspectRatio: t.ratio }} className={cls}>{inner}</div>
           );
         })}
       </div>
 
       {/* Row 2: chart + to-do */}
-      <div className="grid gap-5 xl:grid-cols-[1.75fr_1fr]">
-        <section className="card grid gap-2 p-6" aria-labelledby="activity-h">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.75fr_1fr]">
+        <section className="card grid grid-cols-1 gap-2 p-6" aria-labelledby="activity-h">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 id="activity-h" className="text-[22px]">Sales overview</h2>
@@ -242,10 +263,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               ))}
             </div>
           </div>
-          <SalesChart points={points} />
+          <SalesChart points={points} periodLabel={range === "week" ? "This week" : "Last 30 days"} prevLabel={range === "week" ? "Week before" : "30 days before"} />
         </section>
 
-        <section className="card grid content-start gap-2 p-6" aria-labelledby="todo-h" data-tour="dash-queue">
+        <section className="card grid grid-cols-1 content-start gap-2 p-6" aria-labelledby="todo-h" data-tour="dash-queue">
           <div className="flex items-center justify-between">
             <h2 id="todo-h" className="flex items-center gap-2 text-[22px]">
               <svg viewBox="0 0 24 24" className="h-7 w-7 text-[#1b7a05]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4" /></svg>
@@ -260,7 +281,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               {alerts.slice(0, 6).map((a) => (
                 <li key={a.key}>
                   <Link href={a.href} className="flex items-center gap-3 rounded-xl py-2.5 hover:bg-[#f5faf1]">
-                    <span className={`clay h-11 w-11 shrink-0 ${TONES[a.tone].icon}`}><Icon name={a.icon} className="h-5 w-5" /></span>
+                    {ALERT_ART[a.key] ? <Art3D name={ALERT_ART[a.key]} className="h-11 w-11" /> : <span className={`clay h-11 w-11 shrink-0 ${TONES[a.tone].icon}`}><Icon name={a.icon} className="h-5 w-5" /></span>}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[15px] font-extrabold text-[#1f3318]">{a.label}</span>
                       <span className="block text-xs font-semibold text-[#86937e]">{a.count} waiting</span>
@@ -272,9 +293,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </ul>
           )}
           {nextToPack.length > 0 && (
-            <div className="grid gap-1 border-t border-[#ecf2e6] pt-3" aria-labelledby="next-pack-h">
+            <div className="grid grid-cols-1 gap-1 border-t border-[#ecf2e6] pt-3" aria-labelledby="next-pack-h">
               <h3 id="next-pack-h" className="text-sm font-extrabold text-[#1f3318]">Next to pack <span className="font-semibold text-[#86937e]">(priority, then oldest)</span></h3>
-              <ul className="grid gap-1 text-sm">
+              <ul className="grid grid-cols-1 gap-1 text-sm">
                 {nextToPack.map((o) => (
                   <li key={o.id} className="flex flex-wrap items-center gap-1.5">
                     <PriorityMark priority={o.priority} />
@@ -289,10 +310,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </div>
 
       {/* Row 3: order progress + reminder + encouragement */}
-      <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-[1fr_1.05fr_1.1fr]">
-        <section className="card relative grid gap-3 overflow-hidden p-6" aria-labelledby="progress-h">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-[1fr_1.05fr_1.1fr]">
+        <section className="card relative grid grid-cols-1 gap-3 overflow-hidden p-6" aria-labelledby="progress-h">
           <div className="flex items-center justify-between gap-2">
-            <h2 id="progress-h" className="text-[22px]">Order progress <span className="text-xs font-semibold text-[#86937e]">this month</span></h2>
+            <h2 id="progress-h" className="text-[22px] leading-tight">Order progress <span className="block text-xs font-semibold text-[#86937e]">this month</span></h2>
             {can("orders") && <Link href="/admin/orders" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-[#1f3318] ring-1 ring-[#dfead6]">View all <Icon name="chevron" className="h-3.5 w-3.5" /></Link>}
           </div>
           <div className="flex flex-wrap items-center gap-6">
@@ -308,7 +329,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <span className="mt-1 text-xs font-semibold text-[#5d6f55]">Delivered</span>
               </span>
             </div>
-            <ul className="grid flex-1 gap-2.5 text-[15px]">
+            <ul className="grid grid-cols-1 flex-1 gap-2.5 text-[15px]">
               {stages.map((s) => (
                 <li key={s.label} className="flex items-center gap-2.5">
                   <span className={`h-3.5 w-3.5 rounded-full ${s.dot}`} aria-hidden />
@@ -320,9 +341,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </div>
         </section>
 
-        <section className="card relative grid min-h-[190px] content-center overflow-hidden !bg-gradient-to-br !from-[#f2f9ec] !to-[#e0f1d4] p-6" aria-labelledby="remind-h">
-          <ClipboardBowl className="absolute -bottom-2 right-0 w-[46%] max-w-[210px]" />
-          <div className="relative z-10 grid max-w-[58%] gap-2">
+        <section className="card relative grid grid-cols-1 min-h-[190px] content-center overflow-hidden !bg-gradient-to-br !from-[#f2f9ec] !to-[#e0f1d4] p-6" aria-labelledby="remind-h">
+          <Art src={ADMIN_ART.reminder} className="absolute -bottom-2 right-0 w-[46%] max-w-[210px]" />
+          <div className="relative z-10 grid grid-cols-1 max-w-[58%] gap-2">
             <h2 id="remind-h" className="flex items-center gap-2 text-[22px]"><span aria-hidden>🔔</span> Don&apos;t forget!</h2>
             <p className="text-[15px] font-semibold text-[#3e5236]">
               {waiting > 0 ? <>You have <b className="text-[#1f3318]">{waiting}</b> thing{waiting === 1 ? "" : "s"} waiting. First up: {alerts[0].label}.</> : "Nothing is waiting. Maybe add a new product or offer?"}
@@ -334,10 +355,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </section>
 
         <section className="card relative min-h-[190px] overflow-hidden !bg-gradient-to-b !from-[#fffaf0] !to-[#fff3d6] p-6 lg:col-span-2 xl:col-span-1" aria-labelledby="cheer-h">
-          <FieldScene className="absolute inset-x-0 bottom-0 h-[58%] w-full" />
+          <Art src={ADMIN_ART.cheer} className="absolute inset-x-0 bottom-0 h-[62%] w-full object-contain object-bottom" />
           <div className="relative z-10 flex items-start gap-3">
-            <Sprout className="h-16 w-16 shrink-0" />
-            <div className="grid gap-1">
+            <Art src={ADMIN_ART.sprout} className="h-16 w-16 shrink-0 object-contain" />
+            <div className="grid grid-cols-1 gap-1">
               <h2 id="cheer-h" className="text-[22px]">{cheer.title} <span aria-hidden className="text-[#2f9a17]">♥</span></h2>
               <p className="text-[15px] font-semibold text-[#3e5236]">{cheer.body}</p>
             </div>
@@ -346,7 +367,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </div>
 
       {/* Row 4: latest orders + stock */}
-      <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.4fr_1fr]">
         {can("orders") && (
           <section className="card overflow-hidden" aria-labelledby="latest-h">
             <div className="flex items-center justify-between px-6 pt-5">
@@ -373,7 +394,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </section>
         )}
         {(can("inventory") || can("products")) && (
-          <section className="card grid content-start gap-3 self-start p-6" aria-labelledby="stock-h" data-tour="dash-stock">
+          <section className="card grid grid-cols-1 content-start gap-3 self-start p-6" aria-labelledby="stock-h" data-tour="dash-stock">
             <div className="flex items-center justify-between">
               <h2 id="stock-h" className="text-[22px]">Stock watch</h2>
               {can("inventory") && <Link href="/admin/inventory" className="inline-flex items-center gap-1 rounded-full bg-white px-4 py-1.5 text-sm font-extrabold text-[#1f3318] ring-1 ring-[#dfead6]">Inventory <Icon name="chevron" className="h-4 w-4" /></Link>}
@@ -381,10 +402,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {lowStock.length === 0 && nearExpiry.length === 0 ? (
               <p className="rounded-2xl bg-[#e8f6ea] p-4 text-sm font-semibold text-[#2f6b47]">Everything is well stocked and nothing is close to expiry. 🌾</p>
             ) : (
-              <ul className="grid gap-2 text-sm">
+              <ul className="grid grid-cols-1 gap-2 text-sm">
                 {lowStock.slice(0, 5).map(({ v, stock }) => (
                   <li key={v.id} className="flex items-center gap-3 rounded-2xl bg-[#fff6dc] px-3 py-2">
-                    <span className={`clay h-8 w-8 shrink-0 ${stock === 0 ? "bg-gradient-to-b from-[#ff8f7f] to-[#e5594a] text-white" : TONES.butter.icon}`}><Icon name="box" className="h-4 w-4" /></span>
+                    <Art3D name="products" className="h-8 w-8" />
                     <span className="min-w-0 flex-1 truncate font-semibold">{v.product.name} · {v.label}</span>
                     <span className={`tnum font-extrabold ${stock === 0 ? "text-[#c84a3a]" : "text-[#a77a10]"}`}>{stock === 0 ? "Out" : `${stock} left`}</span>
                   </li>
@@ -393,7 +414,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-[#fff0e6] px-3 py-2">
                     <span className={`clay h-8 w-8 shrink-0 ${TONES.peach.icon}`}><Icon name="clock" className="h-4 w-4" /></span>
                     <span className="min-w-0 flex-1 truncate font-semibold">{b.variant.product.name} · <span className="font-mono text-xs">{b.batchNo}</span></span>
-                    <span className="tnum shrink-0 text-xs font-bold text-[#c2603a]">{b.qtyOnHand} · exp {b.expiryDate.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                    <span className="tnum shrink-0 text-xs font-bold text-[#c2603a]">{b.qtyOnHand} · exp {b.expiryDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}</span>
                   </li>
                 ))}
               </ul>
@@ -403,17 +424,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </div>
 
       {can("b2b") && (
-        <section className="grid gap-3" aria-labelledby="b2b-h" data-tour="dash-b2b">
+        <section className="grid grid-cols-1 gap-3" aria-labelledby="b2b-h" data-tour="dash-b2b">
           <h2 id="b2b-h" className="text-[22px]">Business (B2B)</h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              { n: String(b2bPending), l: "Applications to review", href: "/admin/b2b?status=PENDING", icon: "building", tone: "lilac" as const },
-              { n: String(quotesRequested), l: "Quotes to price", href: "/admin/b2b/quotes", icon: "ticket", tone: "mint" as const },
-              { n: rupees(overduePaise), l: "Overdue credit", href: "/admin/b2b", icon: "wallet", tone: "peach" as const },
-              { n: String(newLeads), l: "New enquiries", href: "/admin/b2b/leads", icon: "megaphone", tone: "butter" as const },
+              { n: String(b2bPending), l: "Applications to review", href: "/admin/b2b?status=PENDING", icon: "building", art: "b2b-apply", tone: "lilac" as const },
+              { n: String(quotesRequested), l: "Quotes to price", href: "/admin/b2b/quotes", icon: "ticket", art: "quotes", tone: "mint" as const },
+              { n: rupees(overduePaise), l: "Overdue credit", href: "/admin/b2b", icon: "wallet", art: dashArt("overdue-credit", "payments"), tone: "peach" as const },
+              { n: String(newLeads), l: "New enquiries", href: "/admin/b2b/leads", icon: "megaphone", art: dashArt("new-enquiries", "customers"), tone: "butter" as const },
             ].map((t) => (
               <Link key={t.l} href={t.href} className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5">
-                <span className={`clay h-12 w-12 shrink-0 ${TONES[t.tone].icon}`}><Icon name={t.icon} className="h-6 w-6" /></span>
+                {"art" in t && t.art ? <Art3D name={t.art} className="h-12 w-12" /> : <span className={`clay h-12 w-12 shrink-0 ${TONES[t.tone].icon}`}><Icon name={t.icon} className="h-6 w-6" /></span>}
                 <span><span className="tnum block text-2xl font-extrabold text-[#1f3318]">{t.n}</span><span className="text-sm font-semibold text-[#5d6f55]">{t.l}</span></span>
               </Link>
             ))}

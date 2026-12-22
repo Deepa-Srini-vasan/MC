@@ -26,6 +26,8 @@ import recs from "./hi/recs";
 import privacy from "./hi/privacy";
 import faq from "./hi/faq";
 import chat from "./hi/chat";
+import game from "./hi/game";
+import story from "./hi/story";
 
 export const hi: Dict = {
   common,
@@ -51,6 +53,8 @@ export const hi: Dict = {
   privacy,
   faq,
   chat,
+  game,
+  story,
 };
 
 

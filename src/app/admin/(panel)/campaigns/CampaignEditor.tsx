@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useServerForm } from "@/components/useServerForm";
-import { MESSAGE_MAX, PLACEHOLDERS, checkLink, renderMessage, smsParts } from "@/lib/campaignText";
-import type { Segment } from "@/lib/segmentRules";
+import { MESSAGE_MAX, PLACEHOLDERS, checkLink, renderMessage, smsParts } from "@/lib/marketing/campaignText";
+import type { Segment } from "@/lib/marketing/segmentRules";
 import { previewAudience, saveCampaign } from "../../campaignActions";
 import { SegmentBuilder, type Choices } from "./SegmentBuilder";
 

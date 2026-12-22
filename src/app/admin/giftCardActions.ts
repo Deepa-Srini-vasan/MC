@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { normalisePhone, requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { rupees } from "@/lib/money";
-import { cancelGiftCard, checkAmount, cleanLine, issueGoodwillGiftCard, maskPhone, resendGiftCard } from "@/lib/giftCards";
-import { creditWallet, debitWallet, notifyWalletCredit, walletBalance } from "@/lib/wallet";
+import { db } from "@/lib/core/db";
+import { normalisePhone, requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { rupees } from "@/lib/core/money";
+import { cancelGiftCard, checkAmount, cleanLine, issueGoodwillGiftCard, maskPhone, resendGiftCard } from "@/lib/payments/giftCards";
+import { creditWallet, debitWallet, notifyWalletCredit, walletBalance } from "@/lib/payments/wallet";
 
 type Result = { error?: string; ok?: string; code?: string } | undefined;
 

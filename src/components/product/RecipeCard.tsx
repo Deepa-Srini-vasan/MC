@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArticleCover } from "./ArticleCover";
-import { totalMinutes, splitList, type ArticleListItem } from "@/lib/articles";
+import { totalMinutes, splitList, type ArticleListItem } from "@/lib/content/articles";
 import { getT } from "@/i18n/server";
 import { minutesText, recipeTag, kindLabel } from "./recipeText";
 

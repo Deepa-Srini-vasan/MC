@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { checkLowStock } from "@/lib/stockAlerts";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { checkLowStock } from "@/lib/inventory/stockAlerts";
 import { executeRecall, liftRecallCore, sendRecallNotices } from "./(panel)/inventory/recall/recallCore";
 
 export type InvResult = { error?: string; ok?: string };

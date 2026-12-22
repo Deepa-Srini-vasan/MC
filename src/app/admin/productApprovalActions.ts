@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { ApprovalError, approveChange, closeChange } from "@/lib/productApproval";
-import { RECS_TAG } from "@/lib/recommendations";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { ApprovalError, approveChange, closeChange } from "@/lib/catalog/productApproval";
+import { RECS_TAG } from "@/lib/catalog/recommendations";
 
 type Result = { error?: string; ok?: string };
 const ID = /^[a-z0-9]{8,40}$/i;

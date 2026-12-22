@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { needsApproval } from "@/lib/productApproval";
-import { MAX_VIDEOS, PROVIDER_LABEL, cleanTitle, moveInList, parseVideoUrl } from "@/lib/productVideoRules";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { needsApproval } from "@/lib/catalog/productApproval";
+import { MAX_VIDEOS, PROVIDER_LABEL, cleanTitle, moveInList, parseVideoUrl } from "@/lib/catalog/productVideoRules";
 
 type Result = { error?: string; ok?: string };
 class UserError extends Error {}

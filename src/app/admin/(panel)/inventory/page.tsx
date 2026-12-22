@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { lastStockAlert, EXPIRY_WARN_DAYS } from "@/lib/stockAlerts";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { lastStockAlert, EXPIRY_WARN_DAYS } from "@/lib/inventory/stockAlerts";
 import { addBatch, adjustBatch } from "../../actions";
 import { setLowStockAt, sendStockAlertNow } from "../../inventoryActions";
-import { ROLE_ACCESS } from "@/lib/auth";
+import { ROLE_ACCESS } from "@/lib/auth/auth";
 import { pageGuard } from "../guard";
 import { InvForm } from "./InvForm";
-import { onOrderByVariant } from "@/lib/purchasing";
-import { listWarehouses } from "@/lib/warehouses";
+import { onOrderByVariant } from "@/lib/inventory/purchasing";
+import { listWarehouses } from "@/lib/inventory/warehouses";
 
 export const metadata = { title: "Inventory" };
 
@@ -42,7 +42,7 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Inventory & batches</h1>
+          <h1 className="page-title">Inventory & batches</h1>
           <p className="text-sm text-ink-soft">Orders take stock from the batch that expires first{multi ? ", in the warehouse that ships to the customer’s state first" : ""}. Expired and recalled batches are never sold.</p>
           {multi && (
             <nav aria-label="Warehouse" className="mt-1 flex flex-wrap gap-2 text-sm">
@@ -52,6 +52,7 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
           )}
         </div>
         <nav aria-label="Inventory tools" className="flex flex-wrap gap-2">
+          <Link href="/admin/inventory/expiry" className="btn-ghost">Expiry report</Link>
           <Link href="/admin/purchase-orders" className="btn-ghost">Purchase orders</Link>
           <Link href="/admin/warehouses" className="btn-ghost">Warehouses</Link>
           <Link href="/admin/packaging" className="btn-ghost">Packaging</Link>

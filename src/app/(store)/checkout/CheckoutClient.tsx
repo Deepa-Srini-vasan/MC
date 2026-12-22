@@ -8,15 +8,15 @@ import { useQuote } from "@/components/useQuote";
 import { OtpLogin } from "@/components/OtpLogin";
 import { OfferNudgeBar } from "@/components/OfferNudgeBar";
 import { CartUpsell } from "@/components/CartUpsell";
-import { rupees } from "@/lib/money";
-import { track, toRupees } from "@/lib/analytics";
+import { rupees } from "@/lib/core/money";
+import { track, toRupees } from "@/lib/marketing/analytics";
 import { fillFromPlace, placeLabel, type PincodePlace } from "@/components/address/pincodePlace";
 import { CartBoxGroup, groupQuoteLines } from "@/components/boxes/CartBoxGroup";
-import { emiFrom, type EmiConfig } from "@/lib/emi";
+import { emiFrom, type EmiConfig } from "@/lib/payments/emi";
 import { useT } from "@/i18n/client";
 import { formatDate } from "@/i18n/format";
 import { apiText, msgText, quoteText, rich } from "@/components/cartText";
-import { addDays, dayLabel, istParts, timeRange } from "@/lib/localSlots";
+import { addDays, dayLabel, istParts, timeRange } from "@/lib/shipping/localSlots";
 import { HTML_LANG } from "@/i18n/config";
 
 type Addr = { id?: string; name: string; phone: string; line1: string; line2?: string | null; city: string; state: string; pincode: string };
@@ -33,7 +33,7 @@ type Props = {
   giftWrap: { enabled: boolean; feePaise: number };
   /** Code from a partner's share link (mc_code cookie): applied at the start, removable like any coupon. */
   linkCode?: string | null;
-  /** EMI / Pay Later estimates (src/lib/emi.ts); Razorpay's checkout shows the real plans. */
+  /** EMI / Pay Later estimates (src/lib/payments/emi.ts); Razorpay's checkout shows the real plans. */
   emi?: EmiConfig;
   /** Admin → Settings "Guest checkout": when false, only OTP login is offered. */
   guestCheckout?: boolean;

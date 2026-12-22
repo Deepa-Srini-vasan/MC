@@ -53,6 +53,7 @@ export function FilterSheet({ activeCount, resultLabel, children }: { activeCoun
 
   useEffect(() => {
     if (!open) return;
+    const opener = openerRef.current; // the button that opened the sheet gets focus back on close
     closeRef.current?.focus();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -65,7 +66,7 @@ export function FilterSheet({ activeCount, resultLabel, children }: { activeCoun
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
       mq.removeEventListener("change", onMq);
-      openerRef.current?.focus();
+      opener?.focus();
     };
   }, [open]);
 

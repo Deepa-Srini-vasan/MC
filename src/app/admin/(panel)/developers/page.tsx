@@ -1,7 +1,7 @@
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { pageGuard } from "../guard";
-import { siteUrl } from "@/lib/site";
-import { API_LIMITS, API_SCOPES, WEBHOOK_EVENTS, isApiScope, parseList } from "@/lib/apiRules";
+import { siteUrl } from "@/lib/core/site";
+import { API_LIMITS, API_SCOPES, WEBHOOK_EVENTS, isApiScope, parseList } from "@/lib/auth/apiRules";
 import { createApiKey, createWebhook, deleteWebhook, revokeApiKey, testWebhook, toggleWebhook } from "../../developerActions";
 import { DevForm } from "./DevForms";
 
@@ -24,7 +24,7 @@ export default async function Developers() {
   return (
     <div className="grid max-w-5xl gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Developers & API</h1>
+        <h1 className="page-title">Developers & API</h1>
         <p className="max-w-3xl text-sm text-ink-soft">
           Let your own tools read the store (accounting, ERP, spreadsheets, Zapier or Make) and hear about orders as they happen.
           The API is read-only: nothing outside can change prices, stock or orders.

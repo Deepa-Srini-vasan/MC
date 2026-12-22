@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { reportError } from "@/lib/monitor";
-import { expireStaleOrders } from "@/lib/orders";
-import { runPaymentReminders } from "@/lib/paymentRecovery";
-import { runCodFollowups } from "@/lib/codConfirm";
+import { reportError } from "@/lib/core/monitor";
+import { expireStaleOrders } from "@/lib/orders/orders";
+import { runPaymentReminders } from "@/lib/payments/paymentRecovery";
+import { runCodFollowups } from "@/lib/orders/codConfirm";
 
 /**
  * Scheduled job, every 5 minutes: "finish paying" reminders for unpaid online orders, then expires unpaid
- * orders past the 30-minute hold (which sends the "order not placed" message). See src/lib/paymentRecovery.ts.
- * Also reminds once and then cancels COD orders nobody confirmed (src/lib/codConfirm.ts).
+ * orders past the 30-minute hold (which sends the "order not placed" message). See src/lib/payments/paymentRecovery.ts.
+ * Also reminds once and then cancels COD orders nobody confirmed (src/lib/orders/codConfirm.ts).
  * Call it with the header `x-cron-secret: <CRON_SECRET>`. Without CRON_SECRET it only runs in local development.
  */
 export async function POST(req: Request) {

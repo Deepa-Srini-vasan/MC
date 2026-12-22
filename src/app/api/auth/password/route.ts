@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { db } from "@/lib/db";
-import { createSession } from "@/lib/auth";
-import { limitRequest } from "@/lib/rateLimit";
-import { afterWrongPassword, normaliseEmail } from "@/lib/customerPasswordRules";
+import { db } from "@/lib/core/db";
+import { createSession } from "@/lib/auth/auth";
+import { limitRequestShared } from "@/lib/core/rateLimit";
+import { afterWrongPassword, normaliseEmail } from "@/lib/auth/customerPasswordRules";
 
 // Compared when the email has no login, so a wrong email takes as long as a wrong password.
 const DUMMY_HASH = "$2b$10$i5IF7q4m8rx7yMksNT.Wl.DEM4GnGItdqFQRRc3QbyMuxtxdhWcYW";
@@ -11,7 +11,7 @@ const wrong = () => NextResponse.json({ error: "Wrong email or password", code: 
 
 /** Customer login with email + password (turned on under Account → Profile). Staff use /admin/login. */
 export async function POST(req: Request) {
-  const limited = limitRequest(req, "passwordLogin");
+  const limited = await limitRequestShared(req, "passwordLogin");
   if (limited) return limited;
   const body = await req.json().catch(() => ({}));
   const email = normaliseEmail(String(body.email ?? ""));

@@ -1,26 +1,28 @@
 "use server";
 
-import { chosenWarehouse } from "@/lib/warehouses";
-import { creditRestOnRefunded } from "@/lib/creditNotes";
+import { chosenWarehouse } from "@/lib/inventory/warehouses";
+import { creditRestOnRefunded } from "@/lib/finance/creditNotes";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireStaff, normalisePhone } from "@/lib/auth";
-import { changeOrderStatus, recordB2BPayment } from "@/lib/orders";
-import { CANCEL_REASON_LABEL, isCancelReason } from "@/lib/orderSelfServiceRules";
-import { isTier, TIERS } from "@/lib/b2b";
-import { notify } from "@/lib/notify";
-import { siteUrl } from "@/lib/site";
-import { shipOrder } from "@/lib/courier/ship";
-import { LocalDeliveryError, sendOutForDelivery } from "@/lib/localDelivery";
-import { istParts } from "@/lib/localSlots";
-import { courierErrorMessage } from "@/lib/courier/types";
-import { DEFAULT_SETTINGS } from "@/lib/settings";
-import { logActivity } from "@/lib/audit";
-import { fromIstInput, istShort } from "@/lib/ist";
-import { needsApproval, submitChange } from "@/lib/productApproval";
-import { PRODUCT_FIELDS, VARIANT_FIELDS, changeSummary, reviveChanges, splitProductSave, splitVariantSave } from "@/lib/productApprovalRules";
+import { db } from "@/lib/core/db";
+import { requireStaff, normalisePhone } from "@/lib/auth/auth";
+import { changeOrderStatus, recordB2BPayment } from "@/lib/orders/orders";
+import { CANCEL_REASON_LABEL, isCancelReason } from "@/lib/orders/orderSelfServiceRules";
+import { isTier, TIERS } from "@/lib/b2b/b2b";
+import { lookupGstin } from "@/lib/finance/gstinLookup";
+import { NO_ORDER_WORK, canDecideB2B, canWorkOrders } from "@/lib/orders/refundLimits";
+import { notify } from "@/lib/messaging/notify";
+import { siteUrl } from "@/lib/core/site";
+import { shipOrder } from "@/lib/shipping/courier/ship";
+import { LocalDeliveryError, sendOutForDelivery } from "@/lib/shipping/localDelivery";
+import { istParts } from "@/lib/shipping/localSlots";
+import { courierErrorMessage } from "@/lib/shipping/courier/types";
+import { DEFAULT_SETTINGS } from "@/lib/core/settings";
+import { logActivity } from "@/lib/core/audit";
+import { fromIstInput, istShort } from "@/lib/core/ist";
+import { needsApproval, submitChange } from "@/lib/catalog/productApproval";
+import { PRODUCT_FIELDS, VARIANT_FIELDS, changeSummary, reviveChanges, splitProductSave, splitVariantSave } from "@/lib/catalog/productApprovalRules";
 
 async function guard(area: string) {
   const u = await requireStaff(area);
@@ -35,6 +37,7 @@ const paise = (v: FormDataEntryValue | null) => Math.round(Number(String(v ?? "0
 
 export async function updateOrderStatus(fd: FormData) {
   const u = await guard("orders");
+  if (!canWorkOrders(u.role)) throw new Error(NO_ORDER_WORK);
   const id = String(fd.get("id"));
   const to = String(fd.get("to"));
   const note = String(fd.get("note") ?? "").trim() || undefined;
@@ -277,7 +280,7 @@ export async function addBatch(_prev: { error?: string; ok?: string } | undefine
     const b = await tx.batch.create({ data: { variantId, batchNo, mfgDate: mfg, expiryDate: exp, qtyReceived: qty, qtyOnHand: qty, costPaise, warehouseId } });
     await tx.stockMovement.create({ data: { batchId: b.id, qty, reason: "RECEIVE", actor: u.phone, note: costPaise ? `Cost ₹${(costPaise / 100).toFixed(2)} per unit` : null } });
   });
-  void import("@/lib/backInStock").then((m) => m.kickBackInStock([variantId])); // tell shoppers waiting for this pack
+  void import("@/lib/catalog/backInStock").then((m) => m.kickBackInStock([variantId])); // tell shoppers waiting for this pack
   await logActivity(u.phone, "inventory", "received batch", { target: batchNo, detail: `${qty} units of ${variant.sku}${costPaise ? ` at ₹${(costPaise / 100).toFixed(2)}/unit` : ""}` });
   revalidatePath("/admin/inventory");
   return { ok: `Batch ${batchNo} received: ${qty} units` };
@@ -320,7 +323,7 @@ export async function adjustBatch(_prev: { error?: string; ok?: string } | undef
     result = { ok: `Updated: ${before.qtyOnHand} → ${qty} units` };
   });
   if (result.ok && from !== qty) {
-    if (qty > from) void import("@/lib/backInStock").then((m) => m.kickBackInStock()); // tell shoppers waiting for restocks
+    if (qty > from) void import("@/lib/catalog/backInStock").then((m) => m.kickBackInStock()); // tell shoppers waiting for restocks
     await logActivity(u.phone, "inventory", "adjusted stock", { target: batchNo, targetId: id, detail: `${from} → ${qty} units · ${why.label}${note ? `: ${note}` : ""}` });
     revalidatePath("/admin/inventory");
   }
@@ -335,25 +338,26 @@ export async function moderateReview(fd: FormData) {
   const review = await db.review.findUniqueOrThrow({ where: { id }, include: { photos: true, product: true } });
   if (fd.get("op") === "delete") {
     await db.review.delete({ where: { id } });
-    const { deleteImage } = await import("@/lib/uploads");
+    const { deleteImage } = await import("@/lib/content/uploads");
     await Promise.all(review.photos.map((p) => deleteImage(p.fileName)));
   } else if (fd.get("op") === "remove-photo") {
     const photoId = String(fd.get("photoId"));
     const photo = review.photos.find((p) => p.id === photoId);
     if (photo) {
       await db.reviewPhoto.delete({ where: { id: photo.id } });
-      const { deleteImage } = await import("@/lib/uploads");
+      const { deleteImage } = await import("@/lib/content/uploads");
       await deleteImage(photo.fileName);
     }
   } else {
     await db.review.update({ where: { id }, data: { approved: true } });
     if (review.photos.length > 0 && !review.pointsAwarded) {
-      const { getSettings } = await import("@/lib/settings");
-      const { awardPoints } = await import("@/lib/loyalty");
+      const { getSettings } = await import("@/lib/core/settings");
+      const { awardPoints } = await import("@/lib/marketing/loyalty");
       const s = await getSettings();
       if (s.reviewPhotoPoints > 0) {
-        await awardPoints(review.userId, s.reviewPhotoPoints, "REVIEW", `Photo review of ${review.product.name}`);
-        await db.review.update({ where: { id }, data: { pointsAwarded: true } });
+        // Claim the bonus first, in one conditional update, so approving twice at once pays it only once.
+        const claimed = await db.review.updateMany({ where: { id, pointsAwarded: false }, data: { pointsAwarded: true } });
+        if (claimed.count === 1) await awardPoints(review.userId, s.reviewPhotoPoints, "REVIEW", `Photo review of ${review.product.name}`);
       }
     }
   }
@@ -382,10 +386,28 @@ export async function saveSettings(fd: FormData) {
 
 /* ---------- B2B ---------- */
 
-export async function reviewBusiness(fd: FormData) {
+/** Admin → B2B account → "Check on GST portal": live lookup, saved on the account. */
+export async function recheckBusinessGstin(fd: FormData) {
   const u = await guard("b2b");
   const id = String(fd.get("id"));
+  const b = await db.businessAccount.findUniqueOrThrow({ where: { id }, select: { gstin: true, businessName: true } });
+  const r = await lookupGstin(b.gstin);
+  await logActivity(u.phone, "b2b", "checked GSTIN on GST portal", { target: b.businessName, targetId: id, detail: `${b.gstin}: ${r.result === "found" ? `${r.details.legalName} (${r.details.status})` : r.result}` });
+  if (r.result === "found") {
+    await db.businessAccount.update({ where: { id }, data: { gstLegalName: r.details.legalName, gstTradeName: r.details.tradeName, gstStatus: r.details.status, gstCheckedAt: new Date() } });
+  } else if (r.result === "not-found") {
+    await db.businessAccount.update({ where: { id }, data: { gstLegalName: null, gstTradeName: null, gstStatus: "NOT_FOUND", gstCheckedAt: new Date() } });
+  }
+  revalidatePath(`/admin/b2b/${id}`);
+  redirect(`/admin/b2b/${id}?gst=${r.result}${r.result === "error" ? `&gstmsg=${encodeURIComponent(r.message.slice(0, 160))}` : ""}`);
+}
+
+export async function reviewBusiness(fd: FormData) {
+  const u = await guard("b2b");
+  if (!canDecideB2B(u.role)) throw new Error("Business accounts are approved by sales or a manager");
+  const id = String(fd.get("id"));
   const decision = String(fd.get("decision"));
+  if (!["approve", "reject", "suspend", "reactivate"].includes(decision)) throw new Error("Unknown decision");
   const note = String(fd.get("note") ?? "").trim() || null;
   const b = await db.businessAccount.findUniqueOrThrow({ where: { id }, include: { user: true } });
   if (decision === "approve") {
@@ -405,8 +427,13 @@ export async function reviewBusiness(fd: FormData) {
     await notify("WHATSAPP", b.user.phone, "b2b_rejected", `We couldn't approve the business account for ${b.businessName}: ${note}`);
   } else if (decision === "suspend") {
     await db.businessAccount.update({ where: { id }, data: { status: "SUSPENDED", statusNote: note } });
+    // Tell the business now, not when their next order fails.
+    await notify("WHATSAPP", b.user.phone, "b2b_suspended", `Your Nutri Foodzee business account for ${b.businessName} is on hold${note ? `: ${note}` : ""}. Business prices and credit are paused. Please contact our sales team.`);
   } else if (decision === "reactivate") {
+    // Only a suspended account is reactivated (a pending or rejected one goes through approval with terms).
+    if (b.status !== "SUSPENDED") throw new Error("Only a suspended account can be reactivated");
     await db.businessAccount.update({ where: { id }, data: { status: "APPROVED", statusNote: null } });
+    await notify("WHATSAPP", b.user.phone, "b2b_reactivated", `Your Nutri Foodzee business account for ${b.businessName} is active again. Log in at ${siteUrl()}/b2b to order at your business prices.`);
   }
   await logActivity(u.phone, "b2b", ({ approve: "approved", reject: "rejected", suspend: "suspended", reactivate: "reactivated" } as Record<string, string>)[decision] + " business account", { target: b.businessName, targetId: id, detail: note ?? undefined });
   revalidatePath(`/admin/b2b/${id}`);
@@ -465,11 +492,13 @@ export async function saveTaxDocs(fd: FormData) {
       events: { create: { status: order.status, actor: u.phone, note: `Tax documents updated${ewayBillNo ? ` · e-way bill ${ewayBillNo}` : ""}${irn ? " · IRN added" : ""}` } },
     },
   });
+  await logActivity(u.phone, "orders", "updated tax documents", { target: order.number, targetId: id, detail: `${ewayBillNo ? `e-way bill ${ewayBillNo}` : "no e-way bill"}${irn ? " · IRN added" : ""}` });
   revalidatePath(`/admin/orders/${id}`);
 }
 
 export async function sendQuote(fd: FormData) {
   const u = await guard("b2b");
+  if (!canDecideB2B(u.role)) throw new Error("Quotes are priced by sales or a manager");
   const id = String(fd.get("id"));
   const q = await db.quote.findUniqueOrThrow({ where: { id }, include: { items: true, business: { include: { user: true } } } });
   if (!["REQUESTED", "SENT"].includes(q.status)) throw new Error("This quote is closed");
@@ -496,13 +525,14 @@ export async function sendQuote(fd: FormData) {
 }
 
 export async function updateLead(fd: FormData) {
-  await guard("b2b");
-  await db.lead.update({ where: { id: String(fd.get("id")) }, data: { status: String(fd.get("status")) } });
+  const u = await guard("b2b");
+  const lead = await db.lead.update({ where: { id: String(fd.get("id")) }, data: { status: String(fd.get("status")) } });
+  await logActivity(u.phone, "b2b", "updated enquiry", { targetId: lead.id, detail: `status → ${lead.status}` });
   revalidatePath("/admin/b2b/leads");
 }
 
 export async function saveVariantB2B(fd: FormData) {
-  await guard("products");
+  const u = await guard("products");
   const variantId = String(fd.get("variantId"));
   const casePack = Math.max(1, Math.floor(Number(fd.get("casePack")) || 1));
   const b2bMinCases = Math.max(1, Math.floor(Number(fd.get("minCases")) || 1));
@@ -520,15 +550,18 @@ export async function saveVariantB2B(fd: FormData) {
     );
   }
   await db.$transaction(ops);
+  const v = await db.variant.findUnique({ where: { id: variantId }, select: { sku: true } });
+  await logActivity(u.phone, "products", "saved business prices", { target: v?.sku ?? variantId, targetId: variantId, detail: `case of ${casePack}, min ${b2bMinCases} cases; ${Object.keys(TIERS).map((t) => `${t} ${String(fd.get(`tier_${t}`) ?? "").trim() || "default"}`).join(", ")}` });
   revalidatePath(`/admin/products/${String(fd.get("productId"))}`);
 }
 
 /* ---------- Subscriptions & loyalty ---------- */
 
 export async function runRenewalsNow() {
-  await guard("subscriptions");
-  const { runSubscriptions } = await import("@/lib/subscriptions");
+  const u = await guard("subscriptions");
+  const { runSubscriptions } = await import("@/lib/orders/subscriptions");
   const r = await runSubscriptions();
+  await logActivity(u.phone, "subscriptions", "ran renewals now", { detail: JSON.stringify(r).slice(0, 300) });
   revalidatePath("/admin/subscriptions");
   redirect(`/admin/subscriptions?ran=${encodeURIComponent(JSON.stringify(r))}`);
 }

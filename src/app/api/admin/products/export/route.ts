@@ -1,5 +1,5 @@
-import { requireStaff } from "@/lib/auth";
-import { toCsv, inr } from "@/lib/csv";
+import { requireStaff } from "@/lib/auth/auth";
+import { toCsv, inr } from "@/lib/core/csv";
 import { findProducts, readFilters } from "@/app/admin/(panel)/products/query";
 
 /** Catalogue as CSV, one row per pack size. Honours the same q / category / status filters as the Products page. */

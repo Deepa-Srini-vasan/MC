@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { istInput, toRupeeInput } from "@/lib/purchasing";
+import { db } from "@/lib/core/db";
+import { istInput, toRupeeInput } from "@/lib/inventory/purchasing";
 import { pageGuard } from "../../../guard";
 import { POEditor } from "../../POEditor";
 import { editorData } from "../../editorData";
@@ -19,7 +19,7 @@ export default async function EditPO({ params }: { params: Promise<{ id: string 
     <div className="grid max-w-6xl gap-5">
       <div>
         <Link href={`/admin/purchase-orders/${id}`} className="text-sm text-ink-soft hover:underline">← {po.number}</Link>
-        <h1 className="text-2xl font-bold">Edit {po.number}</h1>
+        <h1 className="page-title">Edit {po.number}</h1>
       </div>
       <POEditor
         id={po.id}

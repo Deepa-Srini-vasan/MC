@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { ROLE_ACCESS } from "@/lib/auth";
+import { db } from "@/lib/core/db";
+import { ROLE_ACCESS } from "@/lib/auth/auth";
 import { pageGuard } from "../../(panel)/guard";
 import { PrintButton } from "../PrintButton";
 import { FROM_ADDRESS } from "../orders";
-import { rupees } from "@/lib/money";
-import { codToCollect } from "@/lib/localDelivery";
-import { dayLabel, isYmd, istParts, timeRange } from "@/lib/localSlots";
+import { rupees } from "@/lib/core/money";
+import { codToCollect } from "@/lib/shipping/localDelivery";
+import { dayLabel, isYmd, istParts, timeRange } from "@/lib/shipping/localSlots";
 
 export const metadata = { title: "Run sheet" };
 

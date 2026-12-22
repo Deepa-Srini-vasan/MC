@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { db, ci } from "@/lib/db";
+import { db, ci } from "@/lib/core/db";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { Icon } from "../icons";
@@ -42,7 +42,7 @@ export default async function Questions({ searchParams }: { searchParams: SP }) 
   return (
     <div className="grid max-w-5xl gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Product questions</h1>
+        <h1 className="page-title">Product questions</h1>
         <p className="text-sm text-ink-soft">Customers ask on product pages. Answer and publish to show it there; the customer gets a WhatsApp message with a link the first time.</p>
       </div>
 

@@ -4,10 +4,10 @@ import { pageGuard } from "../../(panel)/guard";
 import { PrintButton } from "../PrintButton";
 import { Barcode } from "@/components/Barcode";
 import { FROM_ADDRESS, ordersForPrint, parseIds } from "../orders";
-import { rupees } from "@/lib/money";
-import { codBalancePaise } from "@/lib/codRisk";
-import { orderBoxNames } from "@/lib/bundles";
-import { PRIORITY_LABEL } from "@/lib/orderTagStyle";
+import { rupees } from "@/lib/core/money";
+import { codBalancePaise } from "@/lib/orders/codRisk";
+import { orderBoxNames } from "@/lib/catalog/bundles";
+import { PRIORITY_LABEL } from "@/lib/orders/orderTagStyle";
 
 export const metadata = { title: "Packing slips" };
 

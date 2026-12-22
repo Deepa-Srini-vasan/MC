@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { pageGuard } from "../../guard";
-import { emailContent } from "@/lib/email";
-import { siteUrl } from "@/lib/site";
-import { canSend } from "@/lib/campaigns";
-import { EMAIL_DEFS, VAR_HELP, defaultContent, isEmailKey } from "@/lib/emailTemplates";
+import { emailContent } from "@/lib/messaging/email";
+import { siteUrl } from "@/lib/core/site";
+import { canSend } from "@/lib/marketing/campaigns";
+import { EMAIL_DEFS, VAR_HELP, defaultContent, isEmailKey } from "@/lib/messaging/emailTemplates";
 import { resetEmailTemplate } from "../../../emailActions";
 import { EmailEditor } from "../EmailEditor";
 
@@ -25,7 +25,7 @@ export default async function EditEmail({ params }: { params: Promise<{ key: str
     <div className="grid gap-5">
       <div>
         <Link href="/admin/emails" className="text-sm text-ink-soft hover:underline">← Email templates</Link>
-        <h1 className="text-2xl font-bold">{def.label} email</h1>
+        <h1 className="page-title">{def.label} email</h1>
         <p className="text-sm text-ink-soft">{def.when} {def.marketing ? "Counts as offers: not sent to customers who opted out, and has an unsubscribe link." : "A service message: sent to every customer with an email address."}</p>
       </div>
       <EmailEditor

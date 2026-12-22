@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { chosenWarehouse } from "@/lib/warehouses";
+import { chosenWarehouse } from "@/lib/inventory/warehouses";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { BATCH_RE, istDate, parseRupees } from "@/lib/purchasing";
-import { OPEN_RUN_STATUSES, RUN_LIMITS, RUN_STATUS_LABEL, addDaysUtc, nextRunNumber } from "@/lib/production";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { BATCH_RE, istDate, parseRupees } from "@/lib/inventory/purchasing";
+import { OPEN_RUN_STATUSES, RUN_LIMITS, RUN_STATUS_LABEL, addDaysUtc, nextRunNumber } from "@/lib/inventory/production";
 
 type Result = { error?: string; ok?: string };
 
@@ -142,7 +142,7 @@ export async function receiveProduction(_: Result | undefined, fd: FormData): Pr
       });
       return done;
     });
-    void import("@/lib/backInStock").then((m) => m.kickBackInStock([item.variantId])); // tell shoppers waiting for this pack
+    void import("@/lib/catalog/backInStock").then((m) => m.kickBackInStock([item.variantId])); // tell shoppers waiting for this pack
     await logActivity(u.phone, "inventory", "received batch", { target: batchNo, targetId: item.runId, detail: `${qty} units of ${item.variant.sku} from production ${item.run.number}` });
     refresh(item.runId);
     return { ok: `Batch ${batchNo} received: ${qty} units, best before ${expiry.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}.${runDone ? ` ${item.run.number} is complete.` : ""}` };

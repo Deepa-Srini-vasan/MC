@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { parseRedirectLine } from "@/lib/redirectRules";
-import { siteUrl } from "@/lib/site";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { parseRedirectLine } from "@/lib/content/redirectRules";
+import { siteUrl } from "@/lib/core/site";
 import type { FormResult } from "./orderActions";
 
 const MAX_LINES = 2000;

@@ -1,38 +1,40 @@
+import { orderBalance } from "@/lib/b2b/b2b";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { ORDER_STATUS_LABEL, NEXT_STATUSES } from "@/lib/orders";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { ORDER_STATUS_LABEL, NEXT_STATUSES } from "@/lib/orders/orders";
 import { updateOrderStatus, addOrderNote, recordPayment, saveTaxDocs } from "../../../actions";
-import { B2B_PAYMENT_LABEL } from "@/lib/b2b";
+import { B2B_PAYMENT_LABEL } from "@/lib/b2b/b2b";
 import { pageGuard } from "../../guard";
-import { INDIAN_STATES } from "@/lib/shipping";
+import { canRefund as roleCanRefund, canWorkOrders, NO_ORDER_WORK } from "@/lib/orders/refundLimits";
+import { INDIAN_STATES } from "@/lib/shipping/shipping";
 import { updateShippingAddress, recordRefund, resendOrderUpdate } from "../../../orderActions";
 import { ActionForm } from "../ActionForm";
 import { ADDRESS_EDITABLE, refundable, amountReceived, REFUND_METHODS, REFUND_NOTE_PREFIX, CUSTOMER_MESSAGE_STATUSES, refundMethodLabel } from "../helpers";
-import { CN_REASON_LABEL } from "@/lib/creditNotes";
+import { CN_REASON_LABEL } from "@/lib/finance/creditNotes";
 import { SOURCE_LABEL } from "../filters";
 import { ShipmentCard } from "./ShipmentCard";
 import { LocalDeliveryCard } from "./LocalDeliveryCard";
-import { getSettings } from "@/lib/settings";
-import { flagLabel, parseFlags } from "@/lib/codRisk";
+import { getSettings } from "@/lib/core/settings";
+import { flagLabel, parseFlags } from "@/lib/orders/codRisk";
 import { RiskBadge } from "../../cod-risk/RiskBadge";
-import { parseOffersApplied } from "@/lib/offers";
-import { CANCEL_REASONS, CANCEL_REASON_LABEL, CANCELLED_BY_LABEL } from "@/lib/orderSelfServiceRules";
-import { describeUtm } from "@/lib/utm";
-import { orderSlotLabel } from "@/lib/localBooking";
+import { parseOffersApplied } from "@/lib/marketing/offers";
+import { CANCEL_REASONS, CANCEL_REASON_LABEL, CANCELLED_BY_LABEL } from "@/lib/orders/orderSelfServiceRules";
+import { describeUtm } from "@/lib/marketing/utm";
+import { orderSlotLabel } from "@/lib/shipping/localBooking";
 import { addTagToOrder, removeTagFromOrder, setOrderPriority, cancelDuplicateOrder, clearDuplicateFlag } from "../../../orderTagActions";
-import { PRIORITY_LABEL, tagClass } from "@/lib/orderTags";
+import { PRIORITY_LABEL, tagClass } from "@/lib/orders/orderTags";
 import { PriorityMark } from "../TagPills";
-import { orderShipsFrom } from "@/lib/warehouses";
+import { orderShipsFrom } from "@/lib/inventory/warehouses";
 import { SplitMergeCard } from "./SplitMergeCard";
-import { shipsFromLabel } from "@/lib/warehouseRules";
-import { gatewayRefundPlan } from "@/lib/gatewayRefunds";
-import { isShortDated, daysLeft } from "@/lib/shelfLifeRules";
-import { MANUAL_COURIERS } from "@/lib/courier/manualCouriers";
+import { shipsFromLabel } from "@/lib/inventory/warehouseRules";
+import { gatewayRefundPlan } from "@/lib/payments/gatewayRefunds";
+import { isShortDated, daysLeft } from "@/lib/catalog/shelfLifeRules";
+import { MANUAL_COURIERS } from "@/lib/shipping/courier/manualCouriers";
 
 export default async function OrderDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await pageGuard("orders");
+  const me = await pageGuard("orders");
   const { id } = await params;
   const sp = await searchParams;
   const notice = typeof sp.notice === "string" ? sp.notice.slice(0, 300) : null;
@@ -82,7 +84,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link href="/admin/orders" className="text-sm text-ink-soft hover:underline">← Orders</Link>
-          <h1 className="text-2xl font-bold">{o.number}</h1>
+          <h1 className="page-title">{o.number}</h1>
           <p className="text-sm text-ink-soft">{o.createdAt.toLocaleString("en-IN")} · {o.paymentMethod === "COD" ? "Cash on delivery" : o.paymentMethod === "ONLINE" ? "Online" : B2B_PAYMENT_LABEL[o.paymentMethod] ?? o.paymentMethod} · payment {o.paymentStatus}</p>
           <p className="text-sm text-ink-soft">
             Source: <b className="text-ink">{SOURCE_LABEL[o.source] ?? o.source}</b>
@@ -102,6 +104,16 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           {o.express && <span className="pill bg-amber-200 px-3 py-1 text-sm font-bold text-ink" title="The customer paid for express delivery: book it on the courier's express service">Express delivery</span>}
           <PriorityMark priority={o.priority} />
           <span className="pill bg-leaf-100 px-3 py-1 text-sm text-leaf-800">{ORDER_STATUS_LABEL[o.status]}</span>
+          {/* Same links as the "Print & notify" card, kept at the top: on phones that card is far down the page. */}
+          <details className="relative">
+            <summary className="btn-ghost cursor-pointer list-none px-3 py-1.5 text-sm [&::-webkit-details-marker]:hidden">Print <span aria-hidden="true">▾</span></summary>
+            <div className="card absolute right-0 z-20 mt-2 grid w-48 gap-1 p-2 text-sm">
+              {printable && <Link href={`/invoice/${o.number}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Invoice</Link>}
+              <Link href={`/admin/print/packing-slip?ids=${o.id}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Packing slip</Link>
+              <Link href={`/admin/print/label?ids=${o.id}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Shipping label</Link>
+              {isGift && <Link href={`/admin/print/gift-card?ids=${o.id}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Gift message card</Link>}
+            </div>
+          </details>
         </span>
       </div>
 
@@ -116,7 +128,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             {" "}same customer or the same delivery phone and pincode, with nearly the same items. Check with the customer before confirming or packing.
             {o.paymentMethod === "COD" && " It won't be confirmed in bulk until you decide."}
           </p>
-          <div className="flex flex-wrap gap-2">
+          {canWorkOrders(me.role) && <div className="flex flex-wrap gap-2">
             {dupCancellable && (
               <form action={cancelDuplicateOrder}>
                 <input type="hidden" name="orderId" value={o.id} />
@@ -127,7 +139,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
               <input type="hidden" name="orderId" value={o.id} />
               <button className="btn-ghost px-4">Not a duplicate</button>
             </form>
-          </div>
+          </div>}
           {dupCancellable && ["PAID", "PART_PAID"].includes(o.paymentStatus) && <p className="text-xs text-ink-soft">Money was received on this order: cancelling moves it to refund pending, then record the refund in the Refunds box as usual.</p>}
         </section>
       )}
@@ -250,12 +262,12 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                   <input type="hidden" name="tagId" value={l.tagId} />
                   <span className={`pill inline-flex items-center gap-1 !py-0.5 text-xs ${tagClass(l.tag.color)}`} title={l.addedBy === "system" ? "Added automatically" : `Added by ${l.addedBy}`}>
                     {l.tag.name}
-                    <button className="-mr-1 rounded-full px-1 font-bold leading-none hover:bg-black/10" aria-label={`Remove tag ${l.tag.name}`}>×</button>
+                    {canWorkOrders(me.role) && <button className="-mr-1 rounded-full px-1 font-bold leading-none hover:bg-black/10" aria-label={`Remove tag ${l.tag.name}`}>×</button>}
                   </span>
                 </form>
               ))}
             </div>
-            {allTags.some((t) => !tagIds.has(t.id)) && (
+            {canWorkOrders(me.role) && allTags.some((t) => !tagIds.has(t.id)) && (
               <form action={addTagToOrder} className="flex gap-2">
                 <input type="hidden" name="orderId" value={o.id} />
                 <label htmlFor="add-tag" className="sr-only">Add a tag</label>
@@ -266,7 +278,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                 <button className="btn-ghost px-3">Add</button>
               </form>
             )}
-            <form action={setOrderPriority} className="flex items-end gap-2">
+            {canWorkOrders(me.role) && <form action={setOrderPriority} className="flex items-end gap-2">
               <input type="hidden" name="orderId" value={o.id} />
               <div className="flex-1">
                 <label htmlFor="prio" className="label">Priority</label>
@@ -275,16 +287,21 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                 </select>
               </div>
               <button className="btn-ghost px-3">Set</button>
-            </form>
+            </form>}
             <Link href="/admin/orders/tags" className="text-xs text-leaf-700 hover:underline">Manage tags →</Link>
           </section>
           <section className="card grid gap-3 p-5">
             <h2 className="font-bold">Update status</h2>
             {next.length === 0 && <p className="text-sm text-ink-soft">This order is closed.</p>}
+            {next.length > 0 && !canWorkOrders(me.role) && <p className="text-sm text-ink-soft">{NO_ORDER_WORK}</p>}
+            {/* The last thing that happened was a failed courier booking: say so here, next to the button, not only in the history. */}
+            {next.includes("SHIPPED") && o.events[0]?.note?.startsWith("Could not ship:") && (
+              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{o.events[0].note}</p>
+            )}
             {next.includes("SHIPPED") && ewayMissing && (
               <p className="rounded-lg bg-grain-50 px-3 py-2 text-xs text-grain-700">Add the e-way bill number in the Business order panel to enable shipping.</p>
             )}
-            {next.filter((s) => !(s === "SHIPPED" && ewayMissing)).map((s) => (
+            {canWorkOrders(me.role) && next.filter((s) => !(s === "SHIPPED" && ewayMissing)).map((s) => (
               <form key={s} action={updateOrderStatus} className="grid gap-2 rounded-lg border border-line p-3">
                 <input type="hidden" name="id" value={o.id} />
                 <input type="hidden" name="to" value={s} />
@@ -338,7 +355,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                   ))}
                 </ol>
               )}
-              {canRefund > 0 && (
+              {canRefund > 0 && roleCanRefund(me.role) && (
                 <ActionForm action={recordRefund} submitLabel="Record refund" className="grid gap-2 border-t border-line pt-3" buttonClass="btn-ghost text-red-700">
                   <input type="hidden" name="id" value={o.id} />
                   <span className="label">Record a refund (up to {rupees(canRefund, { decimals: true })})</span>
@@ -403,7 +420,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                   <input type="hidden" name="orderId" value={o.id} />
                   <span className="label">Record payment received</span>
                   <div className="grid grid-cols-2 gap-2">
-                    <input name="amount" type="number" step="0.01" min={1} defaultValue={((o.totalPaise - o.amountPaidPaise) / 100).toFixed(2)} className="input tnum" aria-label="Amount ₹" required />
+                    <input name="amount" type="number" step="0.01" min={1} defaultValue={(orderBalance({ ...o, creditNotes }) / 100).toFixed(2)} className="input tnum" aria-label="Amount ₹" required />
                     <select name="method" className="input" aria-label="Method"><option>NEFT</option><option>RTGS</option><option>UPI</option><option>CHEQUE</option></select>
                     <input name="reference" className="input" placeholder="UTR / cheque no." aria-label="Reference" required />
                     <input name="receivedAt" type="date" defaultValue={new Date().toISOString().slice(0, 10)} className="input" aria-label="Received on" required />

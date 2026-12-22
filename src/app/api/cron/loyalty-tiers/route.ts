@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { reportError } from "@/lib/monitor";
-import { refreshAllTiers } from "@/lib/loyaltyTiers";
+import { reportError } from "@/lib/core/monitor";
+import { refreshAllTiers } from "@/lib/marketing/loyaltyTiers";
 
 /**
  * Scheduled job (nightly): recalculates loyalty tiers for every customer with an order in the last

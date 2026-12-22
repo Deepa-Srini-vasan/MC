@@ -1,16 +1,15 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { invoiceOrderFor } from "@/lib/invoiceOrder";
-import { rupees } from "@/lib/money";
-import { orderTaxLines } from "@/lib/tax";
-import { getSettings } from "@/lib/settings";
+import { readSession } from "@/lib/auth/auth";
+import { invoiceOrderFor } from "@/lib/orders/invoiceOrder";
+import { rupees } from "@/lib/core/money";
+import { orderTaxLines } from "@/lib/finance/tax";
+import { getSettings } from "@/lib/core/settings";
 import { PrintButton } from "./PrintButton";
-import { parseOffersApplied } from "@/lib/offers";
-import { orderBoxNames } from "@/lib/bundles";
-import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/storeContent";
+import { parseOffersApplied } from "@/lib/marketing/offers";
+import { orderBoxNames } from "@/lib/catalog/bundles";
+import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/content/storeContent";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Tax invoice", robots: { index: false } };
@@ -39,7 +38,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
       <div className="mb-6 flex justify-end gap-2 print:hidden"><a href={`/invoice/${order.number}/pdf`} className="btn-ghost px-3 py-1.5 text-sm">Download PDF</a><PrintButton /></div>
       <header className="flex flex-wrap justify-between gap-6 border-b-2 border-ink pb-4">
         <div>
-          <Image src="/brand/nutri-foodzee-logo.png" alt="Nutri Foodzee" width={150} height={58} className="mb-2 h-12 w-auto" priority />
+          <Image src="/brand/nutri-foodzee-logo.webp" alt="Nutri Foodzee" width={150} height={58} className="mb-2 h-12 w-auto" priority />
           <h1 className="text-xl font-bold">{LEGAL_ENTITY}</h1>
           <p>{store.address}</p>
           <p>GSTIN: <span className="font-mono">{legal.gstin || "[to be added]"}</span> · FSSAI: <span className="font-mono">{legal.fssai || "[to be added]"}</span></p>

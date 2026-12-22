@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import {
   PAYMENT_METHODS, PO_STATUS_LABEL, PO_STATUS_PILL, billedPaise, canHandleSupplierMoney, fmtDay, isIntraStateSupplier,
   startOfTodayIst, supplierBalances, supplierStatement, todayIst,
-} from "@/lib/purchasing";
+} from "@/lib/inventory/purchasing";
 import { deleteSupplierPayment, recordSupplierPayment, setSupplierActive } from "../../../purchasingActions";
 import { pageGuard } from "../../guard";
+import { DeleteButton } from "../../DeleteButton";
+import { deleteSupplier } from "../../../deleteActions";
 import { ActionForm, ConfirmSubmit } from "../ActionForm";
 
 export const metadata = { title: "Supplier" };
@@ -36,7 +38,7 @@ export default async function SupplierDetail({ params }: { params: Promise<{ id:
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href="/admin/suppliers" className="text-sm text-ink-soft hover:underline">← Suppliers</Link>
-          <h1 className="text-2xl font-bold">
+          <h1 className="page-title">
             {s.name} {!s.isActive && <span className="pill ml-1 align-middle bg-line text-ink-soft">Deactivated</span>}
           </h1>
           <p className="text-sm text-ink-soft">
@@ -53,6 +55,7 @@ export default async function SupplierDetail({ params }: { params: Promise<{ id:
               ? <ConfirmSubmit label="Deactivate" confirmText={`Deactivate ${s.name}? You won't be able to raise new purchase orders to them. Existing orders and payments are kept.`} />
               : <button className="btn-ghost">Reactivate</button>}
           </form>
+          <DeleteButton action={deleteSupplier} id={s.id} confirm={`Delete the supplier ${s.name}? This can't be undone.`} />
         </div>
       </div>
 

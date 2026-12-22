@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { checkEmail, checkName } from "@/lib/otpRules";
-import { limitRequest } from "@/lib/rateLimit";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { checkEmail, checkName } from "@/lib/auth/otpRules";
+import { limitRequestShared } from "@/lib/core/rateLimit";
 
 /** First sign-in: "What should we call you?" (name, and an email for receipts if they like). */
 export async function POST(req: Request) {
-  const limited = limitRequest(req, "otpVerify");
+  const limited = await limitRequestShared(req, "otpVerify");
   if (limited) return limited;
   const s = await readSession();
   if (!s || s.role !== "CUSTOMER") return NextResponse.json({ error: "Please log in again", code: "login_required" }, { status: 401 });

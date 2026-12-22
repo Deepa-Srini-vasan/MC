@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { attributesForProduct } from "@/lib/attributes";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { attributesForProduct } from "@/lib/catalog/attributes";
 import {
   ATTRIBUTE_LIMITS, ATTRIBUTE_TYPE_LABEL, FILTERABLE_TYPES, buildOptions, isAttributeType, normaliseValue, parseOptions, slugCode, uniqueCode,
-} from "@/lib/attributeRules";
+} from "@/lib/catalog/attributeRules";
 
 type Result = { error?: string; ok?: boolean; message?: string; at?: number } | undefined;
 

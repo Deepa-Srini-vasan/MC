@@ -1,7 +1,7 @@
 import type { Offer } from "@prisma/client";
-import { db } from "@/lib/db";
-import { parseOffersApplied } from "@/lib/offers";
-import { SALE_STATUSES } from "@/lib/reports";
+import { db } from "@/lib/core/db";
+import { parseOffersApplied } from "@/lib/marketing/offers";
+import { SALE_STATUSES } from "@/lib/finance/reports";
 
 export const TZ = "Asia/Kolkata";
 /** YYYY-MM-DD in India time, for date inputs. */

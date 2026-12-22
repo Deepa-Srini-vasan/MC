@@ -5,7 +5,7 @@ import { LibraryPicker, type PickerItem } from "../media/LibraryPicker";
 import { useState } from "react";
 import Link from "next/link";
 import { useServerForm } from "@/components/useServerForm";
-import { renderMarkdown, renderInline } from "@/lib/markdown";
+import { renderMarkdown, renderInline } from "@/lib/core/markdown";
 import { saveArticle } from "../../articleActions";
 
 export type ArticleFormValues = {

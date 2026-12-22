@@ -1,7 +1,7 @@
 import type { TFn } from "@/i18n/core";
 import type { TKey } from "@/i18n/types";
-import { rupees } from "@/lib/money";
-import type { BundleRule } from "@/lib/bundleMath";
+import { rupees } from "@/lib/core/money";
+import type { BundleRule } from "@/lib/catalog/bundleMath";
 
 /** "Pick any 5 for ₹499" / "Any 6, 15% off" in the visitor's language (same wording as describeBox in lib/bundleMath). */
 export function describeBoxText(t: TFn<TKey>, b: Pick<BundleRule, "pricing" | "value" | "boxSize">) {

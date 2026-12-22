@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { RULE_LABEL, SEGMENT_PRESETS as PRESETS, type RuleType, type Segment, type SegmentRule } from "@/lib/segmentRules";
+import { RULE_LABEL, SEGMENT_PRESETS as PRESETS, type RuleType, type Segment, type SegmentRule } from "@/lib/marketing/segmentRules";
 
 const TIERS = { MEMBER: "Member", SILVER: "Silver", GOLD: "Gold", PLATINUM: "Platinum" } as const;
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

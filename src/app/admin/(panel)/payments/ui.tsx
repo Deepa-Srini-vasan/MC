@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PRESETS } from "@/lib/reports";
+import { PRESETS } from "@/lib/finance/reports";
 
 /** Shared bits for the Payments and Profit pages (server components). */
 

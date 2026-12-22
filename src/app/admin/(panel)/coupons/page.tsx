@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Coupon } from "@prisma/client";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { createCouponWithDates, updateCoupon, toggleCouponActive, deleteCoupon } from "../../catalogActions";
@@ -32,7 +32,7 @@ export default async function Coupons() {
   return (
     <div className="grid max-w-5xl gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Coupons</h1>
+        <h1 className="page-title">Coupons</h1>
         <p className="text-sm text-ink-soft">Dates are in India time: a coupon starts at 00:00 on its start date and ends at 23:59 on its end date.</p>
       </div>
 

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { verifyWebhookSignature } from "@/lib/payments";
-import { markPaid } from "@/lib/orders";
-import { recordRazorpayPayment, recordRazorpayRefund, recordRazorpaySettlement } from "@/lib/razorpaySync";
-import { reconcileSettlements } from "@/lib/reconcile";
-import { gatewayChargePaise } from "@/lib/codRisk";
-import { activateGiftCard, giftCardChargePaise } from "@/lib/giftCards";
-import { sendRenewalPayLink } from "@/lib/subscriptions";
+import { db } from "@/lib/core/db";
+import { verifyWebhookSignature } from "@/lib/payments/payments";
+import { markPaid } from "@/lib/orders/orders";
+import { recordRazorpayPayment, recordRazorpayRefund, recordRazorpaySettlement } from "@/lib/payments/razorpaySync";
+import { reconcileSettlements } from "@/lib/payments/reconcile";
+import { gatewayChargePaise } from "@/lib/orders/codRisk";
+import { activateGiftCard, giftCardChargePaise } from "@/lib/payments/giftCards";
+import { sendRenewalPayLink } from "@/lib/orders/subscriptions";
 
 /**
  * Razorpay webhook (payment.captured / order.paid). This is the source of truth:

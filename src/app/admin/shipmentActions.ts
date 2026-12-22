@@ -2,16 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff, normalisePhone } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { shipOrder, cancelOrderShipment, requestReattempt, requestReturnToOrigin, markReturnedToStock } from "@/lib/courier/ship";
-import { syncTracking } from "@/lib/courier/sync";
-import { courierErrorMessage } from "@/lib/courier/types";
-import { courierOptionsForOrder } from "@/lib/courier";
-import { BLOCKED_COURIERS_KEY } from "@/lib/courierStats";
-import { parseBlocked } from "@/lib/courierChoice";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { requireStaff, normalisePhone } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { shipOrder, cancelOrderShipment, requestReattempt, requestReturnToOrigin, markReturnedToStock } from "@/lib/shipping/courier/ship";
+import { syncTracking } from "@/lib/shipping/courier/sync";
+import { courierErrorMessage } from "@/lib/shipping/courier/types";
+import { courierOptionsForOrder } from "@/lib/shipping/courier";
+import { BLOCKED_COURIERS_KEY } from "@/lib/shipping/courierStats";
+import { parseBlocked } from "@/lib/shipping/courierChoice";
+import { rupees } from "@/lib/core/money";
 import type { FormResult } from "./orderActions";
 
 async function guard() {
@@ -207,7 +207,7 @@ export async function markRtoReceived(_prev: FormResult | undefined, fd: FormDat
   const note = String(fd.get("note") ?? "").trim().slice(0, 200) || undefined;
   try {
     const o = await markReturnedToStock(id, u.phone, note);
-    void import("@/lib/backInStock").then((m) => m.kickBackInStock()); // released units may be back on sale
+    void import("@/lib/catalog/backInStock").then((m) => m.kickBackInStock()); // released units may be back on sale
     await logActivity(u.phone, "orders", "received RTO parcel back", { target: o.number, targetId: id, detail: note });
     refresh(id);
     return {

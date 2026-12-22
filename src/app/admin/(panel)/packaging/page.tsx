@@ -1,12 +1,15 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { usedSince } from "@/lib/packaging";
-import { daysOfCover, stockState } from "@/lib/packagingRules";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { usedSince } from "@/lib/orders/packaging";
+import { daysOfCover, stockState } from "@/lib/orders/packagingRules";
 import { adjustPackaging, receivePackaging, saveMaterial } from "../../packagingActions";
 import { pageGuard } from "../guard";
 import { InvForm } from "../inventory/InvForm";
 import { PKG_STATE_PILL } from "./pills";
+import { deletePackagingMaterial } from "../../deleteActions";
+import { RowActions } from "../RowActions";
+import { switchPackaging } from "../../switchActions";
 
 export const metadata = { title: "Packaging" };
 
@@ -24,7 +27,7 @@ export default async function Packaging() {
     <div className="grid max-w-6xl gap-6">
       <div>
         <Link href="/admin/inventory" className="text-sm text-leaf-700 underline">← Inventory</Link>
-        <h1 className="text-2xl font-bold">Packaging</h1>
+        <h1 className="page-title">Packaging</h1>
         <p className="mt-1 text-sm text-ink-soft">
           Pouches, boxes, tape, labels and cards. When an order is packed, what it uses comes off stock automatically: the amount per pack set on each material,
           plus its per-parcel amount. Low materials are included in the daily stock alert.
@@ -44,7 +47,7 @@ export default async function Packaging() {
             <thead className="text-left text-xs uppercase text-ink-soft">
               <tr>
                 <th scope="col" className="px-5 py-2">Material</th><th scope="col" className="text-right">On hand</th><th scope="col" className="text-right">Used, 30 days</th>
-                <th scope="col" className="text-right">Lasts</th><th scope="col" className="px-3">Receive</th><th scope="col" className="px-5">Count</th>
+                <th scope="col" className="text-right">Lasts</th><th scope="col" className="px-3">Receive</th><th scope="col" className="px-5">Count</th><th scope="col" className="row-actions px-4">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -80,12 +83,13 @@ export default async function Packaging() {
                         <label className="sr-only" htmlFor={`c-${m.id}`}>Counted stock of {m.name}</label>
                         <input id={`c-${m.id}`} name="count" type="number" min={0} defaultValue={Math.max(0, m.onHand)} className="input tnum w-20 py-1" required />
                         <label className="sr-only" htmlFor={`cr-${m.id}`}>Reason</label>
-                        <select id={`cr-${m.id}`} name="reason" className="input w-32 py-1" defaultValue="ADJUST">
+                        <select id={`cr-${m.id}`} name="reason" className="input w-44 py-1" defaultValue="ADJUST">
                           <option value="ADJUST">Count</option>
                           <option value="DAMAGE">Damaged / wasted</option>
                         </select>
                       </InvForm>
                     </td>
+                    <td className="row-actions px-4 py-2"><RowActions label={m.name} edit={`/admin/packaging/${m.id}`} toggle={{ action: switchPackaging, id: m.id, on: m.isActive }} del={{ action: deletePackagingMaterial, id: m.id, confirm: `Delete “${m.name}”? This can't be undone.` }} /></td>
                   </tr>
                 );
               })}
@@ -97,7 +101,7 @@ export default async function Packaging() {
       <section className="card p-5" aria-labelledby="add-h">
         <h2 id="add-h" className="font-bold">Add a material</h2>
         <p className="mb-3 text-sm text-ink-soft">Then open it to say which pack sizes use it and how many per pack.</p>
-        <InvForm action={saveMaterial} submitLabel="Add material" className="grid gap-3 sm:grid-cols-3">
+        <InvForm action={saveMaterial} submitLabel="Add material" buttonClass="btn-primary self-end" className="grid gap-3 sm:grid-cols-3">
           <div className="sm:col-span-2"><label className="label" htmlFor="n">Name</label><input id="n" name="name" required maxLength={60} placeholder="Printed pouch 200 g" className="input" /></div>
           <div><label className="label" htmlFor="u">Unit</label><input id="u" name="unit" maxLength={12} placeholder="pcs" className="input" /></div>
           <div><label className="label" htmlFor="o">Opening stock</label><input id="o" name="onHand" type="number" min={0} className="input tnum" /></div>

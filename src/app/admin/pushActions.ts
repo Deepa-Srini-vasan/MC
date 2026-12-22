@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { pushAvailable, sendPush } from "@/lib/webPush";
-import { cleanPush } from "@/lib/webPushRules";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { pushAvailable, sendPush } from "@/lib/messaging/webPush";
+import { cleanPush } from "@/lib/messaging/webPushRules";
 
 type Result = { error?: string; ok?: string };
 const MAX_PER_DAY = 2;

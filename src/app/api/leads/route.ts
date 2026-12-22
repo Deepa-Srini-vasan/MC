@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { normalisePhone } from "@/lib/auth";
-import { INDIAN_STATES } from "@/lib/shipping";
-import { notify } from "@/lib/notify";
+import { db } from "@/lib/core/db";
+import { normalisePhone } from "@/lib/auth/auth";
+import { INDIAN_STATES } from "@/lib/shipping/shipping";
+import { notify } from "@/lib/messaging/notify";
 
 const schema = z.object({
   type: z.enum(["DISTRIBUTOR", "RETAILER", "CORPORATE_GIFTING", "INSTITUTION"]),

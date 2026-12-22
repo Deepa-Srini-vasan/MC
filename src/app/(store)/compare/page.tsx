@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { shownNutrition } from "@/lib/nutrition";
-import { detailsFor } from "@/lib/attributes";
+import { shownNutrition } from "@/lib/catalog/nutrition";
+import { detailsFor } from "@/lib/catalog/attributes";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { visibleProductWhere, stockOf, ratingOf, TAG_LABELS } from "@/lib/catalog";
+import { db } from "@/lib/core/db";
+import { visibleProductWhere, stockOf, ratingOf, TAG_LABELS } from "@/lib/catalog/catalog";
 import { ProductImage } from "@/components/ProductImage";
 import { AddToCartButton } from "@/components/AddToCartButton";
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 import { CompareRemove } from "@/components/compare/CompareRemove";
-import { localizeProducts } from "@/lib/translate";
+import { localizeProducts } from "@/lib/core/translate";
 import { getT } from "@/i18n/server";
 import { milletLabel, tagLabel } from "@/components/catalogLabels";
 
@@ -58,7 +58,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
   const items = products.map((p) => {
     const v = p.variants.find((x) => stockOf(x) > 0) ?? p.variants[0];
-    // Real label values only: placeholders show as "–" like a missing value (src/lib/nutrition.ts).
+    // Real label values only: placeholders show as "–" like a missing value (src/lib/catalog/nutrition.ts).
     const nutrition: Nut[] = shownNutrition(p.nutrition);
     return {
       p, v, inStock: stockOf(v) > 0, rating: ratingOf(p),

@@ -1,7 +1,7 @@
-import { googleFeedXml } from "@/lib/productFeed";
-import { googleFeed } from "@/lib/productFeedData";
-import { getSettings } from "@/lib/settings";
-import { BRAND, siteUrl } from "@/lib/site";
+import { googleFeedXml } from "@/lib/catalog/productFeed";
+import { googleFeed } from "@/lib/catalog/productFeedData";
+import { getSettings } from "@/lib/core/settings";
+import { BRAND, siteUrl } from "@/lib/core/site";
 
 export const dynamic = "force-dynamic";
 

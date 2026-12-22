@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { readSession, normalisePhone, isStaff } from "@/lib/auth";
-import { currentBusiness } from "@/lib/b2b";
-import { notify } from "@/lib/notify";
+import { db } from "@/lib/core/db";
+import { readSession, normalisePhone, isStaff } from "@/lib/auth/auth";
+import { currentBusiness } from "@/lib/b2b/b2b";
+import { notify } from "@/lib/messaging/notify";
 import { getT } from "@/i18n/server";
 
 const MAX_MEMBERS = 10;

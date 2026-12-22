@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { getLocale, getT } from "@/i18n/server";
 import { localeAlternates } from "@/i18n/seo";
 import Link from "next/link";
-import { getGrievanceOfficer, getStoreContent, hasGrievanceOfficer } from "@/lib/storeContent";
-import { COOKIE_LIST } from "@/lib/cookieList";
-import { getSettings } from "@/lib/settings";
+import { getGrievanceOfficer, getStoreContent, hasGrievanceOfficer } from "@/lib/content/storeContent";
+import { COOKIE_LIST } from "@/lib/core/cookieList";
+import { getSettings } from "@/lib/core/settings";
 
 /**
  * "Your privacy rights" on the privacy policy. DRAFT, plain description of what the store's tools do;

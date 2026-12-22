@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { SearchSuggest } from "./SearchSuggest";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useCart } from "./cart";
 import { useT } from "@/i18n/client";
 import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
-import { categoryIcon, UI_ICONS } from "@/lib/categoryIcons";
+import { categoryIcon, UI_ICONS } from "@/lib/catalog/categoryIcons";
+import { BUILD_A_BOX } from "@/lib/core/features";
 
 const ICON = "relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition-colors hover:bg-leaf-50 hover:text-leaf-800";
 
@@ -61,6 +63,15 @@ export function SearchToggle() {
 export function MobileMenu({ categories, account }: { categories: { slug: string; name: string }[]; account?: { href: string; label: string } }) {
   const [open, setOpen] = useState(false);
   const t = useT();
+  // While open: Escape closes it and the page behind doesn't scroll.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [open]);
   return (
     <div className="md:hidden">
       <button onClick={() => setOpen(true)} className="-ml-2 grid h-10 w-10 place-items-center rounded-full hover:bg-leaf-50" aria-label={t("header.menu.open")}>
@@ -68,9 +79,10 @@ export function MobileMenu({ categories, account }: { categories: { slug: string
           <path d="M4 8h16M4 16h10" />
         </svg>
       </button>
-      {open && (
+      {/* Drawn in <body>: the sticky header's backdrop blur would otherwise shrink a `fixed` drawer to the header's height. */}
+      {open && createPortal(
         <div className="fixed inset-0 z-50 bg-black/40" onClick={() => setOpen(false)}>
-          <div className="h-full w-80 max-w-[85vw] overflow-y-auto bg-paper p-5" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label={t("header.menu.title")} className="h-full w-80 max-w-[85vw] overflow-y-auto bg-paper p-5" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <span className="font-display text-xl font-semibold">{t("header.menu.title")}</span>
               <button onClick={() => setOpen(false)} className="rounded p-1 text-2xl leading-none" aria-label={t("header.menu.close")}>×</button>
@@ -95,8 +107,10 @@ export function MobileMenu({ categories, account }: { categories: { slug: string
               <li><Link href="/c/all?offer=1" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-line px-1 py-2 font-medium text-[#b3261e]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={categoryIcon("offers")!} alt="" className="h-9 w-11 shrink-0 rounded-lg bg-[#fdf6e9] object-contain" />{t("header.offers")}</Link></li>
-              <li><Link href="/boxes" onClick={() => setOpen(false)} className="block border-b border-line px-1 py-3 font-medium hover:text-leaf-700">{t("header.buildBox")}</Link></li>
-              <li><Link href="/recipes" onClick={() => setOpen(false)} className="block border-b border-line px-1 py-3 font-medium hover:text-leaf-700">{t("header.recipesStories")}</Link></li>
+              {BUILD_A_BOX && <li><Link href="/boxes" onClick={() => setOpen(false)} className="block border-b border-line px-1 py-3 font-medium hover:text-leaf-700">{t("header.buildBox")}</Link></li>}
+              <li><Link href="/recipes" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-line px-1 py-2 font-medium hover:text-leaf-700">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={categoryIcon("recipes")!} alt="" className="h-9 w-11 shrink-0 rounded-lg bg-[#fdf6e9] object-contain" />{t("header.recipesStories")}</Link></li>
               {account && <li><Link href={account.href} onClick={() => setOpen(false)} className="block border-b border-line px-1 py-3 font-medium hover:text-leaf-700">{account.label}</Link></li>}
               <li><Link href="/track" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-line px-1 py-2 font-medium hover:text-leaf-700">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -109,7 +123,8 @@ export function MobileMenu({ categories, account }: { categories: { slug: string
               <LanguageSwitcher variant="list" />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

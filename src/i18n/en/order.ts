@@ -56,6 +56,7 @@ const order = {
     box: "Box: {name}",
     boxSaving: "Box saving: {name}",
     freeGift: "Free gift",
+    writeReview: "Write a review",
     offer: "Offer: {label}",
     subDiscount: "Subscription discount",
     discount: "Discount",

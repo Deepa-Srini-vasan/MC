@@ -1,23 +1,23 @@
 "use server";
 
-import { isLocalPincode } from "@/lib/localBooking";
-import { refundLimitFor, refundLimitMessage } from "@/lib/refundLimits";
-import { getSettings } from "@/lib/settings";
-import { deliveryModeChangeRefused } from "@/lib/localSlots";
+import { isLocalPincode } from "@/lib/shipping/localBooking";
+import { NO_ORDER_WORK, canRefund, canWorkOrders, refundLimitFor, refundLimitMessage } from "@/lib/orders/refundLimits";
+import { getSettings } from "@/lib/core/settings";
+import { deliveryModeChangeRefused } from "@/lib/shipping/localSlots";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireStaff, normalisePhone, isStaff } from "@/lib/auth";
-import { changeOrderStatus, createOrder, NEXT_STATUSES, ORDER_STATUS_LABEL } from "@/lib/orders";
-import { notifyOrderStatus } from "@/lib/notify";
-import { checkPincode, INDIAN_STATES } from "@/lib/shipping";
-import { quoteCart } from "@/lib/pricing";
-import { logActivity } from "@/lib/audit";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { requireStaff, normalisePhone, isStaff } from "@/lib/auth/auth";
+import { changeOrderStatus, createOrder, NEXT_STATUSES, ORDER_STATUS_LABEL } from "@/lib/orders/orders";
+import { notifyOrderStatus } from "@/lib/messaging/notify";
+import { checkPincode, INDIAN_STATES } from "@/lib/shipping/shipping";
+import { quoteCart } from "@/lib/catalog/pricing";
+import { logActivity } from "@/lib/core/audit";
+import { rupees } from "@/lib/core/money";
 import { ADDRESS_EDITABLE, CUSTOMER_MESSAGE_STATUSES } from "./(panel)/orders/helpers";
-import { applyOrderRefund, type OrderRefundInput } from "@/lib/refunds";
-import { heldAsDuplicate } from "@/lib/orderTags";
+import { applyOrderRefund, type OrderRefundInput } from "@/lib/orders/refunds";
+import { heldAsDuplicate } from "@/lib/orders/orderTags";
 
 async function guard(area: string) {
   const u = await requireStaff(area);
@@ -51,6 +51,7 @@ export async function bulkMarkPacked(fd: FormData) {
 
 async function bulkUpdateStatus(fd: FormData, to: string) {
   const u = await guard("orders");
+  if (!canWorkOrders(u.role)) throw new Error(NO_ORDER_WORK);
   const ids = [...new Set(fd.getAll("ids").map(String).filter(Boolean))].slice(0, 200);
   // Keep the list's filters when coming back. Only a query string is accepted, never a path.
   const back = new URLSearchParams(String(fd.get("back") ?? ""));
@@ -118,6 +119,11 @@ export async function updateShippingAddress(_prev: FormResult | undefined, fd: F
   const order = await db.order.findUnique({ where: { id } });
   if (!order) return { error: "Order not found" };
   if (!ADDRESS_EDITABLE.includes(order.status)) return { error: "The address can't be changed once the order has shipped" };
+  // The tax invoice exists from confirmation, with GST worked out for the delivery state (CGST+SGST or IGST).
+  // Moving it to another state afterwards would make the issued invoice wrong.
+  if (d.state !== order.shipState && !["PENDING_PAYMENT", "COD_CONFIRM"].includes(order.status)) {
+    return { error: `The invoice is already issued with GST for ${order.shipState}. To deliver to another state, cancel this order and enter a new one.` };
+  }
   const pin = await checkPincode(d.pincode);
   if (!pin.serviceable) return { error: "We don't deliver to this pincode" };
   if (order.paymentMethod === "COD" && !pin.codAllowed) return { error: "Cash on delivery isn't available for this pincode, so this COD order can't be moved there" };
@@ -157,7 +163,7 @@ export async function recordRefund(_prev: FormResult | undefined, fd: FormData):
   return r.error ? { error: r.error } : { ok: r.ok };
 }
 
-export type { OrderRefundInput } from "@/lib/refunds";
+export type { OrderRefundInput } from "@/lib/orders/refunds";
 
 /**
  * Records money returned on an order with the same rules as the order page's refund form
@@ -168,9 +174,10 @@ export async function recordOrderRefund(i: OrderRefundInput): Promise<FormResult
   return applyRefund(u, i);
 }
 
-/** The shared refund (src/lib/refunds.ts) plus the staff activity log and page refreshes. */
+/** The shared refund (src/lib/orders/refunds.ts) plus the staff activity log and page refreshes. */
 async function applyRefund(u: { phone: string; role: string }, i: OrderRefundInput): Promise<FormResult & { full?: boolean; moved?: boolean; creditNote?: string }> {
   const actor = u.phone;
+  if (!canRefund(u.role)) return { error: "Your role can't record refunds. Ask a manager, accounts or support." };
   // Support staff may refund only up to Settings → "Support refund limit" per order (0 = no limit).
   const cap = refundLimitFor(u.role, await getSettings());
   if (cap != null && i.amountPaise > 0) {

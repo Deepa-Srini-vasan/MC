@@ -2,10 +2,10 @@
 
 import crypto from "node:crypto";
 import { headers } from "next/headers";
-import { normalisePhone } from "@/lib/auth";
-import { clientIp, limitKey } from "@/lib/rateLimit";
-import { submitPublicRequest } from "@/lib/privacy";
-import { requestNumber } from "@/lib/privacyRules";
+import { normalisePhone } from "@/lib/auth/auth";
+import { clientIp, limitKey } from "@/lib/core/rateLimit";
+import { submitPublicRequest } from "@/lib/core/privacy";
+import { requestNumber } from "@/lib/core/privacyRules";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 

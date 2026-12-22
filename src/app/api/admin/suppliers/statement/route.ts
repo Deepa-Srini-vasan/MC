@@ -1,8 +1,8 @@
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { inr, toCsv } from "@/lib/csv";
-import { logActivity } from "@/lib/audit";
-import { istInput, supplierStatement, todayIst } from "@/lib/purchasing";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { inr, toCsv } from "@/lib/core/csv";
+import { logActivity } from "@/lib/core/audit";
+import { istInput, supplierStatement, todayIst } from "@/lib/inventory/purchasing";
 
 /** Supplier statement (bills for goods received, payments, running balance) as CSV. */
 export async function GET(req: Request) {

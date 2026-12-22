@@ -2,14 +2,14 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { saveImage, deleteImage, MAX_IMAGE_BYTES } from "@/lib/uploads";
-import { libraryFile, libraryUrl } from "@/lib/mediaRules";
-import { parentProblem } from "@/lib/categoryTree";
-import { RECS_TAG } from "@/lib/recommendations";
-import { needsApproval, submitChange } from "@/lib/productApproval";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { saveImage, deleteImage, MAX_IMAGE_BYTES } from "@/lib/content/uploads";
+import { libraryFile, libraryUrl } from "@/lib/content/mediaRules";
+import { parentProblem } from "@/lib/catalog/categoryTree";
+import { RECS_TAG } from "@/lib/catalog/recommendations";
+import { needsApproval, submitChange } from "@/lib/catalog/productApproval";
 
 /** Product approval: a manager's photo change on a live product waits for an admin. Returns the message, or null to go ahead. */
 async function holdPhoto(u: { role: string; phone: string }, product: { id: string; name: string; isActive: boolean; imageUrl: string | null }, imageUrl: string | null) {
@@ -129,15 +129,35 @@ export async function deleteCategory(_prev: Result, fd: FormData): Promise<Resul
     const id = str(fd, "id");
     const c = await db.category.findUnique({ where: { id }, include: { _count: { select: { products: true, children: true } } } });
     if (!c) return { error: "This category no longer exists" };
-    if (c._count.children > 0) return { error: `${c.name} has ${c._count.children} sub-categor${c._count.children === 1 ? "y" : "ies"}. Move or delete them first.` };
+    if (c._count.children > 0) return { error: `${c.name} has ${c._count.children} sub-categor${c._count.children === 1 ? "y" : "ies"}. Move or delete them first, or switch it off instead.` };
     if (c._count.products > 0) {
-      return { error: `${c.name} still has ${c._count.products} product${c._count.products === 1 ? "" : "s"}. Move them to another category (on each product's page) before deleting it.` };
+      return { error: `${c.name} still has ${c._count.products} product${c._count.products === 1 ? "" : "s"}. Move them to another category (on each product's page) before deleting it, or switch it off instead.` };
     }
     await db.category.delete({ where: { id } });
     await logActivity(u.phone, "categories", "deleted category", { target: c.name, targetId: id });
     revalidatePath("/admin/categories");
     revalidateStore();
     return done(`Deleted ${c.name}.`);
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function toggleCategory(_prev: Result, fd: FormData): Promise<Result> {
+  try {
+    const u = await guard("products");
+    const id = str(fd, "id");
+    const c = await db.category.findUnique({ where: { id }, include: { _count: { select: { products: true, children: true } } } });
+    if (!c) return { error: "This category no longer exists" };
+    await db.category.update({ where: { id }, data: { isActive: !c.isActive } });
+    await logActivity(u.phone, "categories", c.isActive ? "switched category off" : "switched category on", { target: c.name, targetId: id });
+    revalidatePath("/admin/categories");
+    revalidatePath("/admin/products");
+    revalidateStore();
+    if (!c.isActive) return done(`${c.name} is back on the store.`);
+    const hidden = [c._count.products && `${c._count.products} product${c._count.products === 1 ? "" : "s"}`, c._count.children && `${c._count.children} sub-categor${c._count.children === 1 ? "y" : "ies"}`].filter(Boolean).join(" and ");
+    const many = c._count.products + c._count.children > 1;
+    return done(`${c.name} is switched off${hidden ? `; its ${hidden} ${many ? "are" : "is"} hidden from the store too` : ""}.`);
   } catch (e) {
     return fail(e);
   }
@@ -297,9 +317,9 @@ export async function duplicateProduct(_prev: Result, fd: FormData): Promise<Res
         tierPrices: { create: v.tierPrices.map((t) => ({ tier: t.tier, pricePaise: t.pricePaise })) },
       });
     }
-    /* eslint-disable @typescript-eslint/no-unused-vars */
+     
     const { id: _id, createdAt: _c, updatedAt: _u, variants: _v, ...fields } = p;
-    /* eslint-enable @typescript-eslint/no-unused-vars */
+     
     const copy = await db.product.create({
       data: { ...fields, slug, name: `${p.name} (copy)`, isActive: false, isBestSeller: false, variants: { create: variants } },
     });

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { MESSAGE_TEMPLATES } from "@/lib/messageTemplates";
-import { applyOverride, groupKeys, overrideState } from "@/lib/messageTemplateRules";
-import { allOverrides, baseKey } from "@/lib/messageOverrides";
-import { messagingMode } from "@/lib/notify";
-import { getSettings } from "@/lib/settings";
-import { welcomeSummary } from "@/lib/welcome";
+import { db } from "@/lib/core/db";
+import { MESSAGE_TEMPLATES } from "@/lib/messaging/messageTemplates";
+import { applyOverride, groupKeys, overrideState } from "@/lib/messaging/messageTemplateRules";
+import { allOverrides, baseKey } from "@/lib/messaging/messageOverrides";
+import { messagingMode } from "@/lib/messaging/notify";
+import { getSettings } from "@/lib/core/settings";
+import { welcomeSummary } from "@/lib/marketing/welcome";
 import { pageGuard } from "../guard";
 
 export const metadata = { title: "Message templates" };
@@ -41,7 +41,7 @@ export default async function MessageTemplates() {
     <div className="grid max-w-6xl gap-5">
       <div>
         <Link href="/admin/customers" className="text-sm text-ink-soft hover:underline">← Customers</Link>
-        <h1 className="text-2xl font-bold">Message templates</h1>
+        <h1 className="page-title">Message templates</h1>
         <p className="text-sm text-ink-soft">
           Every WhatsApp and SMS message the store sends. WhatsApp only delivers templates Meta has approved, and SMS needs DLT-approved templates, so
           the wording itself is approved there. Here you connect each message to its approved template, keep the wording in step, add Tamil and Hindi

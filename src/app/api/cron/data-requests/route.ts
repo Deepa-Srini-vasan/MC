@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { reportError } from "@/lib/monitor";
-import { runDueDeletions } from "@/lib/privacy";
+import { reportError } from "@/lib/core/monitor";
+import { runDueDeletions } from "@/lib/core/privacy";
 
 /**
  * Scheduled job (daily): deletes (anonymises) customer accounts whose deletion grace period is over

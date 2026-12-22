@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
 
 type Result = { error?: string; ok?: string } | undefined;
 
@@ -104,10 +104,16 @@ export async function adjustCustomerPoints(_prev: Result, fd: FormData): Promise
     if (!raw || !Number.isInteger(points) || points === 0) return { error: "Enter a whole number of points, like 50 (or -20 to remove)" };
     if (Math.abs(points) > 100000) return { error: "That's too many points for one adjustment" };
     if (!note) return { error: "Add a reason, e.g. \"Goodwill for late delivery\"" };
-    const { pointsBalance } = await import("@/lib/loyalty");
+    // Support staff: goodwill points count like a refund (1 point = ₹1), so the Support refund limit applies.
+    if (points > 0) {
+      const { refundLimitFor, refundLimitMessage } = await import("@/lib/orders/refundLimits");
+      const cap = refundLimitFor(staff.role, await (await import("@/lib/core/settings")).getSettings());
+      if (cap != null && points * 100 > cap) return { error: refundLimitMessage(cap, 0) };
+    }
+    const { pointsBalance } = await import("@/lib/marketing/loyalty");
     const balance = await pointsBalance(c.id);
     if (points < 0 && balance + points < 0) return { error: `They only have ${balance} points, so you can remove at most ${balance}` };
-    const { getSettings } = await import("@/lib/settings");
+    const { getSettings } = await import("@/lib/core/settings");
     const s = await getSettings();
     await db.loyaltyEntry.create({
       data: { userId: c.id, points, type: "ADJUST", note: `${note.slice(0, 200)} (by ${staff.phone})`, expiresAt: points > 0 ? new Date(Date.now() + s.pointsExpiryDays * 86400000) : null },

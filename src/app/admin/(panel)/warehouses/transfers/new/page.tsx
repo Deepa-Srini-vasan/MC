@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { listWarehouses } from "@/lib/warehouses";
+import { db } from "@/lib/core/db";
+import { listWarehouses } from "@/lib/inventory/warehouses";
 import { createTransfer } from "../../../../warehouseActions";
 import { pageGuard } from "../../../guard";
 import { ActionForm } from "../../../suppliers/ActionForm";
@@ -27,7 +27,7 @@ export default async function NewTransfer({ searchParams }: { searchParams: Prom
     <div className="grid max-w-5xl gap-6">
       <div>
         <Link href="/admin/warehouses/transfers" className="text-sm text-leaf-700 underline">← Stock transfers</Link>
-        <h1 className="text-2xl font-bold">New stock transfer</h1>
+        <h1 className="page-title">New stock transfer</h1>
         <p className="mt-1 text-sm text-ink-soft">Pick the warehouses, then how many units of each batch to send. Nothing moves until you dispatch the transfer.</p>
       </div>
       {active.length < 2 ? (

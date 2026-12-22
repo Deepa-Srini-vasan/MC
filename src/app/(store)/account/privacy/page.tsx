@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { currentUser, readSession } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { rupees } from "@/lib/money";
-import { getGrievanceOfficer, hasGrievanceOfficer } from "@/lib/storeContent";
-import { checkDeletion, pendingDeletion } from "@/lib/privacy";
-import { EXPORTS_PER_DAY, isSessionFresh } from "@/lib/privacyRules";
+import { db } from "@/lib/core/db";
+import { currentUser, readSession } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { rupees } from "@/lib/core/money";
+import { getGrievanceOfficer, hasGrievanceOfficer } from "@/lib/content/storeContent";
+import { checkDeletion, pendingDeletion } from "@/lib/core/privacy";
+import { EXPORTS_PER_DAY, isSessionFresh } from "@/lib/core/privacyRules";
+import { AccountHeading } from "../AccountHeading";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 import { keepAccount, setMarketing } from "./actions";
@@ -41,12 +42,9 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
   const days = settings.deletionGraceDays;
 
   return (
-    <div className="wrap grid max-w-3xl gap-6 py-10">
-      <div>
-        <Link href="/account" className="text-sm font-semibold text-ink-soft hover:underline">← {t("account.backToAccount")}</Link>
-        <h1 className="text-3xl font-bold">{t("privacy.meta.title")}</h1>
-        <p className="mt-1 text-ink-soft">{t("privacy.intro")}</p>
-      </div>
+    <>
+      <AccountHeading icon="privacy" title={t("privacy.meta.title")} sub={t("privacy.intro")} />
+      <div className="acct-panel acct-cards grid min-w-0 gap-6">
 
       {pending && (
         <section className="card grid gap-3 border-l-4 border-l-red-600 bg-red-50 p-5" role="alert">
@@ -188,6 +186,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
         ) : <p className="text-sm text-ink-soft">{t("privacy.officer.notSet")}</p>}
         <Link href="/privacy-request" className="text-sm font-semibold text-leaf-700 underline">{t("privacy.officer.form")}</Link>
       </section>
-    </div>
+      </div>
+    </>
   );
 }

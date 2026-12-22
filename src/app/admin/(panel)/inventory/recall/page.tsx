@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { db, ci } from "@/lib/db";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
+import { db, ci } from "@/lib/core/db";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
 import { pageGuard } from "../../guard";
 import { InvForm } from "../InvForm";
 import { recallBatch, sendRecallNotice, liftRecall } from "../../../inventoryActions";
@@ -31,7 +31,7 @@ export default async function Recall({ searchParams }: { searchParams: Promise<R
     <div className="grid gap-6">
       <div className="grid gap-1">
         <Link href="/admin/inventory" className="text-sm text-leaf-700 underline">← Inventory</Link>
-        <h1 className="text-2xl font-bold">Batch recall</h1>
+        <h1 className="page-title">Batch recall</h1>
         <p className="text-sm text-ink-soft">Find a batch, check who received it, then stop it being sold and tell customers. Keep the recall report for your FSSAI records.</p>
       </div>
 

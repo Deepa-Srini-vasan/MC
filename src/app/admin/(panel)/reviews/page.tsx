@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { moderateReview } from "../../actions";
 import { pageGuard } from "../guard";
 
@@ -9,7 +9,7 @@ export default async function Reviews() {
   const reviews = await db.review.findMany({ orderBy: [{ approved: "asc" }, { createdAt: "desc" }], include: { product: true, user: true, photos: true }, take: 200 });
   return (
     <div className="grid gap-5">
-      <h1 className="text-2xl font-bold">Reviews</h1>
+      <h1 className="page-title">Reviews</h1>
       {reviews.length === 0 && <p className="text-ink-soft">No reviews yet. Reviews customers write appear here for approval.</p>}
       <ul className="grid gap-3">
         {reviews.map((r) => (

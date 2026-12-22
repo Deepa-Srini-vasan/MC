@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../orders/ActionForm";
 import { deleteRedirect, saveRedirects } from "../../redirectActions";
@@ -13,7 +13,7 @@ export default async function AdminRedirects() {
   return (
     <div className="grid gap-5">
       <div>
-        <h1 className="text-2xl font-bold">Redirects from the old store</h1>
+        <h1 className="page-title">Redirects from the old store</h1>
         <p className="max-w-3xl text-sm text-ink-soft">
           When the store moves to this site, old links (Google results, WhatsApp shares, bookmarks) keep working.
           Old addresses under <code>/products/…</code>, <code>/collections/…</code> and <code>/blogs/…</code> already go to the product, category or recipe

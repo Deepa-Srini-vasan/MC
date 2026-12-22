@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { fmtDay, todayIst } from "@/lib/purchasing";
-import { OPEN_RUN_STATUSES, RUN_PILL, RUN_STATUS_LABEL, defaultBatchNo } from "@/lib/production";
+import { db } from "@/lib/core/db";
+import { fmtDay, todayIst } from "@/lib/inventory/purchasing";
+import { OPEN_RUN_STATUSES, RUN_PILL, RUN_STATUS_LABEL, defaultBatchNo } from "@/lib/inventory/production";
 import { receiveProduction, setProductionRunStatus } from "../../../productionActions";
 import { ActionForm } from "../../suppliers/ActionForm";
 import { pageGuard } from "../../guard";
-import { listWarehouses } from "@/lib/warehouses";
+import { DeleteButton } from "../../DeleteButton";
+import { deleteProductionRun } from "../../../deleteActions";
+import { listWarehouses } from "@/lib/inventory/warehouses";
 
 export const metadata = { title: "Production run" };
 
@@ -43,7 +45,7 @@ export default async function ProductionRunPage({ params }: { params: Promise<{ 
       <Link href="/admin/production" className="text-sm text-leaf-700 hover:underline">← Production planning</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="flex flex-wrap items-center gap-3 text-2xl font-bold">
+          <h1 className="flex flex-wrap items-center gap-3 page-title">
             {run.number} <span className={`pill text-sm ${RUN_PILL[run.status]}`}>{RUN_STATUS_LABEL[run.status]}</span>
           </h1>
           <p className="text-sm text-ink-soft">
@@ -58,6 +60,9 @@ export default async function ProductionRunPage({ params }: { params: Promise<{ 
             {made > 0 && status("DONE", "Mark done", "btn-ghost", "Mark this run done? Lines not fully made stay short; the plan will suggest them again.")}
             {made === 0 && status("CANCELLED", "Cancel run", "btn-ghost", "Cancel this production run?")}
           </div>
+        )}
+        {made === 0 && (run.status === "PLANNED" || run.status === "CANCELLED") && (
+          <DeleteButton action={deleteProductionRun} id={run.id} label="Delete run" confirm={`Delete production run ${run.number}? This can't be undone.`} />
         )}
       </div>
 

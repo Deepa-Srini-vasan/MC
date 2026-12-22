@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../../(panel)/guard";
 import { PrintButton } from "../PrintButton";
 import { Barcode } from "@/components/Barcode";
 import { FROM_ADDRESS, ordersForPrint, parseIds } from "../orders";
-import { codBalancePaise } from "@/lib/codRisk";
+import { codBalancePaise } from "@/lib/orders/codRisk";
 
 export const metadata = { title: "Shipping labels" };
 

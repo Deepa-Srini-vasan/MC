@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { readPending2fa } from "@/lib/staffSecurity";
+import { readPending2fa } from "@/lib/auth/staffSecurity";
 
 export const metadata: Metadata = { title: "Staff login", robots: { index: false } };
 
@@ -26,7 +26,7 @@ export default async function StaffLogin({ searchParams }: { searchParams: Promi
     <div className="theme-admin grid min-h-screen place-items-center px-4 py-10" style={{ background: "linear-gradient(160deg, #e2f2d8 0%, #faf7ee 55%, #fff0c4 100%)" }}>
       {codeStep ? (
         <form action="/api/auth/staff/verify" method="post" className="card grid w-full max-w-sm gap-4 p-7" aria-describedby={message ? "login-error" : undefined}>
-          <Image src="/brand/nutri-foodzee-logo.png" alt="Nutri Foodzee" width={150} height={58} className="mx-auto h-auto w-32" priority />
+          <Image src="/brand/nutri-foodzee-logo.webp" alt="Nutri Foodzee" width={150} height={58} className="mx-auto h-auto w-32" priority />
           <div className="text-center">
             <h1 className="text-2xl">Two-step check</h1>
             <p className="text-sm text-ink-soft">
@@ -62,7 +62,7 @@ export default async function StaffLogin({ searchParams }: { searchParams: Promi
         </form>
       ) : (
         <form action="/api/auth/staff" method="post" className="card grid w-full max-w-sm gap-4 p-7" aria-describedby={message ? "login-error" : undefined}>
-          <Image src="/brand/nutri-foodzee-logo.png" alt="Nutri Foodzee" width={150} height={58} className="mx-auto h-auto w-40" priority />
+          <Image src="/brand/nutri-foodzee-logo.webp" alt="Nutri Foodzee" width={150} height={58} className="mx-auto h-auto w-40" priority />
           <div className="text-center">
             <h1 className="text-2xl">Welcome back! <span aria-hidden>👋</span></h1>
             <p className="text-sm text-ink-soft">Sign in to the Nutri Foodzee admin</p>

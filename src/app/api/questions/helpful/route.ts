@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { hit, clientIp } from "@/lib/rateLimit";
-import { BOT_UA } from "@/lib/articles";
+import { db } from "@/lib/core/db";
+import { hit, clientIp } from "@/lib/core/rateLimit";
+import { BOT_UA } from "@/lib/content/articles";
 
 /**
  * "Was this helpful?" on a published answer. The browser remembers its own votes

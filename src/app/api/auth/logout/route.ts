@@ -1,6 +1,6 @@
-import { redirectTo } from "@/lib/http";
-import { db } from "@/lib/db";
-import { destroySession, readSession, isStaff } from "@/lib/auth";
+import { redirectTo } from "@/lib/core/http";
+import { db } from "@/lib/core/db";
+import { destroySession, readSession, isStaff } from "@/lib/auth/auth";
 
 export async function POST(req: Request) {
   const s = await readSession();

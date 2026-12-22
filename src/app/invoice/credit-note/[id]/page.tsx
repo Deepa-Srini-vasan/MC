@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { readSession, isStaff } from "@/lib/auth";
-import { rupees } from "@/lib/money";
-import { isIntraState } from "@/lib/tax";
-import { GST_STATE_CODES } from "@/lib/gstin";
-import { getStoreContent } from "@/lib/storeContent";
-import { CN_REASON_LABEL, parseCreditLines, rupeesInWords } from "@/lib/creditNotes";
-import { getStoreLegal } from "@/lib/storeContent";
+import { db } from "@/lib/core/db";
+import { readSession, isStaff } from "@/lib/auth/auth";
+import { rupees } from "@/lib/core/money";
+import { isIntraState } from "@/lib/finance/tax";
+import { GST_STATE_CODES } from "@/lib/finance/gstin";
+import { getStoreContent } from "@/lib/content/storeContent";
+import { CN_REASON_LABEL, parseCreditLines, rupeesInWords } from "@/lib/finance/creditNotes";
+import { getStoreLegal } from "@/lib/content/storeContent";
 import { PrintButton } from "../../[number]/PrintButton";
 
 export const dynamic = "force-dynamic";

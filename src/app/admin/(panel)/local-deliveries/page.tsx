@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { ROLE_ACCESS } from "@/lib/auth";
-import { rupees } from "@/lib/money";
-import { getSettings } from "@/lib/settings";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
+import { db } from "@/lib/core/db";
+import { ROLE_ACCESS } from "@/lib/auth/auth";
+import { rupees } from "@/lib/core/money";
+import { getSettings } from "@/lib/core/settings";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
 import { pageGuard } from "../guard";
 import { LdForm } from "./LdForm";
 import { assignRiderAction, outForDeliveryAction, rescheduleAction, shareOutRidersAction } from "../../localDeliveryActions";
-import { allSlotDays, codToCollect, orderSlotLabel, riders } from "@/lib/localDelivery";
-import { addDays, dayLabel, isYmd, istParts, timeRange } from "@/lib/localSlots";
+import { allSlotDays, codToCollect, orderSlotLabel, riders } from "@/lib/shipping/localDelivery";
+import { addDays, dayLabel, isYmd, istParts, timeRange } from "@/lib/shipping/localSlots";
 
 export const metadata = { title: "Local deliveries" };
 
@@ -75,7 +75,7 @@ export default async function LocalDeliveries({ searchParams }: { searchParams: 
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Local deliveries</h1>
+          <h1 className="page-title">Local deliveries</h1>
           <p className="text-sm text-ink-soft">Orders our own riders deliver, by slot. Assign a rider, print the run sheet, then send packed orders out: the customer gets a 4-digit code on WhatsApp to give the rider.</p>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">

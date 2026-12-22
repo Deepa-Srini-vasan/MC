@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { INDIAN_STATES } from "@/lib/shipping";
-import { currentBusiness } from "@/lib/b2b";
+import { INDIAN_STATES } from "@/lib/shipping/shipping";
+import { currentBusiness } from "@/lib/b2b/b2b";
 import { LeadForm } from "./LeadForm";
 import { getT } from "@/i18n/server";
 

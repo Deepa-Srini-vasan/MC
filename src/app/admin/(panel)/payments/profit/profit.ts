@@ -1,9 +1,9 @@
-import { db } from "@/lib/db";
-import { getSettings } from "@/lib/settings";
-import { orderTaxLines } from "@/lib/tax";
-import { inclusiveTax } from "@/lib/pricing";
-import { SALE_STATUSES } from "@/lib/reports";
-import { ONLINE_GATEWAYS, periodBounds, type Period } from "@/lib/reconcile";
+import { db } from "@/lib/core/db";
+import { getSettings } from "@/lib/core/settings";
+import { orderTaxLines } from "@/lib/finance/tax";
+import { inclusiveTax } from "@/lib/catalog/pricing";
+import { SALE_STATUSES } from "@/lib/finance/reports";
+import { ONLINE_GATEWAYS, periodBounds, type Period } from "@/lib/payments/reconcile";
 
 /**
  * Profit report. Figures are ex-GST (GST collected isn't income). Revenue is at selling price

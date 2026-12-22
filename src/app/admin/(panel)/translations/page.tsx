@@ -18,7 +18,7 @@ export default async function Translations({ searchParams }: { searchParams: Pro
   return (
     <div className="grid max-w-5xl gap-5">
       <div>
-        <h1 className="text-2xl font-bold">Translations <span className="font-semibold text-ink-soft">(தமிழ் / हिन्दी)</span></h1>
+        <h1 className="page-title">Translations <span className="font-semibold text-ink-soft">(தமிழ் / हिन्दी)</span></h1>
         <p className="max-w-3xl text-sm text-ink-soft">
           Tamil and Hindi text for the storefront at <span className="font-mono">/ta</span> and <span className="font-mono">/hi</span>. Any field left empty shows the English text.
           Product names normally stay in English. Draft translations should be checked by a native speaker before launch.
@@ -48,7 +48,7 @@ export default async function Translations({ searchParams }: { searchParams: Pro
             <tr className="border-b border-line">
               <th className="px-4 py-3">{TR_TAB_LABEL[tab].replace(/s$/, "")}</th>
               {TR_LOCALES.map((l) => <th key={l.code} className="px-4 py-3">{l.label} ({l.native})</th>)}
-              <th className="px-4 py-3"><span className="sr-only">Edit</span></th>
+              <th className="px-4 py-3 text-right"><span className="sr-only">Edit</span></th>
             </tr>
           </thead>
           <tbody>
@@ -62,7 +62,7 @@ export default async function Translations({ searchParams }: { searchParams: Pro
                   const { done, total } = c[l.code];
                   const full = total > 0 && done === total;
                   return (
-                    <td key={l.code} className="px-4 py-3">
+                    <td key={l.code} className="whitespace-nowrap px-4 py-3">
                       <span className={`pill tnum ${full ? "bg-leaf-50 text-leaf-800" : done ? "bg-grain-50 text-grain-700" : "bg-red-50 text-red-800"}`}>
                         {l.code} {done}/{total} fields
                       </span>

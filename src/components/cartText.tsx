@@ -24,7 +24,7 @@ export function rich(s: string, nodes: Record<string, ReactNode>): ReactNode {
 const BOX_HINT = " (packs in a box don't count)";
 
 /**
- * Shows a sentence from the pricing engine (src/lib/pricing.ts, bundleMath.ts, codRisk.ts …) in the
+ * Shows a sentence from the pricing engine (src/lib/catalog/pricing.ts, bundleMath.ts, codRisk.ts …) in the
  * visitor's language. Fixed sentences come from the `api` namespace; the few with numbers or names in
  * them are matched here and rebuilt from `cart.lib.*`. Anything else is shown as sent (English).
  */

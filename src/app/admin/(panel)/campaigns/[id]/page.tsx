@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { istShort, toIstInput } from "@/lib/ist";
-import { siteUrl } from "@/lib/site";
-import { BATCH_SIZE, canSend, conversionStats, CONVERSION_DAYS } from "@/lib/campaigns";
-import { EMPTY_SEGMENT, describeSegment, maskPhone, parseSegment } from "@/lib/segmentRules";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { istShort, toIstInput } from "@/lib/core/ist";
+import { siteUrl } from "@/lib/core/site";
+import { BATCH_SIZE, canSend, conversionStats, CONVERSION_DAYS } from "@/lib/marketing/campaigns";
+import { EMPTY_SEGMENT, describeSegment, maskPhone, parseSegment } from "@/lib/marketing/segmentRules";
 import { cancelCampaign, deleteCampaign, duplicateCampaign, sendNextBatch, unscheduleCampaign } from "../../../campaignActions";
 import { pageGuard } from "../../guard";
 import { CampaignEditor } from "../CampaignEditor";
@@ -46,7 +46,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
         <Link href="/admin/campaigns" className="text-sm text-ink-soft hover:underline">← Broadcasts</Link>
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">{c.name} <span className={`pill ${st.cls}`}>{st.label}</span></h1>
+        <h1 className="flex flex-wrap items-center gap-2 page-title">{c.name} <span className={`pill ${st.cls}`}>{st.label}</span></h1>
         <p className="text-sm text-ink-soft">
           {c.channel === "SMS" ? "SMS" : "WhatsApp"} · {describeSegment(segment)} · created by <span className="tnum">{maskPhone(c.createdBy)}</span>
           {c.status === "SCHEDULED" && c.scheduledAt && <> · sends <b>{istShort(c.scheduledAt)}</b> (India time)</>}

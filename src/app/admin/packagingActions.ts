@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { cleanMaterial, PKG_LIMITS } from "@/lib/packagingRules";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { cleanMaterial, PKG_LIMITS } from "@/lib/orders/packagingRules";
 
 type Result = { error?: string; ok?: string };
 class UserError extends Error {}

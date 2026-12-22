@@ -1,4 +1,4 @@
-// GENERATED FILE: do not edit. Made from prisma/schema.prisma by scripts/make-postgres-schema.mjs.
+// GENERATED FILE: do not edit. Made from prisma/schema.prisma by scripts/database/make-postgres-schema.mjs.
 // Edit schema.prisma, then run `npm run db:pg:generate`.
 
 // Nutri Foodzee — Phase 1 data model.
@@ -16,12 +16,15 @@ datasource db {
 
 model User {
   id        String    @id @default(cuid())
+  legacyOrders LegacyOrder[]
   phone     String    @unique
   name      String?
   email     String?
   // CUSTOMER | ADMIN | MANAGER | SALES | WAREHOUSE | SUPPORT | DELIVERY (own delivery rider)
   role      String    @default("CUSTOMER")
-  password  String? // only staff accounts use a password
+  password  String? // staff password; customers who turned on email login use it too (bcrypt)
+  /// Customers: email they log in with (lowercase), alongside mobile OTP. Null = OTP only.
+  loginEmail String?   @unique
   // Staff account controls
   staffActive        Boolean   @default(true)
   mustChangePassword Boolean   @default(false)
@@ -60,7 +63,7 @@ model User {
   membership    BusinessMember?
   // Customer said no to WhatsApp reminders (cart recovery, offers). Order updates still go out.
   marketingOptOut Boolean @default(false)
-  // Welcome series (src/lib/welcome.ts): when the welcome message and the follow-up email went out (or were settled)
+  // Welcome series (src/lib/marketing/welcome.ts): when the welcome message and the follow-up email went out (or were settled)
   welcomeSentAt         DateTime?
   welcomeFollowupSentAt DateTime?
   // Admin controls: a blocked customer can't log in or order; adminNote is staff-only.
@@ -85,7 +88,7 @@ model User {
   loyaltyTier     String  @default("MEMBER")
   tierUpdatedAt   DateTime?
   stockAlerts     StockAlert[]
-  // Privacy (DPDP Act 2023, src/lib/privacy.ts): set when the account was deleted at the customer's request.
+  // Privacy (DPDP Act 2023, src/lib/core/privacy.ts): set when the account was deleted at the customer's request.
   // The row stays (orders and invoices point to it) but every personal field is blanked and the
   // phone becomes "deleted:<random>", so the number can sign up again as a new customer.
   deletedAt       DateTime?
@@ -128,7 +131,9 @@ model Category {
   name        String
   description String?
   sortOrder   Int       @default(0)
-  // Sub-categories: one level deep (rules in src/lib/categoryTree.ts). null = a main category.
+  // Switched off: hidden from the store (menu, home page, its page) with its products and sub-categories.
+  isActive    Boolean   @default(true)
+  // Sub-categories: one level deep (rules in src/lib/catalog/categoryTree.ts). null = a main category.
   parentId    String?
   parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
   children    Category[] @relation("CategoryTree")
@@ -152,6 +157,9 @@ model Product {
   howToCook    String?
   storage      String?
   shelfLifeDays Int      @default(180)
+  countryOfOrigin String @default("India") // Legal Metrology: printed on the product page
+  specSheetUrl    String? // product spec sheet (PDF link) for business buyers
+  labReportUrl    String? // latest lab test report (PDF link) for business buyers
   milletType   String? // ragi, foxtail, kodo, black rice, multi-millet...
   tags         String    @default("") // comma-separated: vegan,no-maida,no-palm-oil,kids,high-fibre
   hsnCode      String    @default("1902")
@@ -183,7 +191,7 @@ model Product {
   videos       ProductVideo[]
 }
 
-// Staff-picked "goes well with" products for a product page / cart suggestions (src/lib/recommendations.ts)
+// Staff-picked "goes well with" products for a product page / cart suggestions (src/lib/catalog/recommendations.ts)
 model ProductPairing {
   id              String  @id @default(cuid())
   productId       String
@@ -274,7 +282,7 @@ model Coupon {
   affiliate      Affiliate?
 }
 
-// Influencer / affiliate partner (Admin → Affiliates, src/lib/affiliates.ts). Their code is a normal coupon:
+// Influencer / affiliate partner (Admin → Affiliates, src/lib/marketing/affiliates.ts). Their code is a normal coupon:
 // the customer gets its discount and the partner earns commissionPct of the order's goods value on orders that used it.
 model Affiliate {
   id            String    @id @default(cuid())
@@ -419,7 +427,7 @@ model Order {
   // Automatic follow-ups after delivery
   // Store wallet money used to pay for this order (paise; part of the payment, not a discount)
   walletPaise     Int         @default(0)
-  // Cancellation: who cancelled (CUSTOMER | STAFF | SYSTEM), the reason (CANCEL_REASONS in src/lib/orderSelfService.ts)
+  // Cancellation: who cancelled (CUSTOMER | STAFF | SYSTEM), the reason (CANCEL_REASONS in src/lib/orders/orderSelfService.ts)
   // and an optional note; cancelRefundTo is the customer's refund choice when money was received (WALLET | ORIGINAL)
   cancelledBy     String?
   cancelReason    String?
@@ -427,7 +435,7 @@ model Order {
   cancelRefundTo  String?
   // Set when the customer changed the delivery address themselves (before packing)
   addressChangedAt DateTime?
-  // Campaign attribution at checkout (last non-direct click within 30 days, from the mc_utm cookie; see src/lib/utm.ts).
+  // Campaign attribution at checkout (last non-direct click within 30 days, from the mc_utm cookie; see src/lib/marketing/utm.ts).
   // Sanitised lowercase codes only, never full URLs or personal data. Empty on staff-entered orders.
   utmSource       String?
   utmMedium       String?
@@ -435,10 +443,15 @@ model Order {
   landingRef      String? // referring site's host only, e.g. "instagram.com" (only with analytics consent)
   hasGclid        Boolean     @default(false) // landed from a Google Ads click (only with analytics consent)
   hasFbclid       Boolean     @default(false) // landed from a Facebook/Instagram click (only with analytics consent)
-  // Local delivery by our own riders (src/lib/localDelivery.ts). COURIER | LOCAL.
+  // Meta Conversions API (src/lib/marketing/metaCapi.ts): browser cookies/IP/user agent, only with analytics consent; cleared once sent
+  adMatch         String?
+  capiSentAt      DateTime?
+  // Local delivery by our own riders (src/lib/shipping/localDelivery.ts). COURIER | LOCAL.
   // LOCAL orders carry a booked slot: IST date "YYYY-MM-DD", the slot template id and a snapshot of its times
   // (minutes after midnight IST) so a later template edit never changes what the customer was promised.
   deliveryMode    String      @default("COURIER")
+  advancePaise    Int         @default(0) // B2B part-advance: paid by bank transfer before the order is confirmed (src/lib/b2b/b2bAdvance.ts)
+  express         Boolean     @default(false) // customer paid for express delivery (shipping rule with an express fee)
   slotDate        String?
   slotId          String?
   slotStartMin    Int?
@@ -454,7 +467,8 @@ model Order {
   creditNotes     CreditNote[]
   reviewRequestedAt DateTime?
   reorderRemindedAt DateTime?
-  // Failed-payment recovery (src/lib/paymentRecovery.ts): "finish paying" reminder, and the "order not placed" message after the unpaid order expired
+  dueRemindedAt   DateTime? // last overdue-dues reminder for a B2B credit order (src/lib/b2b/b2bDues.ts)
+  // Failed-payment recovery (src/lib/payments/paymentRecovery.ts): "finish paying" reminder, and the "order not placed" message after the unpaid order expired
   payReminderAt     DateTime?
   payLapsedAt       DateTime?
   returns         ReturnRequest[]
@@ -464,9 +478,9 @@ model Order {
   updatedAt       DateTime    @updatedAt
   items           OrderItem[]
   events          OrderEvent[]
-  // Staff priority for packing: 0 = normal, 1 = high, 2 = urgent (src/lib/orderTags.ts). Queues sort by this, then oldest.
+  // Staff priority for packing: 0 = normal, 1 = high, 2 = urgent (src/lib/orders/orderTags.ts). Queues sort by this, then oldest.
   priority        Int         @default(0)
-  // Duplicate check at order creation (src/lib/duplicateOrders.ts): the earlier order this one looks like,
+  // Duplicate check at order creation (src/lib/orders/duplicateOrders.ts): the earlier order this one looks like,
   // and FLAGGED (staff to check) | CLEARED ("Not a duplicate"). A cancelled duplicate keeps FLAGGED for the record.
   duplicateOfId   String?
   duplicateCheck  String?
@@ -484,12 +498,12 @@ model Order {
 
 /**
  * Staff-defined order labels ("Gift", "VIP", "Call before delivery"). Rows with an `auto` key are added by
- * rules at order creation (src/lib/orderTags.ts): FIRST_ORDER | VIP | GIFT | SUBSCRIPTION | B2B | LOCAL | HIGH_VALUE | DUPLICATE.
+ * rules at order creation (src/lib/orders/orderTags.ts): FIRST_ORDER | VIP | GIFT | SUBSCRIPTION | B2B | LOCAL | HIGH_VALUE | DUPLICATE.
  */
 model OrderTag {
   id        String         @id @default(cuid())
   name      String         @unique
-  // Colour key from TAG_COLORS in src/lib/orderTags.ts
+  // Colour key from TAG_COLORS in src/lib/orders/orderTags.ts
   color     String         @default("grey")
   auto      String?        @unique
   createdAt DateTime       @default(now())
@@ -561,6 +575,7 @@ model Review {
   approved  Boolean  @default(false)
   verifiedPurchase Boolean @default(false)
   pointsAwarded Boolean @default(false)
+  importedFrom String? // set for reviews brought over from the old store by CSV (QA-119)
   createdAt DateTime @default(now())
   photos    ReviewPhoto[]
 }
@@ -633,7 +648,7 @@ model Serviceable {
   etaDays       Int
 }
 
-// Location-based shipping rules (src/lib/shippingRules.ts): a delivery fee, free-delivery threshold and COD
+// Location-based shipping rules (src/lib/shipping/shippingRules.ts): a delivery fee, free-delivery threshold and COD
 // switch for some pincodes or states. The most specific active rule wins (longest pincode prefix, then state).
 model ShippingRule {
   id             String   @id @default(cuid())
@@ -643,12 +658,15 @@ model ShippingRule {
   feePaise       Int // courier delivery fee for these places
   freeAbovePaise Int? // free delivery at or above this; null = the store's usual threshold
   codOff         Boolean  @default(false) // no cash on delivery here
+  noDelivery     Boolean  @default(false) // we don't deliver here: checkout refuses these pincodes/states
+  expressFeePaise Int? // express delivery offered here for this extra fee (null = no express)
+  expressEtaDays  Int? // express delivery days shown to the customer
   active         Boolean  @default(true)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
 
-// Developer API (src/lib/apiKeys.ts, /api/v1/*): read-only keys for your own tools (ERP, Tally, Zapier...).
+// Developer API (src/lib/auth/apiKeys.ts, /api/v1/*): read-only keys for your own tools (ERP, Tally, Zapier...).
 // Only a SHA-256 hash of the key is stored; staff see the full key once, when it's made.
 model ApiKey {
   id         String    @id @default(cuid())
@@ -662,7 +680,7 @@ model ApiKey {
   createdAt  DateTime  @default(now())
 }
 
-// Webhooks (src/lib/webhooks.ts): we POST signed JSON to your URL when orders are created or change status.
+// Webhooks (src/lib/messaging/webhooks.ts): we POST signed JSON to your URL when orders are created or change status.
 model Webhook {
   id          String            @id @default(cuid())
   url         String
@@ -866,6 +884,10 @@ model Offer {
   priority        Int       @default(0) // higher runs first
   usageLimit      Int?
   usedCount       Int       @default(0)
+  // Units cap (PRODUCT_PERCENT): discount at most this many units in total across all orders, e.g. a
+  // near-expiry clearance limited to the batch's stock. unitsUsed counts units sold at the offer price.
+  maxUnits        Int?
+  unitsUsed       Int       @default(0)
   startsAt        DateTime?
   endsAt          DateTime?
   isActive        Boolean   @default(true)
@@ -925,7 +947,7 @@ model Campaign {
   id           String    @id @default(cuid())
   name         String
   channel      String    @default("WHATSAPP") // WHATSAPP | SMS
-  // Segment rules as JSON (see src/lib/segments.ts)
+  // Segment rules as JSON (see src/lib/marketing/segments.ts)
   segment      String    @default("{}")
   message      String // may contain {name}, {first_name}, {points}, {tier}, {coupon}, {link}
   couponCode   String?
@@ -1129,7 +1151,7 @@ model HomeSection {
   // BANNER | PRODUCTS | CATEGORIES | FLASH_SALE | TESTIMONIALS | RECIPES | NEWSLETTER | TEXT
   type      String
   title     String?
-  config    String    @default("{}") // JSON settings per type (see src/lib/homeSections.ts)
+  config    String    @default("{}") // JSON settings per type (see src/lib/content/homeSections.ts)
   sortOrder Int       @default(0)
   isActive  Boolean   @default(true)
   startsAt  DateTime?
@@ -1144,7 +1166,7 @@ model HomeSection {
 }
 
 // A standalone campaign page at /pages/<slug>, built from the same blocks as the home page
-// (Admin → Content → Landing pages; rules in src/lib/landingPageRules.ts).
+// (Admin → Content → Landing pages; rules in src/lib/marketing/landingPageRules.ts).
 model LandingPage {
   id              String    @id @default(cuid())
   slug            String    @unique
@@ -1286,7 +1308,7 @@ model Setting {
   value String
 }
 
-// 301 redirects from the old store's URLs (Admin → Redirects). Looked up by src/lib/redirects.ts for
+// 301 redirects from the old store's URLs (Admin → Redirects). Looked up by src/lib/content/redirects.ts for
 // /products, /collections, /blogs and /pages paths that no longer exist.
 model Redirect {
   id        String   @id @default(cuid())
@@ -1299,7 +1321,7 @@ model Redirect {
 }
 
 // Store-edited wording for an email (Admin → Email templates). Without a row the built-in default
-// from src/lib/emailTemplates.ts is used.
+// from src/lib/messaging/emailTemplates.ts is used.
 model EmailTemplate {
   key        String   @id // e.g. welcome, order_shipped
   subject    String
@@ -1315,7 +1337,7 @@ model EmailTemplate {
 // Store FAQ page (/faq), edited in Admin → Store FAQ. Tamil / Hindi fields are optional (empty = English).
 model FaqItem {
   id         String   @id @default(cuid())
-  category   String // a key of FAQ_CATEGORIES in src/lib/faq.ts
+  category   String // a key of FAQ_CATEGORIES in src/lib/content/faq.ts
   question   String
   answer     String // markdown-lite
   questionTa String?
@@ -1331,7 +1353,7 @@ model FaqItem {
 }
 
 // India Post pincode directory (data.gov.in "All India Pincode Directory"), loaded with
-// scripts/import-pincodes.ts. Used only to pre-fill city, state and area in address forms.
+// scripts/database/import-pincodes.ts. Used only to pre-fill city, state and area in address forms.
 model PincodeArea {
   id         String  @id @default(cuid())
   pincode    String
@@ -1358,6 +1380,7 @@ model Notification {
 // ---------- B2B (Phase 2) ----------
 
 model BusinessAccount {
+  sites        BusinessSite[]
   id              String   @id @default(cuid())
   userId          String   @unique
   user            User     @relation(fields: [userId], references: [id])
@@ -1379,6 +1402,14 @@ model BusinessAccount {
   creditLimitPaise Int     @default(0)
   creditDays      Int      @default(0) // 0 = prepaid only
   salesNotes      String?
+  // Assigned sales contact shown in the business portal (WhatsApp + call)
+  salesContactName  String?
+  salesContactPhone String?
+  // Live GST portal lookup (lib/gstinLookup): legal/trade name and status code (ACT, CNL…) when checked.
+  gstLegalName    String?
+  gstTradeName    String?
+  gstStatus       String?
+  gstCheckedAt    DateTime?
   createdAt       DateTime @default(now())
   approvedAt      DateTime?
   approvedBy      String?
@@ -1486,7 +1517,8 @@ model Subscription {
   payMode        String   @default("AUTOPAY")
   // NONE | PENDING | ACTIVE | FAILED
   mandateStatus  String   @default("PENDING")
-  mandateRef     String?
+  mandateRef     String? // Razorpay token id of the UPI AutoPay mandate (src/lib/payments/razorpayRecurring.ts)
+  rzpCustomerId  String? // Razorpay customer the mandate belongs to
   shipName       String
   shipPhone      String
   shipLine1      String
@@ -1545,7 +1577,7 @@ model CartSnapshot {
   recoveredOrderId String?
 }
 
-// ---------- Privacy rights (DPDP Act 2023; src/lib/privacy.ts, rules in src/lib/privacyRules.ts) ----------
+// ---------- Privacy rights (DPDP Act 2023; src/lib/core/privacy.ts, rules in src/lib/core/privacyRules.ts) ----------
 
 // A privacy request: data download, correction, account deletion, or a grievance / other question.
 // From the customer's account (source CUSTOMER), the public /privacy-request form (PUBLIC) or entered by staff (STAFF).
@@ -1588,14 +1620,14 @@ model ConsentEvent {
   // MARKETING_WHATSAPP
   purpose   String
   granted   Boolean
-  // PROFILE | DASHBOARD | PRIVACY_PAGE | UNSUBSCRIBE_LINK | STAFF
+  // PROFILE | DASHBOARD | PRIVACY_PAGE | UNSUBSCRIBE_LINK | STAFF | LOGIN
   source    String
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
 }
 
-// Store chat widget (src/lib/chat.ts). A visitor's thread is found by a random token kept in the
+// Store chat widget (src/lib/messaging/chat.ts). A visitor's thread is found by a random token kept in the
 // httpOnly mc_chat cookie; only its SHA-256 hash is stored here.
 model ChatThread {
   id             String        @id @default(cuid())
@@ -1615,9 +1647,30 @@ model ChatThread {
   closedBy       String?
   createdAt      DateTime      @default(now())
   messages       ChatMessage[]
+  // Ticket fields (QA-168): staff triage of a chat. See src/lib/messaging/ticketRules.ts.
+  ticketNo       Int?          @unique
+  category       String        @default("GENERAL") // GENERAL | ORDER | DELIVERY | PAYMENT | PRODUCT | RETURN | BUSINESS
+  priority       String        @default("NORMAL") // LOW | NORMAL | HIGH | URGENT
+  assigneeId     String? // staff user id
+  orderNumber    String? // order the ticket is about
+  firstReplyAt   DateTime?
+  notes          ChatNote[]
 
   @@index([status, lastMessageAt])
   @@index([userId])
+  @@index([assigneeId, status])
+}
+
+/// Staff-only notes on a ticket (never shown to the customer).
+model ChatNote {
+  id        String     @id @default(cuid())
+  threadId  String
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  staffName String
+  body      String
+  createdAt DateTime   @default(now())
+
+  @@index([threadId, createdAt])
 }
 
 model ChatMessage {
@@ -1632,7 +1685,7 @@ model ChatMessage {
   @@index([threadId, createdAt])
 }
 
-// Custom product attributes (Admin → Catalogue → Product attributes, src/lib/attributes.ts): extra details staff
+// Custom product attributes (Admin → Catalogue → Product attributes, src/lib/catalog/attributes.ts): extra details staff
 // define once ("Cooking time", "Spice level", "Suitable for") and fill in per product. Shown in a "Product details"
 // table on the product page and in Compare; CHOICE / MULTI / YES_NO ones can be store filters (?f_<key>=<code>).
 model ProductAttribute {
@@ -1771,7 +1824,7 @@ model StockTransferItem {
   receivedBatchId String? // the batch in the destination warehouse they were added to
 }
 
-// Admin → Message templates: per message key, what overrides the defaults in src/lib/messageTemplates.ts.
+// Admin → Message templates: per message key, what overrides the defaults in src/lib/messaging/messageTemplates.ts.
 // Empty fields fall back to the code default.
 model MessageTemplate {
   key           String   @id // notify() template key, e.g. order_shipped
@@ -1831,7 +1884,7 @@ model PackagingMovement {
   @@index([orderId])
 }
 
-// Product approval workflow (Admin → Products → Approvals; src/lib/productApproval.ts). When switched on,
+// Product approval workflow (Admin → Products → Approvals; src/lib/catalog/productApproval.ts). When switched on,
 // staff other than admins can't change what customers see directly: making a product or pack size live, and
 // changes to a live product's details, photo or prices, wait here until an admin approves them.
 model ProductChange {
@@ -1871,7 +1924,7 @@ model ProductVideo {
   @@index([approved])
 }
 
-// Browser push notifications (src/lib/webPush.ts). One row per browser that said yes.
+// Browser push notifications (src/lib/messaging/webPush.ts). One row per browser that said yes.
 model PushSubscription {
   id         String    @id @default(cuid())
   endpoint   String    @unique // the browser's push service address (Google, Mozilla, Apple, Microsoft)
@@ -1902,4 +1955,161 @@ model PushMessage {
   createdAt DateTime @default(now())
 
   @@index([kind, createdAt])
+}
+
+/// Orders from the old store (Shopify etc.), imported by CSV (QA-119). Kept apart from Order so they never touch
+/// invoice numbers, GST reports or stock; shown to staff on the customer page and to the customer in My orders.
+model LegacyOrder {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  number     String   @unique // the old store's order number, e.g. #1042
+  placedAt   DateTime
+  totalPaise Int
+  status     String? // as it was in the old store, e.g. paid / fulfilled / refunded
+  items      String // "Ragi Noodles 200 g × 2; Foxtail Pasta × 1"
+  source     String   @default("Old store")
+  createdAt  DateTime @default(now())
+
+  @@index([userId, placedAt])
+}
+
+/// Shared rate-limit counters (QA-159): used for OTP and login limits when RATE_LIMIT_STORE=db, so several app
+/// servers count together. One row per key and fixed time window; old rows are deleted as new ones are made.
+model RateHit {
+  key       String
+  window    Int // window number = floor(time / window length)
+  count     Int      @default(1)
+  expiresAt DateTime
+
+  @@id([key, window])
+  @@index([expiresAt])
+}
+
+/// Saved delivery sites of a business (QA-028): warehouses, branches or outlets in the business's own state
+/// (GST place of supply stays the registered state). Picked on the order sheet instead of retyping.
+model BusinessSite {
+  id         String          @id @default(cuid())
+  businessId String
+  business   BusinessAccount @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  label      String // e.g. "Erode warehouse"
+  name       String // receiver
+  phone      String
+  line1      String
+  line2      String?
+  city       String
+  pincode    String
+  createdAt  DateTime        @default(now())
+
+  @@index([businessId])
+}
+
+/// Email newsletter sign-ups from the store footer (QA-093). Double opt-in: only confirmed, not-unsubscribed
+/// addresses are on the list. The token is the confirm and unsubscribe link (one per address).
+model NewsletterSubscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique // lowercase
+  token          String    @unique
+  source         String    @default("FOOTER")
+  language       String    @default("en")
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([confirmedAt])
+}
+
+// ---------------- Accounts (books) — src/lib/finance/books.ts ----------------
+// Double-entry books kept inside the admin. Sales, credit notes, gateway payments and settlements,
+// business payments, COD collections, wallet and gift cards, purchases and supplier payments are
+// posted automatically from the store's own records (worked out each time, so they never drift);
+// staff add the rest as vouchers (expenses, payments, receipts, contra, journals).
+
+/// Chart of accounts. `code` is the stable key; system accounts (systemKey) are used by automatic posting.
+model LedgerAccount {
+  id           String        @id @default(cuid())
+  code         String        @unique
+  name         String
+  nature       String // ASSET | LIABILITY | EQUITY | INCOME | EXPENSE
+  group        String // e.g. "Bank & cash", "Indirect expenses"
+  systemKey    String?       @unique
+  openingPaise Int           @default(0) // at the books start date; + debit, − credit
+  gstRatePct   Int? // default GST rate for expense accounts (expense form)
+  isActive     Boolean       @default(true)
+  notes        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  lines        VoucherLine[]
+  statementLines BankStatementLine[]
+}
+
+/// A manual voucher: EXPENSE | PAYMENT | RECEIPT | CONTRA | JOURNAL. Cancelled ones stay for the record.
+model Voucher {
+  id          String        @id @default(cuid())
+  number      String        @unique // EXP-0001, PMT-0001, RCT-0001, CON-0001, JV-0001
+  type        String
+  date        DateTime
+  narration   String
+  reference   String? // bill / cheque / UTR number
+  partyName   String?
+  partyGstin  String?
+  createdBy   String
+  cancelledAt DateTime?
+  cancelledBy String?
+  createdAt   DateTime      @default(now())
+  lines       VoucherLine[]
+
+  @@index([date])
+}
+
+model VoucherLine {
+  id          String        @id @default(cuid())
+  voucherId   String
+  voucher     Voucher       @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+  accountId   String
+  account     LedgerAccount @relation(fields: [accountId], references: [id])
+  debitPaise  Int           @default(0)
+  creditPaise Int           @default(0)
+  party       String? // sub-ledger name (supplier, business) when the account is a payable/receivable
+  note        String?
+
+  @@index([accountId])
+}
+
+/// Books settings (one row, id "books").
+model BooksSetting {
+  id        String    @id @default("books")
+  startDate DateTime // first day the books cover; opening balances are as at this day
+  lockDate  DateTime? // vouchers on or before this day can't be added, changed or cancelled
+  updatedBy String?
+  updatedAt DateTime  @updatedAt
+}
+
+/// Closing stock value on a day (periodic stock method), entered by staff or taken from the batch costs.
+model StockValue {
+  id         String   @id @default(cuid())
+  date       DateTime @unique
+  valuePaise Int
+  source     String   @default("MANUAL") // MANUAL | BATCHES
+  note       String?
+  createdBy  String
+  createdAt  DateTime @default(now())
+}
+
+/// A line of an imported bank statement, matched to an entry in the bank account's ledger.
+model BankStatementLine {
+  id          String        @id @default(cuid())
+  accountId   String
+  account     LedgerAccount @relation(fields: [accountId], references: [id])
+  date        DateTime
+  description String
+  reference   String?
+  amountPaise Int // + money in, − money out
+  matchedKey  String? // entry key (e.g. "settle:…", "voucher:…")
+  importedBy  String
+  createdAt   DateTime      @default(now())
+
+  @@index([accountId, date])
+  @@unique([accountId, date, amountPaise, description])
 }

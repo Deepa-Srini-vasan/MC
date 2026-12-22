@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { createSession, currentUser, normalisePhone } from "@/lib/auth";
-import { notify } from "@/lib/notify";
-import { limitRequest } from "@/lib/rateLimit";
-import { changePurpose, checkOtp, maskPhone } from "@/lib/otp";
+import { db } from "@/lib/core/db";
+import { createSession, currentUser, normalisePhone } from "@/lib/auth/auth";
+import { notify } from "@/lib/messaging/notify";
+import { limitRequestShared } from "@/lib/core/rateLimit";
+import { changePurpose, checkOtp, maskPhone } from "@/lib/auth/otp";
 
 /**
  * Change mobile number, step 2: the code from the new number. The account moves to the new number,
  * other devices are signed out, and the old number gets a heads-up in case it wasn't the owner.
  */
 export async function POST(req: Request) {
-  const limited = limitRequest(req, "otpVerify");
+  const limited = await limitRequestShared(req, "otpVerify");
   if (limited) return limited;
   const u = await currentUser();
   if (!u || u.role !== "CUSTOMER") return NextResponse.json({ error: "Please log in again", code: "login_required" }, { status: 401 });

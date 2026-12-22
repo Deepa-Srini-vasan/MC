@@ -1,18 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff, ROLE_ACCESS } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { limitKey } from "@/lib/rateLimit";
-import { DEFAULT_SETTINGS } from "@/lib/settings";
+import { db } from "@/lib/core/db";
+import { requireStaff, ROLE_ACCESS } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { limitKey } from "@/lib/core/rateLimit";
+import { DEFAULT_SETTINGS } from "@/lib/core/settings";
 import {
   assignRider, deliverWithCode, deliverWithPhoto, LocalDeliveryError, markCashHandedOver, markFailedAttempt, rescheduleLocal, resendDeliveryCode,
   riders, sendOutForDelivery, SlotError,
-} from "@/lib/localDelivery";
-import { FAIL_REASONS, FAIL_REASON_LABEL, isYmd, parseClock, timeRange, type FailReason } from "@/lib/localSlots";
-import { rupees } from "@/lib/money";
-import { balanceRiders } from "@/lib/riderBalance";
+} from "@/lib/shipping/localDelivery";
+import { FAIL_REASONS, FAIL_REASON_LABEL, isYmd, parseClock, timeRange, type FailReason } from "@/lib/shipping/localSlots";
+import { rupees } from "@/lib/core/money";
+import { balanceRiders } from "@/lib/shipping/riderBalance";
 import type { FormResult } from "./orderActions";
 
 /**

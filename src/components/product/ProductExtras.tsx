@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { articlesForProduct } from "@/lib/articles";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { articlesForProduct } from "@/lib/content/articles";
 import { JsonLd } from "@/components/JsonLd";
 import { RecipeCard } from "./RecipeCard";
 import { QuestionsClient, type PublicQA } from "./QuestionsClient";

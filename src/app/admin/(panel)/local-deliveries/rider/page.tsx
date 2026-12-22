@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { ROLE_ACCESS } from "@/lib/auth";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { ROLE_ACCESS } from "@/lib/auth/auth";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../../guard";
 import { LdForm } from "../LdForm";
 import { deliverWithCodeAction, deliverWithPhotoAction, failedAttemptAction } from "../../../localDeliveryActions";
-import { codToCollect, mapsLink, orderSlotLabel } from "@/lib/localDelivery";
-import { FAIL_REASONS, FAIL_REASON_LABEL, istParts, istInstant } from "@/lib/localSlots";
+import { codToCollect, mapsLink, orderSlotLabel } from "@/lib/shipping/localDelivery";
+import { FAIL_REASONS, FAIL_REASON_LABEL, istParts, istInstant } from "@/lib/shipping/localSlots";
 
 export const metadata = { title: "My deliveries" };
 export const dynamic = "force-dynamic";
@@ -40,7 +40,7 @@ export default async function RiderScreen() {
     <div className="mx-auto grid max-w-xl gap-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold">My deliveries today</h1>
+          <h1 className="page-title">My deliveries today</h1>
           <p className="text-sm text-ink-soft">{out.length} out with you{coming.length ? ` · ${coming.length} still at the store` : ""}</p>
         </div>
         {isOffice && <Link href="/admin/local-deliveries" className="text-sm text-leaf-700 underline">← All local deliveries</Link>}

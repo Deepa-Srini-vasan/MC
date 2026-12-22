@@ -4,17 +4,20 @@ import { useEffect, useState } from "react";
 import { reportClientError } from "@/components/reportClientError";
 
 // Outside every provider (and the root layout), so the language comes straight from the mc_lang cookie.
-// Draft Tamil/Hindi — have a native speaker review before launch.
+// Draft translations — have native speakers review before launch.
 const TEXT = {
   en: { title: "Nutri Foodzee is having a moment", body: "Something went wrong on our side. Please try again in a minute.", retry: "Try again", home: "Home", ref: "Error reference:" },
   ta: { title: "Nutri Foodzee-இல் சிறு சிக்கல்", body: "எங்கள் பக்கத்தில் ஏதோ தவறு நடந்தது. ஒரு நிமிடம் கழித்து மீண்டும் முயலுங்கள்.", retry: "மீண்டும் முயலுங்கள்", home: "முகப்பு", ref: "பிழைக் குறிப்பு:" },
   hi: { title: "Nutri Foodzee में थोड़ी दिक्कत है", body: "हमारी तरफ़ से कुछ गड़बड़ हो गई। कृपया एक मिनट बाद फिर से कोशिश करें।", retry: "फिर से कोशिश करें", home: "होम", ref: "त्रुटि संदर्भ:" },
+  te: { title: "Nutri Foodzee లో చిన్న సమస్య", body: "మా వైపు ఏదో పొరపాటు జరిగింది. దయచేసి ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి.", retry: "మళ్లీ ప్రయత్నించండి", home: "హోమ్", ref: "లోపం సూచన:" },
+  ml: { title: "Nutri Foodzee-ൽ ഒരു ചെറിയ പ്രശ്നം", body: "ഞങ്ങളുടെ ഭാഗത്ത് എന്തോ പിഴവ് സംഭവിച്ചു. ഒരു മിനിറ്റിന് ശേഷം വീണ്ടും ശ്രമിക്കുക.", retry: "വീണ്ടും ശ്രമിക്കുക", home: "ഹോം", ref: "പിശക് റഫറൻസ്:" },
+  kn: { title: "Nutri Foodzee ನಲ್ಲಿ ಸಣ್ಣ ತೊಂದರೆ", body: "ನಮ್ಮ ಕಡೆಯಿಂದ ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಒಂದು ನಿಮಿಷದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", retry: "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ", home: "ಮುಖಪುಟ", ref: "ದೋಷ ಉಲ್ಲೇಖ:" },
 } as const;
-const HTML_LANG = { en: "en-IN", ta: "ta-IN", hi: "hi-IN" } as const;
+const HTML_LANG = { en: "en-IN", ta: "ta-IN", hi: "hi-IN", te: "te-IN", ml: "ml-IN", kn: "kn-IN" } as const;
 type Lang = keyof typeof TEXT;
 
 function cookieLang(): Lang {
-  const m = document.cookie.match(/(?:^|;\s*)mc_lang=(en|ta|hi)(?:;|$)/);
+  const m = document.cookie.match(/(?:^|;\s*)mc_lang=(en|ta|hi|te|ml|kn)(?:;|$)/);
   return (m?.[1] as Lang | undefined) ?? "en";
 }
 

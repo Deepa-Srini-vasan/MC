@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { CHANGE_STATUS, PRODUCT_FIELDS, VARIANT_FIELDS, showValue, staleFields, type Changes } from "@/lib/productApprovalRules";
-import { parseChanges } from "@/lib/productApproval";
+import { CHANGE_STATUS, PRODUCT_FIELDS, VARIANT_FIELDS, showValue, staleFields, type Changes } from "@/lib/catalog/productApprovalRules";
+import { parseChanges } from "@/lib/catalog/productApproval";
 import { decideProductChange } from "../../productApprovalActions";
 import { ActionForm } from "../suppliers/ActionForm";
 

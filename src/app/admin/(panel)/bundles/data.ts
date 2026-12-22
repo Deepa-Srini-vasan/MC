@@ -1,6 +1,6 @@
 import type { Bundle } from "@prisma/client";
-import { db } from "@/lib/db";
-import { eligiblePacks, priceBox } from "@/lib/bundles";
+import { db } from "@/lib/core/db";
+import { eligiblePacks, priceBox } from "@/lib/catalog/bundles";
 
 export const TZ = "Asia/Kolkata";
 /** YYYY-MM-DD in India time, for date inputs. */

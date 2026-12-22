@@ -1,5 +1,5 @@
-import { rupees } from "@/lib/money";
-import { parseRange } from "@/lib/reports";
+import { rupees } from "@/lib/core/money";
+import { parseRange } from "@/lib/finance/reports";
 import { pageGuard } from "../../guard";
 import { PayForm } from "../PayForm";
 import { fmtDay, PeriodFilter, Tabs, Tile } from "../ui";
@@ -37,7 +37,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Profit</h1>
+          <h1 className="page-title">Profit</h1>
           <p className="text-sm text-ink-soft">{fmtDay(range.from)} – {fmtDay(range.to)} · {rep.orders} order{rep.orders === 1 ? "" : "s"} confirmed or later (cancelled, RTO and refunded orders left out)</p>
         </div>
         <Tabs active="profit" />

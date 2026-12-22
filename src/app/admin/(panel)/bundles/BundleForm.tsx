@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useServerForm } from "@/components/useServerForm";
-import { describeBox, BOX_SIZE_MAX, BOX_SIZE_MIN, BOX_PCT_MAX } from "@/lib/bundleMath";
+import { describeBox, BOX_SIZE_MAX, BOX_SIZE_MIN, BOX_PCT_MAX } from "@/lib/catalog/bundleMath";
 import { saveBundle } from "../../bundleActions";
 import type { BundleFormOptions } from "./data";
 

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { getSettings } from "@/lib/settings";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { getSettings } from "@/lib/core/settings";
 import { LdForm } from "../../local-deliveries/LdForm";
 import { assignRiderAction, resendCodeAction, rescheduleAction } from "../../../localDeliveryActions";
-import { allSlotDays, codToCollect, orderSlotLabel, riders } from "@/lib/localDelivery";
-import { dayLabel, FAIL_REASON_LABEL, OTP_MAX_TRIES, timeRange } from "@/lib/localSlots";
+import { allSlotDays, codToCollect, orderSlotLabel, riders } from "@/lib/shipping/localDelivery";
+import { dayLabel, FAIL_REASON_LABEL, OTP_MAX_TRIES, timeRange } from "@/lib/shipping/localSlots";
 
 const OPEN = ["PENDING_PAYMENT", "COD_CONFIRM", "CONFIRMED", "PACKED", "SHIPPED"];
 const METHOD: Record<string, string> = { OTP: "Customer’s code", PHOTO: "Photo proof", STAFF: "Marked by staff" };

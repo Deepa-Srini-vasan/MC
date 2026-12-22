@@ -1,10 +1,11 @@
-import { redirectTo } from "@/lib/http";
-import { db } from "@/lib/db";
-import { createSession, isStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
+import { redirectTo } from "@/lib/core/http";
+import { db } from "@/lib/core/db";
+import { createSession, isStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
 import {
-  addFailure, checkTotpForUser, clearPending2fa, clientIp, rateLimit, readPending2fa, recordAttempt, recoveryCodesLeft, spendRecoveryCode, userAgentOf,
-} from "@/lib/staffSecurity";
+  addFailure, checkTotpForUser, clearPending2fa, clientIp, readPending2fa, recordAttempt, recoveryCodesLeft, spendRecoveryCode, userAgentOf,
+} from "@/lib/auth/staffSecurity";
+import { staffLimitShared } from "@/lib/core/rateLimit";
 
 /** Second sign-in step: the 6-digit authenticator code, or a one-time recovery code. */
 export async function POST(req: Request) {
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
   const ip = clientIp(req.headers);
   const ua = userAgentOf(req.headers);
   const back = (error: string) => redirectTo(`/admin/login?step=code${useRecovery ? "&recovery=1" : ""}&error=${error}`);
-  if (!rateLimit(`code:${ip}`)) return back("busy");
+  if (!(await staffLimitShared(`code:${ip}`))) return back("busy");
 
   const uid = await readPending2fa();
   if (!uid) return redirectTo("/admin/login?error=expired");

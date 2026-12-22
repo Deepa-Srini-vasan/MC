@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { COLUMNS, IMPORT_KINDS, isImportKind, KIND_INFO, MAX_ROWS, type ImportKind, type ImportSummary } from "@/lib/csvImport";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { COLUMNS, IMPORT_KINDS, isImportKind, KIND_INFO, MAX_ROWS, type ImportKind, type ImportSummary } from "@/lib/core/csvImport";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
 import { ImportWizard, type KindView } from "./ImportWizard";
@@ -21,7 +21,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const canStock = !!(await requireStaff("inventory"));
   const canCustomers = !!(await requireStaff("customers"));
-  const allowed = IMPORT_KINDS.filter((k) => (k !== "STOCK" || canStock) && (k !== "CUSTOMERS" || canCustomers));
+  const allowed = IMPORT_KINDS.filter((k) => (k !== "STOCK" || canStock) && ((k !== "CUSTOMERS" && k !== "ORDERS") || canCustomers));
   const want = (sp.kind ?? "").toUpperCase();
   const initial: ImportKind = isImportKind(want) && allowed.includes(want) ? want : "PRODUCTS";
 
@@ -40,7 +40,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Import from CSV</h1>
+          <h1 className="page-title">Import from CSV</h1>
           <p className="max-w-2xl text-sm text-ink-soft">
             Add or update products, prices and stock from a spreadsheet. Nothing changes until you check the preview and press Apply.
             Up to {MAX_ROWS.toLocaleString("en-IN")} rows or 2 MB per file. Existing items are never deleted.

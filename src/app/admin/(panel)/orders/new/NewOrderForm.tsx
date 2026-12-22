@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { fillFromPlace, placeLabel, type PincodePlace } from "@/components/address/pincodePlace";
 import { useRouter } from "next/navigation";
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 import { findCustomerByPhone, previewManualOrder, createManualOrder, type ManualPreview } from "../../../orderActions";
 
 export type VariantOption = { id: string; name: string; label: string; sku: string; pricePaise: number; mrpPaise: number; stock: number };

@@ -2,40 +2,40 @@ import Link from "next/link";
 import { milletLabel } from "@/components/catalogLabels";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { productInclude, listProducts, stockOf, ratingOf, TAG_LABELS, visibleProductWhere, scheduleState } from "@/lib/catalog";
+import { db } from "@/lib/core/db";
+import { productInclude, listProducts, stockOf, ratingOf, TAG_LABELS, visibleProductWhere, scheduleState } from "@/lib/catalog/catalog";
 import { ProductImage } from "@/components/ProductImage";
 import { ProductCard } from "@/components/ProductCard";
 import { BuyBox } from "./BuyBox";
 import { ReviewForm } from "./ReviewForm";
-import { readSession, requireStaff } from "@/lib/auth";
-import { siteUrl, BRAND } from "@/lib/site";
+import { readSession, requireStaff } from "@/lib/auth/auth";
+import { siteUrl, BRAND } from "@/lib/core/site";
 import { JsonLd, breadcrumbLd, absUrl } from "@/components/JsonLd";
 import { TrackEvent } from "@/components/analytics/TrackEvent";
-import { getSettings } from "@/lib/settings";
-import { emiConfigFrom } from "@/lib/emi";
+import { getSettings } from "@/lib/core/settings";
+import { emiConfigFrom } from "@/lib/payments/emi";
 import { WishlistHeart } from "@/components/wishlist/WishlistHeart";
 import { RecentlyViewed, RecordView } from "@/components/recent/RecentlyViewed";
-import { activeOffers, badgeFor } from "@/lib/offers";
+import { activeOffers, badgeFor } from "@/lib/marketing/offers";
 import { Countdown } from "@/components/promo/Countdown";
-import { notifyInfoFor } from "@/lib/backInStock";
-import { currentTier, tierEarnPct } from "@/lib/loyaltyTiers";
+import { notifyInfoFor } from "@/lib/catalog/backInStock";
+import { currentTier, tierEarnPct } from "@/lib/marketing/loyaltyTiers";
 import { ProductExtras } from "@/components/product/ProductExtras";
-import { detailsFor } from "@/lib/attributes";
-import { socialProof, proofFor } from "@/lib/socialProof";
+import { detailsFor } from "@/lib/catalog/attributes";
+import { socialProof, proofFor } from "@/lib/catalog/socialProof";
 import { CompareToggle } from "@/components/compare/CompareToggle";
-import { localizeProduct, localizeCategories } from "@/lib/translate";
+import { localizeProduct, localizeCategories } from "@/lib/core/translate";
 import { getT, getLocale } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";
 import { formatDate } from "@/i18n/format";
-import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/storeContent";
+import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/content/storeContent";
 import { HTML_LANG } from "@/i18n/config";
-import { recommendFor } from "@/lib/recommendations";
+import { recommendFor } from "@/lib/catalog/recommendations";
 import { FrequentlyBoughtTogether, type FbtItem } from "@/components/product/FrequentlyBoughtTogether";
 import { ProductVideos } from "@/components/product/ProductVideos";
-import { thumbUrl, embedUrl, type VideoProvider } from "@/lib/productVideoRules";
-import { TAG_ICONS } from "@/lib/categoryIcons";
-import { shownNutrition } from "@/lib/nutrition";
+import { thumbUrl, embedUrl, type VideoProvider } from "@/lib/catalog/productVideoRules";
+import { TAG_ICONS } from "@/lib/catalog/categoryIcons";
+import { shownNutrition } from "@/lib/catalog/nutrition";
 
 /** "of which sugars" → "ofWhichSugars" (key under product.nutrients). */
 const nutrientKey = (label: string) =>
@@ -45,7 +45,7 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-const HERO_IMAGE = "/world/hero-back.webp";
+const HERO_IMAGE = "/world/bg-1200.webp"; // share preview when there is no product photo
 
 /**
  * Visible products for everyone. With ?preview=1, staff who can manage products also see
@@ -93,7 +93,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (!p) notFound();
   const [related, session, settings, t, locale, legal, store] = await Promise.all([listProducts({ category: p.category.slug }), readSession(), getSettings(), getT(), getLocale(), getStoreLegal(), getStoreContent()]);
   const offerBadge = badgeFor(await activeOffers(), { productId: p.id, categoryId: p.categoryId, variantIds: p.variants.map((v) => v.id) });
-  // Only real label values; placeholders ("— g") are never shown (src/lib/nutrition.ts).
+  // Only real label values; placeholders ("— g") are never shown (src/lib/catalog/nutrition.ts).
   const nutrition = shownNutrition(p.nutrition);
   const tags = p.tags.split(",").filter(Boolean);
   const rating = ratingOf(p);
@@ -216,7 +216,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
           {tags.length > 0 && (
             <ul className="flex flex-wrap gap-2">
-              {tags.map((tag) => <li key={tag} className="pill gap-1.5 border border-leaf-200 bg-leaf-50 py-1 text-leaf-700">{TAG_ICONS[tag] && <img src={TAG_ICONS[tag]} alt="" className="h-6 w-6 object-contain" />}{t.dyn(`catalog.tags.${tag}`, undefined, TAG_LABELS[tag] ?? tag)}</li>)}
+              {tags.map((tag) => <li key={tag} className="pill gap-1.5 border border-leaf-200 bg-leaf-50 py-1 text-leaf-700">{TAG_ICONS[tag] && /* eslint-disable-line @next/next/no-img-element -- 24px icon, already small */ <img src={TAG_ICONS[tag]} alt="" className="h-6 w-6 object-contain" />}{t.dyn(`catalog.tags.${tag}`, undefined, TAG_LABELS[tag] ?? tag)}</li>)}
             </ul>
           )}
         </div>
@@ -330,7 +330,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       {related.length > 1 && (
         <section className="mt-14 grid gap-5">
           <h2 className="text-2xl font-bold">{t("product.page.related")}</h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 md:max-lg:[&>*:nth-child(n+4)]:hidden">
             {related.filter((r) => r.id !== p.id).slice(0, 4).map((r) => <ProductCard key={r.id} p={r} />)}
           </div>
         </section>

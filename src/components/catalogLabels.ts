@@ -3,7 +3,7 @@ import type { TFn } from "@/i18n/core";
 type Dyn = Pick<TFn, "dyn">;
 
 /**
- * Catalogue labels in the visitor's language. The English labels live in src/lib/catalog.ts
+ * Catalogue labels in the visitor's language. The English labels live in src/lib/catalog/catalog.ts
  * (TAG_LABELS, PRICE_BANDS, PACK_BANDS, SORTS) and come in as the fallback, so anything new
  * shows in English until it gets a catalog.* key. No server imports: safe for client code
  * (pass the translator from getT() or useT()).

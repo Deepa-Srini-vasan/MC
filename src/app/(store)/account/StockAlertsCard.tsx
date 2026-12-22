@@ -1,8 +1,9 @@
+import { AccountIcon } from "@/lib/content/accountIcons";
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { CancelAlertButton } from "./CancelAlertButton";
 import { getT } from "@/i18n/server";
-import { localizeProducts } from "@/lib/translate";
+import { localizeProducts } from "@/lib/core/translate";
 
 /** Account page: packs the customer asked to be told about. Hidden when there are none. */
 export async function StockAlertsCard({ phone }: { phone: string }) {
@@ -16,7 +17,7 @@ export async function StockAlertsCard({ phone }: { phone: string }) {
   const names = new Map((await localizeProducts(alerts.map((a) => a.variant.product))).map((p) => [p.id, p.name]));
   return (
     <section className="card grid gap-2 p-5" aria-labelledby="restock-h">
-      <h2 id="restock-h" className="text-xs font-semibold uppercase tracking-wide text-ink-soft">{t("account.alerts.title")}</h2>
+      <h2 id="restock-h" className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-soft"><AccountIcon name="stock-alerts" className="h-6 w-6" />{t("account.alerts.title")}</h2>
       <p className="text-sm text-ink-soft">{t("account.alerts.note")}</p>
       <ul className="grid gap-2 text-sm">
         {alerts.map((a) => (

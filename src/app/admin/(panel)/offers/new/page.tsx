@@ -12,7 +12,7 @@ export default async function NewOffer() {
     <div className="grid max-w-4xl gap-6">
       <div>
         <Link href="/admin/offers" className="text-sm text-leaf-700 underline">← All offers</Link>
-        <h1 className="text-2xl font-bold">New offer</h1>
+        <h1 className="page-title">New offer</h1>
       </div>
       <OfferForm
         options={options}

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { creditNotesInRange, parseRange, PRESETS } from "@/lib/reports";
-import { CN_REASONS, CN_REASON_LABEL, creditableLeft, financialYear } from "@/lib/creditNotes";
-import { getStoreLegal } from "@/lib/storeContent";
-import { LEDGERS } from "@/lib/accountingExport";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { creditNotesInRange, parseRange, PRESETS } from "@/lib/finance/reports";
+import { CN_REASONS, CN_REASON_LABEL, creditableLeft, financialYear } from "@/lib/finance/creditNotes";
+import { getStoreLegal } from "@/lib/content/storeContent";
+import { LEDGERS } from "@/lib/finance/accountingExport";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../orders/ActionForm";
 import { issueManualCreditNote } from "../../accountingActions";
@@ -47,7 +47,7 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Credit notes & accounts</h1>
+          <h1 className="page-title">Credit notes & accounts</h1>
           <p className="text-sm text-ink-soft">{fmtDay(range.from)} – {fmtDay(range.to)} · Indian time · financial year {financialYear(new Date())}</p>
         </div>
         <a href="#exports" className="btn-ghost">Accounting exports ↓</a>
@@ -129,7 +129,7 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
           </div>
           <details className="text-xs text-ink-soft">
             <summary className="cursor-pointer font-semibold text-ink">Ledger names used</summary>
-            <p className="mt-2">Create these ledgers in Tally (or tick “Include ledger masters”), or ask us to rename them in <code className="font-mono">src/lib/accountingExport.ts</code> to match yours. Sales are booked at the taxable value after discounts, so there’s no discount ledger.</p>
+            <p className="mt-2">Create these ledgers in Tally (or tick “Include ledger masters”), or ask us to rename them in <code className="font-mono">src/lib/finance/accountingExport.ts</code> to match yours. Sales are booked at the taxable value after discounts, so there’s no discount ledger.</p>
             <ul className="mt-2 grid gap-0.5 sm:grid-cols-2">
               <li>Consumer sales party: <b>{LEDGERS.cashSales}</b> (business buyers: their business name)</li>
               <li>Sales: <b>{LEDGERS.sales(5)}</b>, <b>{LEDGERS.sales(12)}</b>, <b>{LEDGERS.sales(18)}</b>…</li>

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { verifyCheckoutSignature } from "@/lib/payments";
-import { recordCheckoutPayment } from "@/lib/razorpaySync";
-import { activateGiftCard, giftCardChargePaise } from "@/lib/giftCards";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { verifyCheckoutSignature } from "@/lib/payments/payments";
+import { recordCheckoutPayment } from "@/lib/payments/razorpaySync";
+import { activateGiftCard, giftCardChargePaise } from "@/lib/payments/giftCards";
 
 /**
  * Razorpay Checkout returned for a gift card: checks the signature, activates the card and returns

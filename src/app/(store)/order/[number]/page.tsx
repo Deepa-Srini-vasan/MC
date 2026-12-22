@@ -2,27 +2,27 @@ import Link from "next/link";
 import { PushOptIn } from "@/components/pwa/PushOptIn";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { guestOrderIds } from "@/lib/guestOrders";
-import { rupees } from "@/lib/money";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { guestOrderIds } from "@/lib/orders/guestOrders";
+import { rupees } from "@/lib/core/money";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
 import { OrderTimeline } from "@/components/OrderTimeline";
 import { ShipmentTimeline } from "@/components/ShipmentTimeline";
 import { ReorderButton } from "./ReorderButton";
 import { ReturnList } from "./ReturnList";
-import { returnEligibility } from "@/lib/returns";
-import { parseOffersApplied } from "@/lib/offers";
-import { orderBoxNames } from "@/lib/bundles";
+import { returnEligibility } from "@/lib/orders/returns";
+import { parseOffersApplied } from "@/lib/marketing/offers";
+import { orderBoxNames } from "@/lib/catalog/bundles";
 import { TrackEvent } from "@/components/analytics/TrackEvent";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate, formatDateTime } from "@/i18n/format";
-import { expectedDelivery } from "@/lib/deliveryEstimate";
-import { checkPincode } from "@/lib/shipping";
-import { shippingRuleFor } from "@/lib/shippingRules";
+import { expectedDelivery } from "@/lib/shipping/deliveryEstimate";
+import { checkPincode } from "@/lib/shipping/shipping";
+import { shippingRuleFor } from "@/lib/shipping/shippingRules";
 import { rich } from "../../account/rich";
-import { getSettings } from "@/lib/settings";
-import { addressChangeBlock, cancelBlock } from "@/lib/orderSelfServiceRules";
+import { getSettings } from "@/lib/core/settings";
+import { addressChangeBlock, cancelBlock } from "@/lib/orders/orderSelfServiceRules";
 import { refundable } from "@/app/admin/(panel)/orders/helpers";
 import { ContactLine } from "./ContactLine";
 import { LocalDeliveryNote } from "@/components/LocalDeliveryNote";
@@ -38,19 +38,19 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const { error, done } = await searchParams;
   const s = await readSession();
   if (!s) {
-    // A guest who just paid: show the order on the Track page (src/lib/guestOrders.ts); others log in.
+    // A guest who just paid: show the order on the Track page (src/lib/orders/guestOrders.ts); others log in.
     if ((await guestOrderIds()).length && (await db.order.count({ where: { number, id: { in: await guestOrderIds() } } }))) redirect(`/track?number=${encodeURIComponent(number)}`);
     redirect(`/login?next=/order/${number}`);
   }
   const order = await db.order.findFirst({
     where: { number, userId: s.uid },
-    include: { items: true, events: { orderBy: { createdAt: "asc" } }, shipmentEvents: { orderBy: { at: "desc" }, take: 30 } },
+    include: { items: { include: { variant: { select: { product: { select: { slug: true, isActive: true } } } } } }, events: { orderBy: { createdAt: "asc" } }, shipmentEvents: { orderBy: { at: "desc" }, take: 30 } },
   });
   if (!order) notFound();
   const [t, locale] = await Promise.all([getT(), getLocale()]);
 
   const justPlaced = ["CONFIRMED", "COD_CONFIRM"].includes(order.status) && Date.now() - +order.createdAt < 10 * 60_000;
-  // Customer self-service before packing (src/lib/orderSelfServiceRules.ts).
+  // Customer self-service before packing (src/lib/orders/orderSelfServiceRules.ts).
   const settings = await getSettings();
   const cancelWhy = cancelBlock(order, settings.customerCancelOn === 1);
   const canCancel = !cancelWhy;
@@ -144,7 +144,10 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         ))}
         {order.items.filter((i) => !i.bundleKey).map((i) => (
           <div key={i.id} className="flex justify-between gap-3 p-4 text-sm">
-            <span className="min-w-0">{i.productName} <span className="text-ink-faint">· {i.variantLabel} × {i.qty}</span>{i.isFreeGift && <span className="pill ml-2 bg-grain-100 text-grain-700">{t("order.page.freeGift")}</span>}</span>
+            <span className="min-w-0">{i.productName} <span className="text-ink-faint">· {i.variantLabel} × {i.qty}</span>{i.isFreeGift && <span className="pill ml-2 bg-grain-100 text-grain-700">{t("order.page.freeGift")}</span>}
+              {/* The delivered message asks for a review: give a way to write one. */}
+              {order.status === "DELIVERED" && i.variant?.product.isActive && <a href={`/p/${i.variant.product.slug}#reviews`} className="ml-2 whitespace-nowrap text-xs font-semibold text-leaf-700 underline">{t("order.page.writeReview")}</a>}
+            </span>
             <span className="tnum">{i.isFreeGift ? "₹0" : rupees(i.linePaise)}</span>
           </div>
         ))}

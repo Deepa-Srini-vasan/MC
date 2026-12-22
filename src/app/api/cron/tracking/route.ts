@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { reportError } from "@/lib/monitor";
-import { syncAllInTransit } from "@/lib/courier/sync";
+import { reportError } from "@/lib/core/monitor";
+import { syncAllInTransit } from "@/lib/shipping/courier/sync";
 
 /**
  * Scheduled job: pulls courier tracking for every shipment still moving (marks delivered orders,

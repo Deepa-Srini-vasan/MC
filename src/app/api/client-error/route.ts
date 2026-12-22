@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { reportError } from "@/lib/monitor";
-import { clientIp, hit } from "@/lib/rateLimit";
+import { reportError } from "@/lib/core/monitor";
+import { clientIp, hit } from "@/lib/core/rateLimit";
 
 /** Browser-side crashes caught by the error pages. Small, rate-limited, no personal data. */
 export async function POST(req: Request) {

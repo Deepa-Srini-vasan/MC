@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
 import { pageGuard } from "../../guard";
+import { canRefund as roleCanRefund } from "@/lib/orders/refundLimits";
 import { ActionForm } from "../../orders/ActionForm";
 import { refundable } from "../../orders/helpers";
 import {
   FREQUENT_RETURNER, NO_PICKUP_BELOW_PAISE, POINTS_BONUS_PCT, RESOLUTION_LABEL, RETURN_REASON_LABEL, RETURN_STATUS_LABEL, RETURN_TYPE_LABEL,
   refundLimit, suggestNoPickup,
-} from "@/lib/returns";
+} from "@/lib/orders/returns";
 import {
   approveReturn, closeReturn, createReturnReplacement, markReturnPickedUp, receiveReturn, refundReturn, rejectReturn, saveReturnNote, scheduleReturnPickup,
 } from "../../../returnActions";
@@ -17,7 +18,7 @@ import {
 export const metadata = { title: "Return request" };
 
 export default async function ReturnDetail({ params }: { params: Promise<{ id: string }> }) {
-  await pageGuard("orders");
+  const me = await pageGuard("orders");
   const { id } = await params;
   const r = await db.returnRequest.findUnique({
     where: { id },
@@ -51,7 +52,7 @@ export default async function ReturnDetail({ params }: { params: Promise<{ id: s
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link href="/admin/returns" className="text-sm text-ink-soft hover:underline">← Returns</Link>
-          <h1 className="text-2xl font-bold">{r.number} <span className="text-base font-normal text-ink-soft">· {RETURN_TYPE_LABEL[r.type]}</span></h1>
+          <h1 className="page-title">{r.number} <span className="text-base font-normal text-ink-soft">· {RETURN_TYPE_LABEL[r.type]}</span></h1>
           <p className="text-sm text-ink-soft">
             Raised {r.createdAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} for order{" "}
             <Link href={`/admin/orders/${o.id}`} className="font-semibold text-leaf-700 underline">{o.number}</Link> ({ORDER_STATUS_LABEL[o.status] ?? o.status}, {o.paymentMethod === "COD" ? "cash on delivery" : "paid online"})
@@ -213,7 +214,8 @@ export default async function ReturnDetail({ params }: { params: Promise<{ id: s
             </section>
           )}
 
-          {canRefund && (
+          {canRefund && !roleCanRefund(me.role) && <p className="card p-5 text-sm text-ink-soft">Refunds are recorded by a manager, accounts or support.</p>}
+          {canRefund && roleCanRefund(me.role) && (
             <section className="card grid gap-3 p-5">
               <h2 className="font-bold">{s === "REPLACED" ? "Refund the exchange difference" : "Refund"}</h2>
               {r.qcResult === "FAIL" && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">The returned items failed the check. Refund only if it was our or the courier’s fault; otherwise close the request with a reason.</p>}

@@ -2,16 +2,16 @@ import Link from "next/link";
 import { ProductCard } from "./ProductCard";
 import { FilterSheet } from "./filters/FilterSheet";
 import { SortSelect } from "./filters/SortSelect";
-import { PACK_BANDS, PRICE_BANDS, SORTS, TAG_LABELS, parseTags, type CardProduct } from "@/lib/catalog";
+import { AGE_TAGS, PACK_BANDS, PRICE_BANDS, SORTS, TAG_LABELS, isAgeTag, parseTags, type CardProduct } from "@/lib/catalog/catalog";
 import { getT } from "@/i18n/server";
 import { milletLabel, packLabel, priceLabel, sortLabel, tagLabel } from "./catalogLabels";
-import { FILTER_PREFIX, FILTER_VALUE_RE, attrFiltersFrom, filterParam } from "@/lib/attributeRules";
-import type { AttributeFacet } from "@/lib/attributes";
-import { TAG_ICONS } from "@/lib/categoryIcons";
+import { FILTER_PREFIX, FILTER_VALUE_RE, attrFiltersFrom, filterParam } from "@/lib/catalog/attributeRules";
+import type { AttributeFacet } from "@/lib/catalog/attributes";
+import { TAG_ICONS } from "@/lib/catalog/categoryIcons";
 
 /** Query params the listing understands. */
 export const FILTER_KEYS = ["millet", "tag", "price", "pack", "rating", "stock", "combo", "offer", "sort"] as const;
-/** Also custom attribute filters: f_<attribute key>=<choice code> (src/lib/attributes.ts). */
+/** Also custom attribute filters: f_<attribute key>=<choice code> (src/lib/catalog/attributes.ts). */
 export type GridParams = Partial<Record<(typeof FILTER_KEYS)[number] | "q" | `${typeof FILTER_PREFIX}${string}`, string>>;
 
 /** Picks the listing's params out of searchParams (drops unknown keys and arrays). */
@@ -74,9 +74,13 @@ export async function ProductGrid({
   };
   const selectedTags = parseTags(params.tag);
   const toggleTag = (t: string) => {
-    const next = selectedTags.includes(t) ? selectedTags.filter((x) => x !== t) : [...selectedTags, t];
+    // Age groups are pick-one (a product for adults isn't also one for toddlers); diet tags add up.
+    const others = isAgeTag(t) ? selectedTags.filter((x) => !isAgeTag(x)) : selectedTags;
+    const next = selectedTags.includes(t) ? selectedTags.filter((x) => x !== t) : [...others, t];
     return link({ tag: next.join(",") || undefined });
   };
+  const dietTags = tags.filter((x) => !isAgeTag(x));
+  const ageTags = AGE_TAGS.filter((x) => tags.includes(x));
   /** One option inside a filter dropdown: a round mark for pick-one groups, a square tick for pick-many. */
   const Opt = ({ href, active, multi, children }: { href: string; active: boolean; multi?: boolean; children: React.ReactNode }) => (
     <Link
@@ -150,9 +154,14 @@ export async function ProductGrid({
                 {millets.map((m) => <Opt key={m} href={link({ millet: params.millet === m ? undefined : m })} active={params.millet === m}>{milletLabel(t, m)}</Opt>)}
               </Group>
             )}
-            {tags.length > 0 && (
-              <Group label={t("catalog.grid.diet")} count={selectedTags.length}>
-                {tags.map((tag) => <Opt key={tag} href={toggleTag(tag)} active={selectedTags.includes(tag)} multi>{TAG_ICONS[tag] && <img src={TAG_ICONS[tag]} alt="" className="-my-1 h-6 w-6 shrink-0 object-contain" />}{tagLabel(t, tag, TAG_LABELS[tag])}</Opt>)}
+            {ageTags.length > 0 && (
+              <Group label={t("catalog.grid.age")} count={selectedTags.filter(isAgeTag).length} single>
+                {ageTags.map((tag) => <Opt key={tag} href={toggleTag(tag)} active={selectedTags.includes(tag)}>{tagLabel(t, tag, TAG_LABELS[tag])}</Opt>)}
+              </Group>
+            )}
+            {dietTags.length > 0 && (
+              <Group label={t("catalog.grid.diet")} count={selectedTags.filter((x) => !isAgeTag(x)).length}>
+                {dietTags.map((tag) => <Opt key={tag} href={toggleTag(tag)} active={selectedTags.includes(tag)} multi>{TAG_ICONS[tag] && /* eslint-disable-line @next/next/no-img-element -- 24px icon, already small */ <img src={TAG_ICONS[tag]} alt="" className="-my-1 h-6 w-6 shrink-0 object-contain" />}{tagLabel(t, tag, TAG_LABELS[tag])}</Opt>)}
               </Group>
             )}
             {attrFacets.filter((f) => f.type !== "YES_NO").map((f) => {

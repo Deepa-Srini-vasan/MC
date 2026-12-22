@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getPublished, relatedArticles, splitList, lines, isoDuration, totalMinutes } from "@/lib/articles";
+import { getPublished, relatedArticles, splitList, lines, isoDuration, totalMinutes } from "@/lib/content/articles";
 import { minutesText, recipeTag } from "@/components/product/recipeText";
 import { getT, getLocale } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";
 import { formatDate } from "@/i18n/format";
 import { HTML_LANG } from "@/i18n/config";
-import { renderMarkdown, renderInline, markdownToText } from "@/lib/markdown";
-import { cardsByIds } from "@/lib/catalog";
+import { renderMarkdown, renderInline, markdownToText } from "@/lib/core/markdown";
+import { cardsByIds } from "@/lib/catalog/catalog";
 import { ArticleCover } from "@/components/product/ArticleCover";
 import { RecipeCard } from "@/components/product/RecipeCard";
 import { JsonLd, breadcrumbLd, absUrl } from "@/components/JsonLd";
 import { Sparkle } from "@/components/story/Scenery";
-import { siteUrl, BRAND } from "@/lib/site";
+import { siteUrl, BRAND } from "@/lib/core/site";
 import { IngredientChecklist, ShareButtons, ShopRecipe, ViewCounter } from "./RecipeClient";
 
 export const dynamic = "force-dynamic";

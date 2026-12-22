@@ -1,12 +1,12 @@
-import { db } from "@/lib/db";
-import { visibleProductWhere } from "@/lib/catalog";
-import { requireApprovedBusiness, creditPosition, tierUnitPrice, isTier, canOrder } from "@/lib/b2b";
-import { getSettings } from "@/lib/settings";
+import { db } from "@/lib/core/db";
+import { visibleProductWhere } from "@/lib/catalog/catalog";
+import { requireApprovedBusiness, creditPosition, tierUnitPrice, isTier, canOrder } from "@/lib/b2b/b2b";
+import { getSettings } from "@/lib/core/settings";
 import { QuickOrder, type SheetRow } from "./QuickOrder";
-import { reorderCases } from "@/lib/b2bStatement";
-import { slabsFrom } from "@/lib/b2bSlabs";
+import { reorderCases } from "@/lib/b2b/b2bStatement";
+import { slabsFrom } from "@/lib/b2b/b2bSlabs";
 import { getT } from "@/i18n/server";
-import { localizeProducts, localizeCategories } from "@/lib/translate";
+import { localizeProducts, localizeCategories } from "@/lib/core/translate";
 
 export async function generateMetadata() {
   const t = await getT();
@@ -50,6 +50,7 @@ export default async function B2BOrderPage({ searchParams }: { searchParams: Pro
       advancePct={settings.b2bAdvancePct}
       advanceDays={settings.b2bAdvanceBalanceDays}
       reorder={await reorderLines(b.id, reorder, rows)}
+      sites={await db.businessSite.findMany({ where: { businessId: b.id }, orderBy: { label: "asc" }, select: { id: true, label: true, name: true, phone: true, line1: true, line2: true, city: true, pincode: true } })}
     />
   );
 }

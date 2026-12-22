@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { listProducts, catalogFacets } from "@/lib/catalog";
-import { attributeFacets } from "@/lib/attributes";
-import { localizeCategories } from "@/lib/translate";
+import { db } from "@/lib/core/db";
+import { listProducts, catalogFacets, liveCategoryWhere } from "@/lib/catalog/catalog";
+import { attributeFacets } from "@/lib/catalog/attributes";
+import { localizeCategories } from "@/lib/core/translate";
 import { ProductGrid, filtersFrom, gridParams } from "@/components/ProductGrid";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
-import { siteUrl, BRAND } from "@/lib/site";
+import { siteUrl, BRAND } from "@/lib/core/site";
 import { getT, getLocale } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";
 import { localizedPath } from "@/i18n/config";
 
-const HERO_IMAGE = "/world/hero-back.webp";
+const HERO_IMAGE = "/world/bg-1200.webp"; // share preview when there is no product photo
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ async function categoryFamily(c: { id: string; slug: string; name: string; paren
   const mainId = c.parentId ?? c.id;
   const [main, subs] = await Promise.all([
     c.parentId ? db.category.findUnique({ where: { id: c.parentId } }).then((m) => (m ? localizeCategories([m]).then((r) => r[0]) : null)) : Promise.resolve(c),
-    db.category.findMany({ where: { parentId: mainId }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, slug: true, name: true } }).then((r) => localizeCategories(r)),
+    db.category.findMany({ where: { parentId: mainId, isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, slug: true, name: true } }).then((r) => localizeCategories(r)),
   ]);
   if (!main) return null;
   return { main, parent: c.parentId ? main : null, links: subs.map((s) => ({ slug: s.slug, name: s.name })) };
@@ -32,7 +32,8 @@ async function categoryFamily(c: { id: string; slug: string; name: string; paren
 /** The category in the visitor's language (Tamil/Hindi name and description fall back to English). */
 async function findCategory(slug: string) {
   if (slug === "all") return null;
-  const c = await db.category.findUnique({ where: { slug } });
+  // A switched-off category (or one inside a switched-off main category) is not on the store.
+  const c = await db.category.findFirst({ where: { slug, ...liveCategoryWhere } });
   return c ? (await localizeCategories([c]))[0] : null;
 }
 

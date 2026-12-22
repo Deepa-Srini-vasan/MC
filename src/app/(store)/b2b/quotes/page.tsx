@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { requireApprovedBusiness, QUOTE_STATUS } from "@/lib/b2b";
+import { db } from "@/lib/core/db";
+import { requireApprovedBusiness, QUOTE_STATUS } from "@/lib/b2b/b2b";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 

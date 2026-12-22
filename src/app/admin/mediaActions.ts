@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { saveImage, deleteImage, readImage } from "@/lib/uploads";
-import { MEDIA_LIMITS, cleanText, imageSize, titleFromFileName, usageSummary } from "@/lib/mediaRules";
-import { usesOf } from "@/lib/media";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { saveImage, deleteImage, readImage } from "@/lib/content/uploads";
+import { MEDIA_LIMITS, cleanText, imageSize, titleFromFileName, usageSummary } from "@/lib/content/mediaRules";
+import { usesOf } from "@/lib/content/media";
 
 /** Media library (Admin → Catalogue → Media library). Products access (admins and managers). */
 

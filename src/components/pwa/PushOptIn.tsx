@@ -14,7 +14,7 @@ const supported = () => typeof window !== "undefined" && "serviceWorker" in navi
 const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
 const standalone = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
-/** "Turn on notifications" card: order updates and offers by browser push (src/lib/webPush.ts). */
+/** "Turn on notifications" card: order updates and offers by browser push (src/lib/messaging/webPush.ts). */
 export function PushOptIn({ signedIn, className = "" }: { signedIn: boolean; className?: string }) {
   const t = useT();
   const [view, setView] = useState<View>("hidden");

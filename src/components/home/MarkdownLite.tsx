@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { isSafeHref } from "@/lib/homeSectionTypes";
+import { isSafeHref } from "@/lib/content/homeSectionTypes";
 
 /**
  * Tiny, safe Markdown subset for home page text (no HTML is ever injected):

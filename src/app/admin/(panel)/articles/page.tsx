@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { db, ci } from "@/lib/db";
-import { KIND_LABEL, splitList } from "@/lib/articles";
+import { db, ci } from "@/lib/core/db";
+import { KIND_LABEL, splitList } from "@/lib/content/articles";
 import { ArticleCover } from "@/components/product/ArticleCover";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { Icon } from "../icons";
-import { setArticleStatus } from "../../articleActions";
+import { deleteArticle, setArticleStatus } from "../../articleActions";
 
 export const metadata = { title: "Recipes & blog" };
 
@@ -33,7 +33,7 @@ export default async function Articles({ searchParams }: { searchParams: SP }) {
     <div className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Recipes & blog</h1>
+          <h1 className="page-title">Recipes & blog</h1>
           <p className="text-sm text-ink-soft">
             Recipes and articles on the store at <Link href="/recipes" className="text-leaf-700 underline" target="_blank">/recipes</Link>. Link products to show “Shop this recipe” and “Recipes with this product”.
           </p>
@@ -89,6 +89,10 @@ export default async function Articles({ searchParams }: { searchParams: SP }) {
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="status" value={live ? "DRAFT" : "PUBLISHED"} />
                   <button className={live ? "btn-ghost py-1.5" : "btn-primary py-1.5"} aria-label={`${live ? "Unpublish" : "Publish"} ${a.title}`}>{live ? "Unpublish" : "Publish"}</button>
+                </ActionForm>
+                <ActionForm action={deleteArticle} confirm={`Delete “${a.title}”? This can't be undone.`} className="grid gap-1">
+                  <input type="hidden" name="id" value={a.id} />
+                  <button className="btn-ghost py-1.5 text-red-700 hover:border-red-400" aria-label={`Delete ${a.title}`}>Delete</button>
                 </ActionForm>
               </div>
             </li>

@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { readSession, normalisePhone } from "@/lib/auth";
-import { limitRequest } from "@/lib/rateLimit";
-import { razorpayEnabled, testPaymentsEnabled } from "@/lib/payments";
-import { checkAmount, cleanLine, createPendingGiftCard } from "@/lib/giftCards";
+import { db } from "@/lib/core/db";
+import { readSession, normalisePhone } from "@/lib/auth/auth";
+import { limitRequest } from "@/lib/core/rateLimit";
+import { razorpayEnabled, testPaymentsEnabled } from "@/lib/payments/payments";
+import { checkAmount, cleanLine, createPendingGiftCard } from "@/lib/payments/giftCards";
 
 const schema = z.object({
   amountPaise: z.number().int(),

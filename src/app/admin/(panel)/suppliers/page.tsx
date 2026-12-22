@@ -1,10 +1,13 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { db, ci } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { supplierBalances } from "@/lib/purchasing";
+import { db, ci } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { supplierBalances } from "@/lib/inventory/purchasing";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
+import { deleteSupplier } from "../../deleteActions";
+import { RowActions } from "../RowActions";
+import { switchSupplier } from "../../switchActions";
 
 export const metadata = { title: "Suppliers" };
 
@@ -51,7 +54,7 @@ export default async function Suppliers({ searchParams }: { searchParams: Promis
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Suppliers</h1>
+          <h1 className="page-title">Suppliers</h1>
           <p className="text-sm text-ink-soft">Who you buy packs and materials from, what&apos;s on order and what you owe them.</p>
         </div>
         <nav aria-label="Supplier tools" className="flex flex-wrap gap-2">
@@ -88,7 +91,7 @@ export default async function Suppliers({ searchParams }: { searchParams: Promis
           <thead className="border-b border-line text-left text-xs uppercase">
             <tr>
               <th scope="col" className="px-4 py-3">Supplier</th><th scope="col">Contact</th><th scope="col">Terms</th>
-              <th scope="col" className="text-right">Open POs</th><th scope="col" className="text-right">Owed</th><th scope="col" className="px-4 text-right">Overdue</th>
+              <th scope="col" className="text-right">Open POs</th><th scope="col" className="text-right">Owed</th><th scope="col" className="px-4 text-right">Overdue</th><th scope="col" className="row-actions px-4">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -106,11 +109,12 @@ export default async function Suppliers({ searchParams }: { searchParams: Promis
                   <td className="tnum text-right">{b?.openPOs || "–"}</td>
                   <td className="tnum text-right">{b && b.owed ? rupees(b.owed) : "–"}</td>
                   <td className={`tnum px-4 text-right ${b?.overdue ? "font-semibold text-red-700" : ""}`}>{b?.overdue ? rupees(b.overdue) : "–"}</td>
+                  <td className="row-actions px-4"><RowActions label={s.name} view={`/admin/suppliers/${s.id}`} edit={`/admin/suppliers/${s.id}/edit`} toggle={{ action: switchSupplier, id: s.id, on: s.isActive, confirm: `Switch off “${s.name}”? It won't be offered for new purchase orders; its history stays.` }} del={{ action: deleteSupplier, id: s.id, confirm: `Delete the supplier “${s.name}”? This can't be undone.` }} /></td>
                 </tr>
               );
             })}
             {suppliers.length === 0 && (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-ink-soft">{q ? "No suppliers match your search." : <>No suppliers yet. <Link href="/admin/suppliers/new" className="text-leaf-700 underline">Add your first supplier</Link>.</>}</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-ink-soft">{q ? "No suppliers match your search." : <>No suppliers yet. <Link href="/admin/suppliers/new" className="text-leaf-700 underline">Add your first supplier</Link>.</>}</td></tr>
             )}
           </tbody>
         </table>

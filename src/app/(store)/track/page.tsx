@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { TRACK_COOKIE } from "@/lib/cookieList";
-import { db } from "@/lib/db";
+import { TRACK_COOKIE } from "@/lib/core/cookieList";
+import { db } from "@/lib/core/db";
 import { cookies } from "next/headers";
 import { trackOrder } from "./actions";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
 import { OrderTimeline } from "@/components/OrderTimeline";
 import { ShipmentTimeline } from "@/components/ShipmentTimeline";
 import { getT } from "@/i18n/server";
 import { LocalDeliveryNote } from "@/components/LocalDeliveryNote";
-import { guestOrderIds } from "@/lib/guestOrders";
+import { guestOrderIds } from "@/lib/orders/guestOrders";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
   const number = sp.number?.trim().toUpperCase();
   // The form posts to a server action that checks the mobile and sets this cookie, so the phone stays out of the URL.
   const trackedId = (await cookies()).get(TRACK_COOKIE)?.value;
-  // Orders this browser placed as a guest show without typing the mobile (src/lib/guestOrders.ts).
+  // Orders this browser placed as a guest show without typing the mobile (src/lib/orders/guestOrders.ts).
   const guestIds = await guestOrderIds();
   const ids = [...(trackedId ? [trackedId] : []), ...guestIds];
   const order = number && ids.length

@@ -1,8 +1,8 @@
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { parseRange, istDay } from "@/lib/reports";
-import { periodBounds, settlementMath } from "@/lib/reconcile";
-import { toCsv, inr } from "@/lib/csv";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { parseRange, istDay } from "@/lib/finance/reports";
+import { periodBounds, settlementMath } from "@/lib/payments/reconcile";
+import { toCsv, inr } from "@/lib/core/csv";
 
 /** CSV of gateway payments/refunds (by capture date) or payouts (by settlement date) for a period. */
 export async function GET(req: Request) {

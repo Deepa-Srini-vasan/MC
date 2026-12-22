@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { readSession } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { saveCart } from "@/lib/cartRecovery";
+import { readSession } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { saveCart } from "@/lib/orders/cartRecovery";
 
 /** Logged-in customers' carts are mirrored here so they work across devices. */
 export async function GET() {

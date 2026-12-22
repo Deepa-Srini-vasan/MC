@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { INDIAN_STATES } from "@/lib/shipping";
+import { db } from "@/lib/core/db";
+import { INDIAN_STATES } from "@/lib/shipping/shipping";
 import { pageGuard } from "../../guard";
 import { NewOrderForm, type VariantOption } from "./NewOrderForm";
 
@@ -27,7 +27,7 @@ export default async function NewOrder() {
     <div className="grid gap-5">
       <div>
         <Link href="/admin/orders" className="text-sm text-ink-soft hover:underline">← Orders</Link>
-        <h1 className="text-2xl font-bold">New order</h1>
+        <h1 className="page-title">New order</h1>
         <p className="text-sm text-ink-soft">For orders taken by phone, WhatsApp or in the store. Prices, GST, stock and coupons work exactly as on the website.</p>
       </div>
       <NewOrderForm variants={options} states={INDIAN_STATES} />

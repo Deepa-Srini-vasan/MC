@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 
 /** Returns the saved cart for a recovery link token. The token only reveals cart contents. */
 export async function GET(req: Request) {

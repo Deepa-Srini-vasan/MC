@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { walletBalance, walletLedger, WALLET_TYPE_LABEL } from "@/lib/wallet";
-import { GIFT_STATUS_LABEL, maskPhone } from "@/lib/giftCards";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { walletBalance, walletLedger, WALLET_TYPE_LABEL } from "@/lib/payments/wallet";
+import { GIFT_STATUS_LABEL, maskPhone } from "@/lib/payments/giftCards";
 import { WalletAdjustForm } from "../../gift-cards/GiftCardForms";
 
 const date = (d: Date | null | undefined) => (d ? d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "—");
@@ -24,7 +24,7 @@ export async function CustomerWalletCard({ userId, canAdjust }: { userId: string
   return (
     <section className="card grid content-start gap-4 p-5" aria-labelledby="wallet-h">
       <h2 id="wallet-h" className="font-bold">Store wallet <span className="tnum ml-1 text-leaf-700">{rupees(balance, { decimals: true })}</span></h2>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
         <div className="grid content-start gap-3">
           {canAdjust ? <WalletAdjustForm id={userId} /> : <p className="text-sm text-ink-soft">Only an admin or manager can add or take away wallet money.</p>}
           <div className="overflow-x-auto">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { track, trackOnce, type AnalyticsItem } from "@/lib/analytics";
+import { track, trackOnce, type AnalyticsItem } from "@/lib/marketing/analytics";
 
 type Props = {
   event: "view_item" | "begin_checkout" | "purchase";

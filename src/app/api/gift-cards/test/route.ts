@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { testPaymentsEnabled } from "@/lib/payments";
-import { activateGiftCard } from "@/lib/giftCards";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { testPaymentsEnabled } from "@/lib/payments/payments";
+import { activateGiftCard } from "@/lib/payments/giftCards";
 
 /** Local development only: simulates the gateway for a gift card purchase. */
 export async function POST(req: Request) {

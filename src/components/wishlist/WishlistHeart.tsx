@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { UI_ICONS } from "@/lib/categoryIcons";
-import { setWishlisted, useWishlist } from "@/lib/wishlistClient";
+import { UI_ICONS } from "@/lib/catalog/categoryIcons";
+import { setWishlisted, useWishlist } from "@/lib/orders/wishlistClient";
 import { useT } from "@/i18n/client";
 
 export function HeartIcon({ filled, className = "h-5 w-5" }: { filled?: boolean; className?: string }) {

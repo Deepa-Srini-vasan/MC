@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { slotDaysFor } from "@/lib/localBooking";
-import { limitRequest } from "@/lib/rateLimit";
+import { slotDaysFor } from "@/lib/shipping/localBooking";
+import { limitRequest } from "@/lib/core/rateLimit";
 
 /**
  * Checkout asks this when the delivery pincode is complete: do our own riders deliver there, and

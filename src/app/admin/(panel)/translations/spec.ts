@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 
 /** What can be translated in Admin → Translations, and which fields each has. */
 export const TR_KINDS = ["products", "categories", "recipes"] as const;
@@ -6,6 +6,9 @@ export type TrKind = (typeof TR_KINDS)[number];
 export const TR_LOCALES = [
   { code: "ta", label: "Tamil", native: "தமிழ்", htmlLang: "ta-IN" },
   { code: "hi", label: "Hindi", native: "हिन्दी", htmlLang: "hi-IN" },
+  { code: "te", label: "Telugu", native: "తెలుగు", htmlLang: "te-IN" },
+  { code: "ml", label: "Malayalam", native: "മലയാളം", htmlLang: "ml-IN" },
+  { code: "kn", label: "Kannada", native: "ಕನ್ನಡ", htmlLang: "kn-IN" },
 ] as const;
 export type TrLocale = (typeof TR_LOCALES)[number]["code"];
 
@@ -60,10 +63,8 @@ const pick = (row: object | null | undefined, keys: string[]): Text =>
 /** Rows with their English text and both translations (one item when `id` is given). */
 export async function loadItems(kind: TrKind, id?: string): Promise<TrItem[]> {
   const keys = TR_FIELDS[kind].map((f) => f.key);
-  const byLocale = <T extends { locale: string }>(rows: T[]) => ({
-    ta: pick(rows.find((r) => r.locale === "ta"), keys),
-    hi: pick(rows.find((r) => r.locale === "hi"), keys),
-  });
+  const byLocale = <T extends { locale: string }>(rows: T[]) =>
+    Object.fromEntries(TR_LOCALES.map((l) => [l.code, pick(rows.find((r) => r.locale === l.code), keys)])) as Record<TrLocale, Text>;
   if (kind === "products") {
     const rows = await db.product.findMany({ where: id ? { id } : {}, orderBy: { name: "asc" }, include: { translations: true } });
     return rows.map((r) => ({ id: r.id, title: r.name, slug: `/p/${r.slug}`, english: pick(r, keys), tr: byLocale(r.translations) }));

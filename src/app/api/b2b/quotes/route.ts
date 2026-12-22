@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { currentBusiness, nextQuoteNumber, canOrder } from "@/lib/b2b";
-import { notify } from "@/lib/notify";
+import { db } from "@/lib/core/db";
+import { currentBusiness, nextQuoteNumber, canOrder } from "@/lib/b2b/b2b";
+import { notify } from "@/lib/messaging/notify";
 
 const schema = z.object({
-  lines: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(1_000_000) })).min(1).max(200),
+  lines: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(100_000) })).min(1).max(200),
   note: z.string().trim().max(1000).optional(),
 });
 

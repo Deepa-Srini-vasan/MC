@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { cleanCode, tagLink } from "@/lib/utm";
+import { cleanCode, tagLink } from "@/lib/marketing/utm";
 
 /** Builds a tagged store link for an Instagram bio, ad, poster QR code or influencer. Nothing is saved. */
 export function UtmLinkBuilder({ siteUrl }: { siteUrl: string }) {

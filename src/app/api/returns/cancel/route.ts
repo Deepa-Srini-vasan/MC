@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { redirectTo } from "@/lib/http";
-import { notifyReturn } from "@/lib/returns";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { redirectTo } from "@/lib/core/http";
+import { notifyReturn } from "@/lib/orders/returns";
 
 /** Customer withdraws their own request while it is still waiting for review. */
 export async function POST(req: Request) {

@@ -1,7 +1,7 @@
-import { readSession, isStaff } from "@/lib/auth";
-import { isFirstOrderFor } from "@/lib/offers";
-import { getStoreContent, getWelcomePopup, trackingConfig } from "@/lib/storeContent";
-import { popupCouponLive } from "@/lib/welcomePopup";
+import { readSession, isStaff } from "@/lib/auth/auth";
+import { isFirstOrderFor } from "@/lib/marketing/offers";
+import { getStoreContent, getWelcomePopup, trackingConfig } from "@/lib/content/storeContent";
+import { popupCouponLive } from "@/lib/marketing/welcomePopup";
 import { WelcomePopupDialog } from "./WelcomePopupDialog";
 
 /**

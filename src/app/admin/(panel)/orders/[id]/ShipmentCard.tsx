@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { ActionForm } from "../ActionForm";
 import { refreshTracking, cancelShipment } from "../../../shipmentActions";
 import { NdrActions, NDR_STATUS_LABEL, ScanList, dt } from "../../shipments/parts";
-import { PROVIDER_LABEL } from "@/lib/courier/types";
+import { PROVIDER_LABEL } from "@/lib/shipping/courier/types";
 
 /** Courier details, scan timeline and NDR / cancel actions for one order. Self-contained: loads its own data. */
 export async function ShipmentCard({ orderId }: { orderId: string }) {

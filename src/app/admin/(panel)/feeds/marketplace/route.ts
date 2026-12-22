@@ -1,8 +1,8 @@
-import { requireStaff } from "@/lib/auth";
-import { loadFeedProducts } from "@/lib/productFeedData";
-import { getSettings } from "@/lib/settings";
-import { marketplaceRows, amazonPriceQuantity, flipkartStockPrice } from "@/lib/marketplaceExport";
-import { logActivity } from "@/lib/audit";
+import { requireStaff } from "@/lib/auth/auth";
+import { loadFeedProducts } from "@/lib/catalog/productFeedData";
+import { getSettings } from "@/lib/core/settings";
+import { marketplaceRows, amazonPriceQuantity, flipkartStockPrice } from "@/lib/catalog/marketplaceExport";
+import { logActivity } from "@/lib/core/audit";
 
 export const dynamic = "force-dynamic";
 

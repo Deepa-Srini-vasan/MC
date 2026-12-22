@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { defaultConfig, fromIstInput } from "@/lib/homeSections";
-import { LP_LIMITS, landingPath, slugProblem, slugify, uniqueSlug } from "@/lib/landingPageRules";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { defaultConfig, fromIstInput } from "@/lib/content/homeSections";
+import { LP_LIMITS, landingPath, slugProblem, slugify, uniqueSlug } from "@/lib/marketing/landingPageRules";
 
 /** Landing pages (Admin → Content → Landing pages). Their blocks are HomeSection rows saved by homeActions.ts. */
 

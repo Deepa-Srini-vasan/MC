@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { sectionState } from "@/lib/homeSections";
+import { db } from "@/lib/core/db";
+import { sectionState } from "@/lib/content/homeSections";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
 import { SectionList } from "./SectionList";
@@ -17,7 +17,7 @@ export default async function HomePageBuilder({ searchParams }: { searchParams: 
     <div className="grid max-w-4xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Home page builder</h1>
+          <h1 className="page-title">Home page builder</h1>
           <p className="mt-1 text-sm text-ink-soft">
             Everything below the big princess picture at the top of the home page. Reorder, switch on and off, or schedule sections; changes show as soon as you save.
           </p>

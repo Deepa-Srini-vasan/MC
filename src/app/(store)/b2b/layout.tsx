@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { currentBusiness, TIERS } from "@/lib/b2b";
+import { currentBusiness, TIERS } from "@/lib/b2b/b2b";
 import { B2BNav } from "./B2BNav";
 import { getT } from "@/i18n/server";
 

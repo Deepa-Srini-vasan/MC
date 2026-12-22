@@ -14,11 +14,8 @@ export default async function OfflinePage() {
   return (
     <div className="wrap grid place-items-center py-16 sm:py-24">
       <div className="storybook-card grid max-w-lg justify-items-center gap-4 px-6 py-10 text-center sm:px-12">
-        <svg viewBox="0 0 120 90" className="h-28 w-36" aria-hidden>
-          <path d="M20 70c-12 0-16-16-4-20-2-14 16-20 24-10 6-16 30-14 32 2 14-2 20 16 8 22z" fill="#e4f3ff" stroke="#3a2717" strokeWidth="3" strokeLinejoin="round" />
-          <path d="M44 52c4-3 9-3 13 0M50 44v.1M64 44v.1" stroke="#3a2717" strokeWidth="3" strokeLinecap="round" />
-          <path d="M40 78l-4 8M58 78l-4 8M76 78l-4 8" stroke="#7cc4ff" strokeWidth="3" strokeLinecap="round" />
-        </svg>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/world/princess-dreaming.webp" alt="" width={1000} height={682} className="h-auto w-full max-w-[320px]" />
         <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.22em] text-grain-700">
           <Sparkle className="h-3 w-3" color="#d4931a" /> {t("header.offline.eyebrow")} <Sparkle className="h-3 w-3" color="#d4931a" />
         </span>

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { reportError } from "@/lib/monitor";
-import { checkLowStock } from "@/lib/stockAlerts";
-import { notifyBackInStock } from "@/lib/backInStock";
+import { reportError } from "@/lib/core/monitor";
+import { checkLowStock } from "@/lib/inventory/stockAlerts";
+import { notifyBackInStock } from "@/lib/catalog/backInStock";
 
 /**
  * Scheduled job: WhatsApp/email staff about low stock and batches close to expiry.

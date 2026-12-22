@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { siteUrl } from "@/lib/site";
-import { tagLink } from "@/lib/utm";
-import { couponIsLive } from "@/lib/welcomePopup";
-import { PARTNER_CODE_COOKIE, PARTNER_CODE_MAX_AGE } from "@/lib/cookieList";
-import { AFFILIATE_CODE_RE, cleanCode } from "@/lib/affiliateRules";
+import { db } from "@/lib/core/db";
+import { siteUrl } from "@/lib/core/site";
+import { tagLink } from "@/lib/marketing/utm";
+import { couponIsLive } from "@/lib/marketing/welcomePopup";
+import { PARTNER_CODE_COOKIE, PARTNER_CODE_MAX_AGE } from "@/lib/core/cookieList";
+import { AFFILIATE_CODE_RE, cleanCode } from "@/lib/marketing/affiliateRules";
 
 /**
  * A partner's share link: /r/PRIYA10 → the home page, with the code remembered for checkout (mc_code,

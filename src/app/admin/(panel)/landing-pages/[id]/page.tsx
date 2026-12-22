@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { sectionState, toIstInput } from "@/lib/homeSections";
-import { LP_LIMITS, PAGE_STATE, landingPath } from "@/lib/landingPageRules";
-import { siteUrl } from "@/lib/site";
+import { db } from "@/lib/core/db";
+import { sectionState, toIstInput } from "@/lib/content/homeSections";
+import { LP_LIMITS, PAGE_STATE, landingPath } from "@/lib/marketing/landingPageRules";
+import { siteUrl } from "@/lib/core/site";
 import { pageGuard } from "../../guard";
 import { ActionForm } from "../../products/ActionForm";
 import { Icon } from "../../icons";
@@ -28,7 +28,7 @@ export default async function EditLandingPage({ params, searchParams }: { params
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href="/admin/landing-pages" className="text-sm text-leaf-700 underline">← Landing pages</Link>
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">{page.title} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
+          <h1 className="flex flex-wrap items-center gap-2 page-title">{page.title} <span className={`pill text-sm ${st.cls}`}>{st.label}</span></h1>
           <p className="text-sm text-ink-soft break-all">{url}</p>
         </div>
         <div className="flex flex-wrap gap-2">

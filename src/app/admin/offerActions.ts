@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { OFFER_TYPES, APPLIES_TO, describeOffer, type OfferType } from "@/lib/offerText";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { OFFER_TYPES, APPLIES_TO, describeOffer, type OfferType } from "@/lib/marketing/offerText";
 
 /** Result shape shown inline by ActionForm. */
 type Result = { error?: string; ok?: boolean; message?: string; at?: number } | undefined;
@@ -39,6 +39,8 @@ function parseDate(v: string, suffix: string, label: string) {
   return d;
 }
 
+const appliesToRaw = (fd: FormData) => String(fd.get("appliesTo") ?? "").trim() || "ALL";
+
 function revalidateAll(id?: string) {
   revalidatePath("/admin/offers");
   if (id) revalidatePath(`/admin/offers/${id}`);
@@ -70,6 +72,9 @@ async function readOffer(fd: FormData, usedCount = 0) {
   } else if (type === "CART_FLAT") {
     value = rupeesToPaise(str(fd, "value"));
     if (!(value > 0)) throw new UserError("Enter the rupee amount off (more than ₹0)");
+  } else if (type === "BUNDLE_PRICE") {
+    value = rupeesToPaise(str(fd, "value"));
+    if (!(value > 0)) throw new UserError("Enter the price for the set (more than ₹0)");
   }
   const minCartPaise = str(fd, "minCart") ? rupeesToPaise(str(fd, "minCart")) : 0;
   if (!Number.isFinite(minCartPaise) || minCartPaise < 0) throw new UserError("Minimum cart value must be ₹0 or more");
@@ -77,6 +82,11 @@ async function readOffer(fd: FormData, usedCount = 0) {
   if (type === "FREE_GIFT" && minCartPaise <= 0) throw new UserError("Set a minimum cart value for a free gift");
 
   let buyQty = 0, getQty = 0;
+  if (type === "BUNDLE_PRICE") {
+    buyQty = Number(str(fd, "buyQty"));
+    if (!Number.isInteger(buyQty) || buyQty < 2 || buyQty > 20) throw new UserError("Units in the set must be a whole number from 2 to 20");
+    if (appliesToRaw(fd) === "ALL") throw new UserError("Choose the categories, products or pack sizes in the deal (a fixed-price set needs a range)");
+  }
   if (type === "BUY_X_GET_Y") {
     buyQty = Number(str(fd, "buyQty"));
     getQty = Number(str(fd, "getQty"));
@@ -177,7 +187,7 @@ export async function duplicateOffer(_prev: Result, fd: FormData): Promise<Resul
     const id = str(fd, "id");
     const o = await db.offer.findUnique({ where: { id } });
     if (!o) return { error: "This offer no longer exists" };
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     
     const { id: _id, createdAt: _c, updatedAt: _u, usedCount: _n, ...rest } = o;
     const copy = await db.offer.create({ data: { ...rest, name: `Copy of ${o.name}`.slice(0, 80), isActive: false, usedCount: 0 } });
     await logActivity(u.phone, "coupons", "duplicated offer", { target: copy.name, targetId: copy.id, detail: `from ${o.name}` });

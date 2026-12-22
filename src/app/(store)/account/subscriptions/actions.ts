@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { FREQUENCIES } from "@/lib/subscriptions";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { FREQUENCIES } from "@/lib/orders/subscriptions";
 import { getT } from "@/i18n/server";
 
 const DAY = 86400000;
@@ -31,9 +31,15 @@ export async function manageSubscription(fd: FormData) {
       await db.subscription.update({ where: { id: sub.id }, data: { status: "PAUSED", pausedUntil: until, nextRunAt: sub.nextRunAt < until ? until : sub.nextRunAt } });
       break;
     }
-    case "resume":
-      await db.subscription.update({ where: { id: sub.id }, data: { status: "ACTIVE", pausedUntil: null, nextRunAt: sub.nextRunAt < new Date() ? new Date(Date.now() + DAY) : sub.nextRunAt } });
+    case "resume": {
+      // Only a paused subscription resumes (a "Payment needed" one stays that way until it is paid).
+      if (sub.status !== "PAUSED") break;
+      // Resumed before the pause ended: the next box comes tomorrow, not at the old pause end date.
+      const pushedByPause = !!sub.pausedUntil && +sub.nextRunAt === +sub.pausedUntil;
+      const soon = new Date(Date.now() + DAY);
+      await db.subscription.update({ where: { id: sub.id }, data: { status: "ACTIVE", pausedUntil: null, nextRunAt: sub.nextRunAt < new Date() || pushedByPause ? soon : sub.nextRunAt } });
       break;
+    }
     case "frequency": {
       const days = Number(fd.get("frequencyDays"));
       if (!FREQUENCIES.some((f) => f.days === days)) throw new Error((await getT())("account.errors.frequency"));

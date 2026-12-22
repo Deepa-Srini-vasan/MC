@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { fmtDay, todayIst } from "@/lib/purchasing";
-import { OPEN_RUN_STATUSES, RUN_PILL, RUN_STATUS_LABEL, loadPlan, type PlanLine } from "@/lib/production";
+import { db } from "@/lib/core/db";
+import { fmtDay, todayIst } from "@/lib/inventory/purchasing";
+import { OPEN_RUN_STATUSES, RUN_PILL, RUN_STATUS_LABEL, loadPlan, type PlanLine } from "@/lib/inventory/production";
 import { createProductionRun } from "../../productionActions";
 import { ActionForm } from "../suppliers/ActionForm";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
+import { deleteProductionRun } from "../../deleteActions";
+import { RowActions } from "../RowActions";
 
 export const metadata = { title: "Production planning" };
 
@@ -41,7 +43,7 @@ export default async function ProductionPlanning({ searchParams }: { searchParam
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Production planning</h1>
+          <h1 className="page-title">Production planning</h1>
           <p className="max-w-3xl text-sm text-ink-soft">
             How long each pack&rsquo;s stock will last at its recent sales, and how many to make next. Stock that would expire before it sells is left out.
             Based on the last {settings.salesDays} days of sales, {settings.leadDays} day{settings.leadDays === 1 ? "" : "s"} to make a batch, and aiming for {settings.coverDays} days of stock
@@ -129,7 +131,7 @@ export default async function ProductionPlanning({ searchParams }: { searchParam
           <table className="w-full min-w-[640px] text-sm">
             <caption className="sr-only">Open and recent production runs</caption>
             <thead className="border-b border-line text-left text-xs uppercase">
-              <tr><th scope="col" className="px-4 py-3">Run</th><th scope="col">Status</th><th scope="col">Production date</th><th scope="col" className="text-right">Packs</th><th scope="col" className="px-4 text-right">Made</th></tr>
+              <tr><th scope="col" className="px-4 py-3">Run</th><th scope="col">Status</th><th scope="col">Production date</th><th scope="col" className="text-right">Packs</th><th scope="col" className="px-4 text-right">Made</th><th scope="col" className="row-actions px-4">Actions</th></tr>
             </thead>
             <tbody className="divide-y divide-line">
               {runs.map((r) => {
@@ -145,10 +147,11 @@ export default async function ProductionPlanning({ searchParams }: { searchParam
                     <td>{fmtDay(r.plannedFor)}</td>
                     <td className="tnum text-right">{r.items.length}</td>
                     <td className="tnum px-4 text-right">{made.toLocaleString("en-IN")} / {planned.toLocaleString("en-IN")}</td>
+                    <td className="row-actions px-4"><RowActions label={`run ${r.number}`} view={`/admin/production/${r.id}`} del={made === 0 && (r.status === "PLANNED" || r.status === "CANCELLED") ? { action: deleteProductionRun, id: r.id, confirm: `Delete production run ${r.number}? This can't be undone.` } : undefined} /></td>
                   </tr>
                 );
               })}
-              {runs.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-ink-soft">No production runs yet. Plan one from the table above.</td></tr>}
+              {runs.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-ink-soft">No production runs yet. Plan one from the table above.</td></tr>}
             </tbody>
           </table>
         </div>

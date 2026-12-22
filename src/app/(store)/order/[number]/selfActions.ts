@@ -2,10 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { readSession, normalisePhone } from "@/lib/auth";
-import { limitKey } from "@/lib/rateLimit";
-import { customerCancelOrder, customerChangeAddress, type ShipAddress } from "@/lib/orderSelfService";
+import { db } from "@/lib/core/db";
+import { readSession, normalisePhone } from "@/lib/auth/auth";
+import { limitKey } from "@/lib/core/rateLimit";
+import { customerCancelOrder, customerChangeAddress, type ShipAddress } from "@/lib/orders/orderSelfService";
 import { getT } from "@/i18n/server";
 import { addressSchema } from "../../account/addressSchema";
 
@@ -49,7 +49,7 @@ export async function cancelMyOrder(_prev: Result, fd: FormData): Promise<Result
 
 /**
  * Customer changes the delivery address: a saved address (addressId) or a new one typed in, checked
- * like the address book. Same state, serviceable pincode, same delivery charge (src/lib/orderSelfService.ts).
+ * like the address book. Same state, serviceable pincode, same delivery charge (src/lib/orders/orderSelfService.ts).
  */
 export async function changeMyOrderAddress(_prev: Result, fd: FormData): Promise<Result> {
   const g = await gate();

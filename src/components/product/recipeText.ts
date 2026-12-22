@@ -1,6 +1,6 @@
 import type { TFn } from "@/i18n/core";
 import type { TKey } from "@/i18n/types";
-import { KIND_LABEL, tagLabel } from "@/lib/articles";
+import { KIND_LABEL, tagLabel } from "@/lib/content/articles";
 
 type T = TFn<TKey>;
 

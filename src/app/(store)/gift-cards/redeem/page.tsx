@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { currentUser } from "@/lib/auth";
-import { rupees } from "@/lib/money";
-import { walletBalance } from "@/lib/wallet";
+import { currentUser } from "@/lib/auth/auth";
+import { rupees } from "@/lib/core/money";
+import { walletBalance } from "@/lib/payments/wallet";
 import { RedeemBox } from "../RedeemBox";
 import { getT } from "@/i18n/server";
 

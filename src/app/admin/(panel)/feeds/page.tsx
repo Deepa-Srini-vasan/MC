@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { pageGuard } from "../guard";
-import { googleFeed } from "@/lib/productFeedData";
-import { getSettings } from "@/lib/settings";
-import { siteUrl } from "@/lib/site";
-import { rupees } from "@/lib/money";
+import { googleFeed } from "@/lib/catalog/productFeedData";
+import { getSettings } from "@/lib/core/settings";
+import { siteUrl } from "@/lib/core/site";
+import { rupees } from "@/lib/core/money";
 
 export const metadata = { title: "Shopping feed" };
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ export default async function FeedsPage() {
   return (
     <div className="grid max-w-4xl gap-5">
       <div>
-        <h1 className="text-2xl font-bold">Shopping feed</h1>
+        <h1 className="page-title">Shopping feed</h1>
         <p className="text-sm text-ink-soft">
           Your products as a file Google Merchant Center (Shopping ads and free listings) and Meta (Facebook and Instagram shops) can read.
           It updates by itself: prices, sale prices and stock come from the store each time Google fetches it.

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { canSend } from "@/lib/campaigns";
-import { MESSAGE_TEMPLATES, WHATSAPP_TRANSLATIONS } from "@/lib/messageTemplates";
-import { applyOverride, canSwitchOff, fillWording, PARAM_EXAMPLE, PARAM_LABEL } from "@/lib/messageTemplateRules";
-import { allOverrides } from "@/lib/messageOverrides";
-import { messagingMode } from "@/lib/notify";
+import { db } from "@/lib/core/db";
+import { canSend } from "@/lib/marketing/campaigns";
+import { MESSAGE_TEMPLATES, WHATSAPP_TRANSLATIONS } from "@/lib/messaging/messageTemplates";
+import { applyOverride, canSwitchOff, fillWording, PARAM_EXAMPLE, PARAM_LABEL } from "@/lib/messaging/messageTemplateRules";
+import { allOverrides } from "@/lib/messaging/messageOverrides";
+import { messagingMode } from "@/lib/messaging/notify";
 import { resetMessageTemplate, saveMessageTemplate, sendTestMessage } from "../../../messageTemplateActions";
 import { pageGuard } from "../../guard";
 import { ActionForm } from "../../suppliers/ActionForm";
@@ -40,7 +40,7 @@ export default async function MessageTemplatePage({ params }: { params: Promise<
     <div className="grid max-w-4xl gap-5">
       <div>
         <Link href="/admin/messages" className="text-sm text-ink-soft hover:underline">← Message templates</Link>
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
+        <h1 className="flex flex-wrap items-center gap-2 page-title">
           <span className="font-mono text-xl">{key}</span>
           {ov?.isOff ? <span className="pill bg-line text-sm text-ink-soft">Off</span> : <span className="pill bg-leaf-100 text-sm text-leaf-800">On</span>}
           {base.category === "MARKETING" && <span className="pill bg-grain-100 text-sm text-grain-700">Offers</span>}

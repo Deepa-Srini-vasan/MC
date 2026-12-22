@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { visibleProductWhere, stockOf, ratingOf } from "@/lib/catalog";
-import { socialProof, proofFor } from "@/lib/socialProof";
-import { limitRequest } from "@/lib/rateLimit";
-import { localizeProduct } from "@/lib/translate";
+import { db } from "@/lib/core/db";
+import { visibleProductWhere, stockOf, ratingOf } from "@/lib/catalog/catalog";
+import { socialProof, proofFor } from "@/lib/catalog/socialProof";
+import { limitRequest } from "@/lib/core/rateLimit";
+import { localizeProduct } from "@/lib/core/translate";
 
 /** Small, browser-safe product data for the "Quick view" dialog. Visible products only; no costs or batch details. */
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {

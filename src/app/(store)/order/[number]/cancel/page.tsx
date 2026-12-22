@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { rupees } from "@/lib/money";
-import { CANCEL_REASONS, cancelBlock, refundOnCancel } from "@/lib/orderSelfServiceRules";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { rupees } from "@/lib/core/money";
+import { CANCEL_REASONS, cancelBlock, refundOnCancel } from "@/lib/orders/orderSelfServiceRules";
 import { getT } from "@/i18n/server";
 import { CancelForm } from "./CancelForm";
 import { ContactLine } from "../ContactLine";

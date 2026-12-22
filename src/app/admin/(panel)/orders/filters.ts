@@ -1,8 +1,8 @@
 import type { Prisma } from "@prisma/client";
-import { ci } from "@/lib/db";
-import { istStart } from "@/lib/reports";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
-import { PRIORITY_ORDER } from "@/lib/orderTags";
+import { ci } from "@/lib/core/db";
+import { istStart } from "@/lib/finance/reports";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
+import { PRIORITY_ORDER } from "@/lib/orders/orderTags";
 
 /** Shared by the orders list and its CSV export so both always show the same orders. */
 
