@@ -1,10 +1,10 @@
-import { BANNER_COLORS, CONTENT_DEFAULTS, getGrievanceOfficer, getStoreContent, getStoreLegal, getWelcomePopup, legalKey } from "@/lib/storeContent";
+import { BANNER_COLORS, CONTENT_DEFAULTS, getGrievanceOfficer, getStoreContent, getStoreLegal, getWelcomePopup, legalKey } from "@/lib/content/storeContent";
 import { GrievanceForm } from "./GrievanceForm";
 import { OrderAlertsForm } from "./OrderAlertsForm";
-import { getOrderAlertSettings } from "@/lib/orderAlerts";
+import { getOrderAlertSettings } from "@/lib/orders/orderAlerts";
 import { LegalForm } from "./LegalForm";
-import { db } from "@/lib/db";
-import { couponIsLive } from "@/lib/welcomePopup";
+import { db } from "@/lib/core/db";
+import { couponIsLive } from "@/lib/marketing/welcomePopup";
 import { WelcomePopupForm } from "./WelcomePopupForm";
 import { pageGuard } from "../guard";
 import { ContentForm } from "./ContentForm";

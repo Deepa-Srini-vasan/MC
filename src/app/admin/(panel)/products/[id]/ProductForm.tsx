@@ -4,7 +4,7 @@ import { useServerForm } from "@/components/useServerForm";
 import { useState } from "react";
 import type { Product } from "@prisma/client";
 import { saveProduct } from "../../../actions";
-import { toIstInput } from "@/lib/ist";
+import { toIstInput } from "@/lib/core/ist";
 
 const DEFAULT_NUTRITION = ["Energy", "Protein", "Carbohydrate", "of which sugars", "Dietary fibre", "Total fat", "Sodium"].map((label) => ({ label, value: "" }));
 

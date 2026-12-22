@@ -7,8 +7,8 @@ import { createPortal } from "react-dom";
 import { useCart } from "./cart";
 import { useT } from "@/i18n/client";
 import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
-import { categoryIcon, UI_ICONS } from "@/lib/categoryIcons";
-import { BUILD_A_BOX } from "@/lib/features";
+import { categoryIcon, UI_ICONS } from "@/lib/catalog/categoryIcons";
+import { BUILD_A_BOX } from "@/lib/core/features";
 
 const ICON = "relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition-colors hover:bg-leaf-50 hover:text-leaf-800";
 

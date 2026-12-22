@@ -1,5 +1,5 @@
-import { apiAuth, apiJson } from "@/lib/apiKeys";
-import { apiProducts } from "@/lib/apiV1";
+import { apiAuth, apiJson } from "@/lib/auth/apiKeys";
+import { apiProducts } from "@/lib/auth/apiV1";
 
 export const dynamic = "force-dynamic";
 

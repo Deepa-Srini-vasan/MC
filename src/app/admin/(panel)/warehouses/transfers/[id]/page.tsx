@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { isTransferStatus, TRANSFER_STATUS } from "@/lib/warehouseRules";
+import { db } from "@/lib/core/db";
+import { isTransferStatus, TRANSFER_STATUS } from "@/lib/inventory/warehouseRules";
 import { cancelTransfer, dispatchTransfer, receiveTransfer } from "../../../../warehouseActions";
 import { pageGuard } from "../../../guard";
 import { ActionForm } from "../../../suppliers/ActionForm";

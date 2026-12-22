@@ -2,14 +2,14 @@
 
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { createSession, currentUser, readSession } from "@/lib/auth";
-import { hashOtp } from "@/lib/otp";
-import { notify } from "@/lib/notify";
-import { limitKey, limitKeyShared } from "@/lib/rateLimit";
-import { walletBalance } from "@/lib/wallet";
-import { cancelDeletion, createDataRequest, notifyRequester, scheduleDeletion, setMarketingConsent } from "@/lib/privacy";
-import { isSessionFresh, type DeletionBlock } from "@/lib/privacyRules";
+import { db } from "@/lib/core/db";
+import { createSession, currentUser, readSession } from "@/lib/auth/auth";
+import { hashOtp } from "@/lib/auth/otp";
+import { notify } from "@/lib/messaging/notify";
+import { limitKey, limitKeyShared } from "@/lib/core/rateLimit";
+import { walletBalance } from "@/lib/payments/wallet";
+import { cancelDeletion, createDataRequest, notifyRequester, scheduleDeletion, setMarketingConsent } from "@/lib/core/privacy";
+import { isSessionFresh, type DeletionBlock } from "@/lib/core/privacyRules";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { rupees } from "@/lib/money";
-import { RESOLUTION_LABEL, RETURN_REASON_LABEL, RETURN_STATUS_LABEL, RETURN_TYPE_LABEL, pointsFor } from "@/lib/returns";
+import { rupees } from "@/lib/core/money";
+import { RESOLUTION_LABEL, RETURN_REASON_LABEL, RETURN_STATUS_LABEL, RETURN_TYPE_LABEL, pointsFor } from "@/lib/orders/returns";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 

@@ -1,6 +1,6 @@
 /**
  * One-off: turns every uploaded JPG / PNG photo into WebP and updates the database to match.
- * New uploads are already saved as WebP (src/lib/uploads.ts); this converts the older ones.
+ * New uploads are already saved as WebP (src/lib/content/uploads.ts); this converts the older ones.
  *
  *   npx tsx scripts/database/convert-uploads-to-webp.ts            # show what would change
  *   npx tsx scripts/database/convert-uploads-to-webp.ts --apply    # convert and update
@@ -12,9 +12,9 @@
  * Take a database backup first (npm run backup:db).
  */
 import { Prisma } from "@prisma/client";
-import { db } from "../../src/lib/db";
-import { storage } from "../../src/lib/storage";
-import { toWebp } from "../../src/lib/uploads";
+import { db } from "../../src/lib/core/db";
+import { storage } from "../../src/lib/core/storage";
+import { toWebp } from "../../src/lib/content/uploads";
 
 const apply = process.argv.includes("--apply");
 const NAME = /\b([a-f0-9]{32})\.(png|jpg)\b/g;

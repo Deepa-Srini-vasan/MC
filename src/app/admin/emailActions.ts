@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { notify } from "@/lib/notify";
-import { siteUrl } from "@/lib/site";
-import { canSend } from "@/lib/campaigns";
-import { EMAIL_DEFS, EMAIL_LIMITS, isEmailKey, renderEmail, sampleVars, unknownVars, type EmailContent } from "@/lib/emailTemplates";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { notify } from "@/lib/messaging/notify";
+import { siteUrl } from "@/lib/core/site";
+import { canSend } from "@/lib/marketing/campaigns";
+import { EMAIL_DEFS, EMAIL_LIMITS, isEmailKey, renderEmail, sampleVars, unknownVars, type EmailContent } from "@/lib/messaging/emailTemplates";
 
 export type EmailResult = { error?: string; message?: string; ok?: boolean; at?: number } | undefined;
 

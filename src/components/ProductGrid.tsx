@@ -2,16 +2,16 @@ import Link from "next/link";
 import { ProductCard } from "./ProductCard";
 import { FilterSheet } from "./filters/FilterSheet";
 import { SortSelect } from "./filters/SortSelect";
-import { AGE_TAGS, PACK_BANDS, PRICE_BANDS, SORTS, TAG_LABELS, isAgeTag, parseTags, type CardProduct } from "@/lib/catalog";
+import { AGE_TAGS, PACK_BANDS, PRICE_BANDS, SORTS, TAG_LABELS, isAgeTag, parseTags, type CardProduct } from "@/lib/catalog/catalog";
 import { getT } from "@/i18n/server";
 import { milletLabel, packLabel, priceLabel, sortLabel, tagLabel } from "./catalogLabels";
-import { FILTER_PREFIX, FILTER_VALUE_RE, attrFiltersFrom, filterParam } from "@/lib/attributeRules";
-import type { AttributeFacet } from "@/lib/attributes";
-import { TAG_ICONS } from "@/lib/categoryIcons";
+import { FILTER_PREFIX, FILTER_VALUE_RE, attrFiltersFrom, filterParam } from "@/lib/catalog/attributeRules";
+import type { AttributeFacet } from "@/lib/catalog/attributes";
+import { TAG_ICONS } from "@/lib/catalog/categoryIcons";
 
 /** Query params the listing understands. */
 export const FILTER_KEYS = ["millet", "tag", "price", "pack", "rating", "stock", "combo", "offer", "sort"] as const;
-/** Also custom attribute filters: f_<attribute key>=<choice code> (src/lib/attributes.ts). */
+/** Also custom attribute filters: f_<attribute key>=<choice code> (src/lib/catalog/attributes.ts). */
 export type GridParams = Partial<Record<(typeof FILTER_KEYS)[number] | "q" | `${typeof FILTER_PREFIX}${string}`, string>>;
 
 /** Picks the listing's params out of searchParams (drops unknown keys and arrays). */

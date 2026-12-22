@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useServerForm } from "@/components/useServerForm";
-import { OFFER_TYPES, OFFER_TYPE_LABEL, describeOffer, type OfferType } from "@/lib/offerText";
+import { OFFER_TYPES, OFFER_TYPE_LABEL, describeOffer, type OfferType } from "@/lib/marketing/offerText";
 import { saveOffer } from "../../offerActions";
 import type { OfferFormOptions } from "./data";
 

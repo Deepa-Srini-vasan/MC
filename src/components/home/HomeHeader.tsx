@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { localizeCategories } from "@/lib/translate";
-import { readSession } from "@/lib/auth";
+import { db } from "@/lib/core/db";
+import { localizeCategories } from "@/lib/core/translate";
+import { readSession } from "@/lib/auth/auth";
 import { CartButton, MobileMenu } from "@/components/HeaderClient";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { HeaderShell } from "./HeaderShell";
@@ -10,7 +10,7 @@ import { WishlistLink } from "@/components/wishlist/WishlistLink";
 import { LanguageSuggest } from "@/components/i18n/LanguageSuggest";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { getT } from "@/i18n/server";
-import { BUILD_A_BOX } from "@/lib/features";
+import { BUILD_A_BOX } from "@/lib/core/features";
 
 // Header that floats see-through over the full-screen hero art, then turns solid below it.
 export async function HomeHeader() {

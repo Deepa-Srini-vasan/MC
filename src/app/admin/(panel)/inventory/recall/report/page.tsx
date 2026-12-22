@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
 import { PrintButton } from "@/app/admin/print/PrintButton";
 import { pageGuard } from "../../../guard";
 import { recallImpact } from "../recallCore";

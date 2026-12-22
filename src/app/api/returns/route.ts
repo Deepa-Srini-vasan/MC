@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { currentUser } from "@/lib/auth";
-import { saveImage, deleteImage } from "@/lib/uploads";
-import { createReturnRequest, ReturnError, MAX_PHOTOS, MAX_PHOTO_BYTES, RETURN_REASONS, RETURN_TYPES } from "@/lib/returns";
-import { limitRequest } from "@/lib/rateLimit";
+import { currentUser } from "@/lib/auth/auth";
+import { saveImage, deleteImage } from "@/lib/content/uploads";
+import { createReturnRequest, ReturnError, MAX_PHOTOS, MAX_PHOTO_BYTES, RETURN_REASONS, RETURN_TYPES } from "@/lib/orders/returns";
+import { limitRequest } from "@/lib/core/rateLimit";
 
 const schema = z.object({
   orderNumber: z.string().trim().min(1).max(40),

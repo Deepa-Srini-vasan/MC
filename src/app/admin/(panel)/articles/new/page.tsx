@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { pickerAssets } from "@/lib/media";
+import { pickerAssets } from "@/lib/content/media";
 import { pageGuard } from "../../guard";
 import { ArticleForm } from "../ArticleForm";
 import { linkableProducts } from "../data";

@@ -1,7 +1,7 @@
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { buildReport, isReportKind, periodFrom, tableSheet } from "@/lib/booksReports";
-import { xlsx, xlsxResponse } from "@/lib/xlsxWrite";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { buildReport, isReportKind, periodFrom, tableSheet } from "@/lib/finance/booksReports";
+import { xlsx, xlsxResponse } from "@/lib/core/xlsxWrite";
 
 export const dynamic = "force-dynamic";
 

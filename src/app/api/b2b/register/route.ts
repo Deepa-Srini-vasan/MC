@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { validateGstin } from "@/lib/gstin";
-import { gstStatusLabel, lookupGstin } from "@/lib/gstinLookup";
-import { isTier } from "@/lib/b2b";
-import { notify } from "@/lib/notify";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { validateGstin } from "@/lib/finance/gstin";
+import { gstStatusLabel, lookupGstin } from "@/lib/finance/gstinLookup";
+import { isTier } from "@/lib/b2b/b2b";
+import { notify } from "@/lib/messaging/notify";
 
 const schema = z.object({
   businessName: z.string().trim().min(2, "Enter your business name").max(120),

@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { bundleStats, describeBox, eligiblePacks } from "@/lib/bundles";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { bundleStats, describeBox, eligiblePacks } from "@/lib/catalog/bundles";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { Icon } from "../icons";
 import { toggleBundle, deleteBundle } from "../../bundleActions";
 import { bundleStatus, nice } from "./data";
-import { BUILD_A_BOX } from "@/lib/features";
+import { BUILD_A_BOX } from "@/lib/core/features";
 
 export const metadata = { title: "Build-a-box" };
 
@@ -29,7 +29,7 @@ export default async function Bundles({ searchParams }: { searchParams: Promise<
       </div>
       {!BUILD_A_BOX && (
         <p className="rounded-xl bg-grain-50 px-4 py-3 text-sm text-grain-700">
-          Build a box is <b>switched off on the store</b>: customers don&apos;t see it in the menu and the box pages are hidden. Your boxes are kept here; ask your developer to switch the feature back on (BUILD_A_BOX in src/lib/features.ts).
+          Build a box is <b>switched off on the store</b>: customers don&apos;t see it in the menu and the box pages are hidden. Your boxes are kept here; ask your developer to switch the feature back on (BUILD_A_BOX in src/lib/core/features.ts).
         </p>
       )}
       {deleted && <p role="status" className="text-sm text-leaf-700">Box deleted.</p>}

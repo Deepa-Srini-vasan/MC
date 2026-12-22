@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { currentUser, normalisePhone } from "@/lib/auth";
-import { subscribeStockAlert, unsubscribeStockAlert } from "@/lib/backInStock";
-import { limitRequest } from "@/lib/rateLimit";
+import { db } from "@/lib/core/db";
+import { currentUser, normalisePhone } from "@/lib/auth/auth";
+import { subscribeStockAlert, unsubscribeStockAlert } from "@/lib/catalog/backInStock";
+import { limitRequest } from "@/lib/core/rateLimit";
 
 /**
  * Back-in-stock alerts.

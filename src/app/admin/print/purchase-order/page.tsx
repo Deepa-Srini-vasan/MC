@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { getStoreContent } from "@/lib/storeContent";
-import { PO_STATUS_LABEL, fmtDay, isIntraStateSupplier, lineAmounts, rupeesInWords, splitGst } from "@/lib/purchasing";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { getStoreContent } from "@/lib/content/storeContent";
+import { PO_STATUS_LABEL, fmtDay, isIntraStateSupplier, lineAmounts, rupeesInWords, splitGst } from "@/lib/inventory/purchasing";
 import { pageGuard } from "../../(panel)/guard";
 import { PrintButton } from "../PrintButton";
-import { getStoreLegal } from "@/lib/storeContent";
+import { getStoreLegal } from "@/lib/content/storeContent";
 
 export const metadata = { title: "Purchase order" };
 

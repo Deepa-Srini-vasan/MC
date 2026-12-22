@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { bundleStats, splitIds } from "@/lib/bundles";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { bundleStats, splitIds } from "@/lib/catalog/bundles";
 import { pageGuard } from "../../guard";
 import { ActionForm } from "../../products/ActionForm";
 import { BundleForm, type BundleFormValues } from "../BundleForm";

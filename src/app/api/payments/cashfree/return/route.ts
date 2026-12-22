@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { confirmCashfreeOrder } from "@/lib/cashfree";
-import { siteUrl } from "@/lib/site";
+import { confirmCashfreeOrder } from "@/lib/payments/cashfree";
+import { siteUrl } from "@/lib/core/site";
 
 /**
  * Where Cashfree sends the customer back after paying (or giving up). Checks the payment with Cashfree

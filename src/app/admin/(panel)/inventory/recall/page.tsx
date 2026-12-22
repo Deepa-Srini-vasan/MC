@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { db, ci } from "@/lib/db";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
+import { db, ci } from "@/lib/core/db";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
 import { pageGuard } from "../../guard";
 import { InvForm } from "../InvForm";
 import { recallBatch, sendRecallNotice, liftRecall } from "../../../inventoryActions";

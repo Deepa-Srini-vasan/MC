@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getGrievanceOfficer, getStoreContent, getStoreLegal, hasGrievanceOfficer, telHref, waHref, trackingConfig } from "@/lib/storeContent";
+import { getGrievanceOfficer, getStoreContent, getStoreLegal, hasGrievanceOfficer, telHref, waHref, trackingConfig } from "@/lib/content/storeContent";
 import { CookieSettingsLink } from "./analytics/Analytics";
 import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
 import { getT } from "@/i18n/server";
 import { NewsletterForm } from "./NewsletterForm";
-import { db } from "@/lib/db";
-import { liveCategoryWhere } from "@/lib/catalog";
-import { BUILD_A_BOX } from "@/lib/features";
+import { db } from "@/lib/core/db";
+import { liveCategoryWhere } from "@/lib/catalog/catalog";
+import { BUILD_A_BOX } from "@/lib/core/features";
 
 const PROMISES = [
   { key: "millets", icon: "/brand/icons/badge-millet.webp" },

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { rupees } from "@/lib/money";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
+import { rupees } from "@/lib/core/money";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
-import { AccountIcon, orderIconName } from "@/lib/accountIcons";
+import { AccountIcon, orderIconName } from "@/lib/content/accountIcons";
 import { ReorderButton } from "../order/[number]/ReorderButton";
 
 export type OrderCardData = {

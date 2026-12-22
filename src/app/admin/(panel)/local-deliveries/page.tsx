@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { ROLE_ACCESS } from "@/lib/auth";
-import { rupees } from "@/lib/money";
-import { getSettings } from "@/lib/settings";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
+import { db } from "@/lib/core/db";
+import { ROLE_ACCESS } from "@/lib/auth/auth";
+import { rupees } from "@/lib/core/money";
+import { getSettings } from "@/lib/core/settings";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
 import { pageGuard } from "../guard";
 import { LdForm } from "./LdForm";
 import { assignRiderAction, outForDeliveryAction, rescheduleAction, shareOutRidersAction } from "../../localDeliveryActions";
-import { allSlotDays, codToCollect, orderSlotLabel, riders } from "@/lib/localDelivery";
-import { addDays, dayLabel, isYmd, istParts, timeRange } from "@/lib/localSlots";
+import { allSlotDays, codToCollect, orderSlotLabel, riders } from "@/lib/shipping/localDelivery";
+import { addDays, dayLabel, isYmd, istParts, timeRange } from "@/lib/shipping/localSlots";
 
 export const metadata = { title: "Local deliveries" };
 

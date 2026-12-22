@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { FREQUENCIES } from "@/lib/subscriptions";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { FREQUENCIES } from "@/lib/orders/subscriptions";
 import { getT } from "@/i18n/server";
 
 const DAY = 86400000;

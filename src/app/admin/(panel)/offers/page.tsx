@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { describeOffer, OFFER_TYPE_LABEL, type OfferType } from "@/lib/offerText";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { describeOffer, OFFER_TYPE_LABEL, type OfferType } from "@/lib/marketing/offerText";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { toggleOffer, duplicateOffer, deleteOffer } from "../../offerActions";

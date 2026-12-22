@@ -1,7 +1,7 @@
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { PUSH_LIMITS } from "@/lib/webPushRules";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { PUSH_LIMITS } from "@/lib/messaging/webPushRules";
 import { sendPushCampaign } from "../../pushActions";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../suppliers/ActionForm";

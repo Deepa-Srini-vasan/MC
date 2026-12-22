@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { cardsByIds } from "@/lib/catalog";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { cardsByIds } from "@/lib/catalog/catalog";
 import { WishlistView } from "./WishlistView";
 import { AccountHeading } from "../AccountHeading";
 import { getT } from "@/i18n/server";

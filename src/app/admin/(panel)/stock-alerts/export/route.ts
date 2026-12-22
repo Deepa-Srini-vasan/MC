@@ -1,6 +1,6 @@
-import { requireStaff } from "@/lib/auth";
-import { toCsv } from "@/lib/csv";
-import { logActivity } from "@/lib/audit";
+import { requireStaff } from "@/lib/auth/auth";
+import { toCsv } from "@/lib/core/csv";
+import { logActivity } from "@/lib/core/audit";
 import { stockAlertDemand } from "../data";
 
 export const dynamic = "force-dynamic";

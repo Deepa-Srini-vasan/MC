@@ -1,6 +1,6 @@
-import { readSession } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/uploads";
+import { readSession } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/content/uploads";
 
 /** A customer's own profile photo: only that customer (signed in) can load it. */
 export async function GET(_req: Request, { params }: { params: Promise<{ name: string }> }) {

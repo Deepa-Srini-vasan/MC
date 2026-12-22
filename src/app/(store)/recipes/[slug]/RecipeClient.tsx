@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart";
 import { ProductCardView } from "@/components/ProductCardView";
-import type { PublicCard } from "@/lib/cards";
+import type { PublicCard } from "@/lib/content/cards";
 import { useT } from "@/i18n/client";
 
 /** Counts a view a few seconds after the page opens, once per tab session. Renders nothing. */

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { normalisePhone } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
-import { codAdvanceFor, flagLabel, parseFlags, riskyPincodePrefixes, scoreCod, RISK_RULES } from "@/lib/codRisk";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { normalisePhone } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
+import { codAdvanceFor, flagLabel, parseFlags, riskyPincodePrefixes, scoreCod, RISK_RULES } from "@/lib/orders/codRisk";
 import { pageGuard } from "../guard";
 import { CodToggleForm } from "./CodForms";
 import { RiskBadge } from "./RiskBadge";

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Coupon } from "@prisma/client";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { createCouponWithDates, updateCoupon, toggleCouponActive, deleteCoupon } from "../../catalogActions";

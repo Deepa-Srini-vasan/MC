@@ -1,4 +1,4 @@
-import { code128Svg } from "@/lib/barcode";
+import { code128Svg } from "@/lib/catalog/barcode";
 
 /** Code 128 barcode with the human-readable text underneath. Server component (pure SVG). */
 export function Barcode({ value, height = 48, module = 2, className = "", showText = true }: { value: string; height?: number; module?: number; className?: string; showText?: boolean }) {

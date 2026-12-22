@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { ROLE_ACCESS } from "@/lib/auth";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { ROLE_ACCESS } from "@/lib/auth/auth";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../../guard";
 import { LdForm } from "../LdForm";
 import { deliverWithCodeAction, deliverWithPhotoAction, failedAttemptAction } from "../../../localDeliveryActions";
-import { codToCollect, mapsLink, orderSlotLabel } from "@/lib/localDelivery";
-import { FAIL_REASONS, FAIL_REASON_LABEL, istParts, istInstant } from "@/lib/localSlots";
+import { codToCollect, mapsLink, orderSlotLabel } from "@/lib/shipping/localDelivery";
+import { FAIL_REASONS, FAIL_REASON_LABEL, istParts, istInstant } from "@/lib/shipping/localSlots";
 
 export const metadata = { title: "My deliveries" };
 export const dynamic = "force-dynamic";

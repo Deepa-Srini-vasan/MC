@@ -1,28 +1,28 @@
 "use server";
 
-import { chosenWarehouse } from "@/lib/warehouses";
-import { creditRestOnRefunded } from "@/lib/creditNotes";
+import { chosenWarehouse } from "@/lib/inventory/warehouses";
+import { creditRestOnRefunded } from "@/lib/finance/creditNotes";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireStaff, normalisePhone } from "@/lib/auth";
-import { changeOrderStatus, recordB2BPayment } from "@/lib/orders";
-import { CANCEL_REASON_LABEL, isCancelReason } from "@/lib/orderSelfServiceRules";
-import { isTier, TIERS } from "@/lib/b2b";
-import { lookupGstin } from "@/lib/gstinLookup";
-import { NO_ORDER_WORK, canDecideB2B, canWorkOrders } from "@/lib/refundLimits";
-import { notify } from "@/lib/notify";
-import { siteUrl } from "@/lib/site";
-import { shipOrder } from "@/lib/courier/ship";
-import { LocalDeliveryError, sendOutForDelivery } from "@/lib/localDelivery";
-import { istParts } from "@/lib/localSlots";
-import { courierErrorMessage } from "@/lib/courier/types";
-import { DEFAULT_SETTINGS } from "@/lib/settings";
-import { logActivity } from "@/lib/audit";
-import { fromIstInput, istShort } from "@/lib/ist";
-import { needsApproval, submitChange } from "@/lib/productApproval";
-import { PRODUCT_FIELDS, VARIANT_FIELDS, changeSummary, reviveChanges, splitProductSave, splitVariantSave } from "@/lib/productApprovalRules";
+import { db } from "@/lib/core/db";
+import { requireStaff, normalisePhone } from "@/lib/auth/auth";
+import { changeOrderStatus, recordB2BPayment } from "@/lib/orders/orders";
+import { CANCEL_REASON_LABEL, isCancelReason } from "@/lib/orders/orderSelfServiceRules";
+import { isTier, TIERS } from "@/lib/b2b/b2b";
+import { lookupGstin } from "@/lib/finance/gstinLookup";
+import { NO_ORDER_WORK, canDecideB2B, canWorkOrders } from "@/lib/orders/refundLimits";
+import { notify } from "@/lib/messaging/notify";
+import { siteUrl } from "@/lib/core/site";
+import { shipOrder } from "@/lib/shipping/courier/ship";
+import { LocalDeliveryError, sendOutForDelivery } from "@/lib/shipping/localDelivery";
+import { istParts } from "@/lib/shipping/localSlots";
+import { courierErrorMessage } from "@/lib/shipping/courier/types";
+import { DEFAULT_SETTINGS } from "@/lib/core/settings";
+import { logActivity } from "@/lib/core/audit";
+import { fromIstInput, istShort } from "@/lib/core/ist";
+import { needsApproval, submitChange } from "@/lib/catalog/productApproval";
+import { PRODUCT_FIELDS, VARIANT_FIELDS, changeSummary, reviveChanges, splitProductSave, splitVariantSave } from "@/lib/catalog/productApprovalRules";
 
 async function guard(area: string) {
   const u = await requireStaff(area);
@@ -280,7 +280,7 @@ export async function addBatch(_prev: { error?: string; ok?: string } | undefine
     const b = await tx.batch.create({ data: { variantId, batchNo, mfgDate: mfg, expiryDate: exp, qtyReceived: qty, qtyOnHand: qty, costPaise, warehouseId } });
     await tx.stockMovement.create({ data: { batchId: b.id, qty, reason: "RECEIVE", actor: u.phone, note: costPaise ? `Cost ₹${(costPaise / 100).toFixed(2)} per unit` : null } });
   });
-  void import("@/lib/backInStock").then((m) => m.kickBackInStock([variantId])); // tell shoppers waiting for this pack
+  void import("@/lib/catalog/backInStock").then((m) => m.kickBackInStock([variantId])); // tell shoppers waiting for this pack
   await logActivity(u.phone, "inventory", "received batch", { target: batchNo, detail: `${qty} units of ${variant.sku}${costPaise ? ` at ₹${(costPaise / 100).toFixed(2)}/unit` : ""}` });
   revalidatePath("/admin/inventory");
   return { ok: `Batch ${batchNo} received: ${qty} units` };
@@ -323,7 +323,7 @@ export async function adjustBatch(_prev: { error?: string; ok?: string } | undef
     result = { ok: `Updated: ${before.qtyOnHand} → ${qty} units` };
   });
   if (result.ok && from !== qty) {
-    if (qty > from) void import("@/lib/backInStock").then((m) => m.kickBackInStock()); // tell shoppers waiting for restocks
+    if (qty > from) void import("@/lib/catalog/backInStock").then((m) => m.kickBackInStock()); // tell shoppers waiting for restocks
     await logActivity(u.phone, "inventory", "adjusted stock", { target: batchNo, targetId: id, detail: `${from} → ${qty} units · ${why.label}${note ? `: ${note}` : ""}` });
     revalidatePath("/admin/inventory");
   }
@@ -338,21 +338,21 @@ export async function moderateReview(fd: FormData) {
   const review = await db.review.findUniqueOrThrow({ where: { id }, include: { photos: true, product: true } });
   if (fd.get("op") === "delete") {
     await db.review.delete({ where: { id } });
-    const { deleteImage } = await import("@/lib/uploads");
+    const { deleteImage } = await import("@/lib/content/uploads");
     await Promise.all(review.photos.map((p) => deleteImage(p.fileName)));
   } else if (fd.get("op") === "remove-photo") {
     const photoId = String(fd.get("photoId"));
     const photo = review.photos.find((p) => p.id === photoId);
     if (photo) {
       await db.reviewPhoto.delete({ where: { id: photo.id } });
-      const { deleteImage } = await import("@/lib/uploads");
+      const { deleteImage } = await import("@/lib/content/uploads");
       await deleteImage(photo.fileName);
     }
   } else {
     await db.review.update({ where: { id }, data: { approved: true } });
     if (review.photos.length > 0 && !review.pointsAwarded) {
-      const { getSettings } = await import("@/lib/settings");
-      const { awardPoints } = await import("@/lib/loyalty");
+      const { getSettings } = await import("@/lib/core/settings");
+      const { awardPoints } = await import("@/lib/marketing/loyalty");
       const s = await getSettings();
       if (s.reviewPhotoPoints > 0) {
         // Claim the bonus first, in one conditional update, so approving twice at once pays it only once.
@@ -559,7 +559,7 @@ export async function saveVariantB2B(fd: FormData) {
 
 export async function runRenewalsNow() {
   const u = await guard("subscriptions");
-  const { runSubscriptions } = await import("@/lib/subscriptions");
+  const { runSubscriptions } = await import("@/lib/orders/subscriptions");
   const r = await runSubscriptions();
   await logActivity(u.phone, "subscriptions", "ran renewals now", { detail: JSON.stringify(r).slice(0, 300) });
   revalidatePath("/admin/subscriptions");

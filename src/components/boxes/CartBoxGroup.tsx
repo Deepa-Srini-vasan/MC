@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import type { PricedLine } from "@/lib/pricing";
-import type { QuoteBox } from "@/lib/bundles";
-import { rupees } from "@/lib/money";
+import type { PricedLine } from "@/lib/catalog/pricing";
+import type { QuoteBox } from "@/lib/catalog/bundles";
+import { rupees } from "@/lib/core/money";
 import { useT } from "@/i18n/client";
 import { quoteText } from "../cartText";
 

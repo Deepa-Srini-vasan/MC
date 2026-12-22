@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../../guard";
 import { ActionForm } from "../../products/ActionForm";
 import { OfferForm, type OfferFormValues } from "../OfferForm";
 import { offerFormOptions, offerStats, offerStatus, ymd } from "../data";
 import { toggleOffer, duplicateOffer, deleteOffer } from "../../../offerActions";
-import type { OfferType } from "@/lib/offerText";
+import type { OfferType } from "@/lib/marketing/offerText";
 
 export const metadata = { title: "Edit offer" };
 

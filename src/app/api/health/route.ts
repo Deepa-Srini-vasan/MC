@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { db, isPostgres } from "@/lib/db";
-import { storageMode } from "@/lib/storage";
-import { messagingMode } from "@/lib/notify";
+import { db, isPostgres } from "@/lib/core/db";
+import { storageMode } from "@/lib/core/storage";
+import { messagingMode } from "@/lib/messaging/notify";
 import pkg from "../../../../package.json";
 
 export const dynamic = "force-dynamic";

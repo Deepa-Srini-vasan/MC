@@ -4,8 +4,8 @@ import { pageGuard } from "../../../guard";
 import { BooksNav } from "../../BooksNav";
 import { PeriodForm } from "../../PeriodForm";
 import { ReportTable } from "../../ReportTable";
-import { REPORTS, buildReport, isReportKind, periodFrom } from "@/lib/booksReports";
-import { loadAccounts } from "@/lib/books";
+import { REPORTS, buildReport, isReportKind, periodFrom } from "@/lib/finance/booksReports";
+import { loadAccounts } from "@/lib/finance/books";
 
 export const metadata = { title: "Accounts reports" };
 

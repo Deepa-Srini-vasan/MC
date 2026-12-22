@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Quote } from "@/lib/pricing";
+import type { Quote } from "@/lib/catalog/pricing";
 import type { CartLine } from "./cart";
 
 /** Asks the server to price the cart. Re-runs when the cart, coupon or payment method changes. */

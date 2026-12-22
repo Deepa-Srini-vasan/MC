@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cardsByIds } from "@/lib/catalog";
+import { cardsByIds } from "@/lib/catalog/catalog";
 
 export const dynamic = "force-dynamic";
 

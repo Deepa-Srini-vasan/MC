@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getGrievanceOfficer, hasGrievanceOfficer } from "@/lib/storeContent";
+import { getGrievanceOfficer, hasGrievanceOfficer } from "@/lib/content/storeContent";
 import { getT } from "@/i18n/server";
 import { RequestForm } from "./RequestForm";
 

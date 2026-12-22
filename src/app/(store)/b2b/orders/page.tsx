@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
-import { requireApprovedBusiness, creditPosition, B2B_PAYMENT_LABEL, orderBalance } from "@/lib/b2b";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
+import { requireApprovedBusiness, creditPosition, B2B_PAYMENT_LABEL, orderBalance } from "@/lib/b2b/b2b";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 

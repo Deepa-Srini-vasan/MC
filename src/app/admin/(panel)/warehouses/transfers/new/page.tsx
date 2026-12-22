@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { listWarehouses } from "@/lib/warehouses";
+import { db } from "@/lib/core/db";
+import { listWarehouses } from "@/lib/inventory/warehouses";
 import { createTransfer } from "../../../../warehouseActions";
 import { pageGuard } from "../../../guard";
 import { ActionForm } from "../../../suppliers/ActionForm";

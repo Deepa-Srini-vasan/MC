@@ -2,7 +2,7 @@ import { HTML_LANG, type Locale } from "./config";
 
 /**
  * Locale-aware formatting. Money keeps ₹ and Indian digit grouping in every language
- * (use rupees() from src/lib/money.ts); digits always stay 0-9 (numberingSystem latn).
+ * (use rupees() from src/lib/core/money.ts); digits always stay 0-9 (numberingSystem latn).
  */
 
 export function formatNumber(n: number, _locale?: Locale, opts: Intl.NumberFormatOptions = {}) {

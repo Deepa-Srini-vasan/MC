@@ -1,19 +1,19 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { chosenWarehouse } from "@/lib/warehouses";
+import { chosenWarehouse } from "@/lib/inventory/warehouses";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { normalisePhone, requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { validateGstin, GST_STATE_CODES } from "@/lib/gstin";
-import { notify } from "@/lib/notify";
-import { getStoreContent } from "@/lib/storeContent";
+import { db } from "@/lib/core/db";
+import { normalisePhone, requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { validateGstin, GST_STATE_CODES } from "@/lib/finance/gstin";
+import { notify } from "@/lib/messaging/notify";
+import { getStoreContent } from "@/lib/content/storeContent";
 import {
   BATCH_RE, GST_RATES, MAX_LINES, MAX_PAISE, PAYMENT_METHODS, PO_UNITS, RECEIPT_ACTION,
   addDays, canHandleSupplierMoney, fmtDay, istDate, lineAmounts, nextPoNumber, parseRupees, poTotals, poWhatsAppText,
   receiptDetailPrefix, startOfTodayIst,
-} from "@/lib/purchasing";
+} from "@/lib/inventory/purchasing";
 
 type Result = { error?: string; ok?: string };
 
@@ -405,7 +405,7 @@ export async function receivePO(_prev: Result | undefined, fd: FormData): Promis
     if (e instanceof UserError) return { error: e.message };
     throw e;
   }
-  if (variantIds.length) void import("@/lib/backInStock").then((m) => m.kickBackInStock(variantIds)); // tell shoppers waiting for these packs
+  if (variantIds.length) void import("@/lib/catalog/backInStock").then((m) => m.kickBackInStock(variantIds)); // tell shoppers waiting for these packs
   // The detail starts with the value so the purchasing page can total receipts per month.
   await logActivity(u.phone, "purchasing", RECEIPT_ACTION, { target: number, targetId: id, detail: `${receiptDetailPrefix(valuePaise)} · ${summary.join("; ")}` });
   revalidateAll(supplierId, id);

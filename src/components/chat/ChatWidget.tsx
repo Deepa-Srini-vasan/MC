@@ -1,5 +1,5 @@
-import { getSettings } from "@/lib/settings";
-import { getStoreContent, waHref } from "@/lib/storeContent";
+import { getSettings } from "@/lib/core/settings";
+import { getStoreContent, waHref } from "@/lib/content/storeContent";
 import { ChatPanel } from "./ChatPanel";
 
 /**

@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { rupees } from "@/lib/money";
-import { RULE_LIMITS, parseMatches, type ShippingRuleKind } from "@/lib/shippingRuleMatch";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { rupees } from "@/lib/core/money";
+import { RULE_LIMITS, parseMatches, type ShippingRuleKind } from "@/lib/shipping/shippingRuleMatch";
 import type { FormResult } from "./setupActions";
 
 /** Location-based shipping rules (Admin → Shipping). Same access as Settings; every change goes to the Activity log. */

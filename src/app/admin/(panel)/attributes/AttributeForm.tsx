@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useServerForm } from "@/components/useServerForm";
 import { saveAttribute } from "../../attributeActions";
-import { ATTRIBUTE_LIMITS, ATTRIBUTE_TYPES, ATTRIBUTE_TYPE_LABEL, FILTERABLE_TYPES, type AttrOption, type AttributeType } from "@/lib/attributeRules";
+import { ATTRIBUTE_LIMITS, ATTRIBUTE_TYPES, ATTRIBUTE_TYPE_LABEL, FILTERABLE_TYPES, type AttrOption, type AttributeType } from "@/lib/catalog/attributeRules";
 
 export type AttributeFormValues = {
   id?: string; name: string; nameTa: string; nameHi: string; type: AttributeType; unit: string; unitTa: string; unitHi: string;

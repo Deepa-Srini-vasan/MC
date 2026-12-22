@@ -1,8 +1,8 @@
-import { requireStaff } from "@/lib/auth";
-import { toCsv } from "@/lib/csv";
-import { logActivity } from "@/lib/audit";
-import { db } from "@/lib/db";
-import { newsletterUnsubscribeUrl } from "@/lib/newsletter";
+import { requireStaff } from "@/lib/auth/auth";
+import { toCsv } from "@/lib/core/csv";
+import { logActivity } from "@/lib/core/audit";
+import { db } from "@/lib/core/db";
+import { newsletterUnsubscribeUrl } from "@/lib/marketing/newsletter";
 
 export const dynamic = "force-dynamic";
 const day = (d: Date | null) => (d ? new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 10) : "");

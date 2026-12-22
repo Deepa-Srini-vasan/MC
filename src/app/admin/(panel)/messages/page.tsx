@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { MESSAGE_TEMPLATES } from "@/lib/messageTemplates";
-import { applyOverride, groupKeys, overrideState } from "@/lib/messageTemplateRules";
-import { allOverrides, baseKey } from "@/lib/messageOverrides";
-import { messagingMode } from "@/lib/notify";
-import { getSettings } from "@/lib/settings";
-import { welcomeSummary } from "@/lib/welcome";
+import { db } from "@/lib/core/db";
+import { MESSAGE_TEMPLATES } from "@/lib/messaging/messageTemplates";
+import { applyOverride, groupKeys, overrideState } from "@/lib/messaging/messageTemplateRules";
+import { allOverrides, baseKey } from "@/lib/messaging/messageOverrides";
+import { messagingMode } from "@/lib/messaging/notify";
+import { getSettings } from "@/lib/core/settings";
+import { welcomeSummary } from "@/lib/marketing/welcome";
 import { pageGuard } from "../guard";
 
 export const metadata = { title: "Message templates" };

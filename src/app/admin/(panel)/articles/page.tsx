@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { db, ci } from "@/lib/db";
-import { KIND_LABEL, splitList } from "@/lib/articles";
+import { db, ci } from "@/lib/core/db";
+import { KIND_LABEL, splitList } from "@/lib/content/articles";
 import { ArticleCover } from "@/components/product/ArticleCover";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";

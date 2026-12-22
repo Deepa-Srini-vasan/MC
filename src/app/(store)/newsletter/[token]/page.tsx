@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { getT } from "@/i18n/server";
-import { subscriberByToken } from "@/lib/newsletter";
+import { subscriberByToken } from "@/lib/marketing/newsletter";
 
 export const metadata: Metadata = { title: "Newsletter", robots: { index: false } };
 

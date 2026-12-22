@@ -1,6 +1,6 @@
 /**
  * Shared by the address forms (checkout, address book, staff new-order): what GET /api/pincode returns
- * in `place` (src/lib/pincodeDirectory.ts) and how it pre-fills the fields.
+ * in `place` (src/lib/shipping/pincodeDirectory.ts) and how it pre-fills the fields.
  */
 export type PincodePlace = { pincode: string; city: string | null; district: string | null; state: string | null; areas: string[]; source: "directory" | "guess" | "none" };
 

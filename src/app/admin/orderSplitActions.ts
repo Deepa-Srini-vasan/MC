@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { mergeOrders, splitOrder, SplitError } from "@/lib/orderSplit";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { mergeOrders, splitOrder, SplitError } from "@/lib/orders/orderSplit";
 import type { FormResult } from "./orderActions";
 
 async function guard() {

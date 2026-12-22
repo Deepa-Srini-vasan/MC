@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { track, toRupees } from "@/lib/analytics";
-import { BUNDLE_ID_RE, BUNDLE_KEY_RE, newBundleKey } from "@/lib/bundleMath";
+import { track, toRupees } from "@/lib/marketing/analytics";
+import { BUNDLE_ID_RE, BUNDLE_KEY_RE, newBundleKey } from "@/lib/catalog/bundleMath";
 
 /**
  * A cart line. Loose packs: one line per variant. Packs in a build-your-own box also carry the box's

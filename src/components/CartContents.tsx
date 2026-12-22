@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useCart } from "./cart";
 import { OneTapBuy } from "./OneTapBuy";
 import { useQuote } from "./useQuote";
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 import { ProductImage } from "./ProductImage";
 import { QtyStepper } from "./QtyStepper";
 import { OfferNudgeBar } from "./OfferNudgeBar";

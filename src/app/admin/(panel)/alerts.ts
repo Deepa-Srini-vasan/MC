@@ -1,7 +1,7 @@
-import { db } from "@/lib/db";
-import { ROLE_ACCESS } from "@/lib/auth";
-import { nutritionMissing } from "@/lib/nutrition";
-import { getGrievanceOfficer, hasGrievanceOfficer } from "@/lib/storeContent";
+import { db } from "@/lib/core/db";
+import { ROLE_ACCESS } from "@/lib/auth/auth";
+import { nutritionMissing } from "@/lib/catalog/nutrition";
+import { getGrievanceOfficer, hasGrievanceOfficer } from "@/lib/content/storeContent";
 
 export type AdminAlert = { key: string; label: string; count: number; href: string; icon: string; tone: "peach" | "lilac" | "mint" | "butter" };
 

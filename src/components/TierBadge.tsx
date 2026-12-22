@@ -8,7 +8,7 @@ const STYLE: Record<string, string> = {
   GOLD: "bg-grain-100 text-grain-700",
   PLATINUM: "bg-lilac-100 text-ink",
 };
-// Kept here (not imported from src/lib/loyaltyTiers, which uses the database) so this can be a client component.
+// Kept here (not imported from src/lib/marketing/loyaltyTiers, which uses the database) so this can be a client component.
 const TIER_LABEL: Record<string, string> = { MEMBER: "Member", SILVER: "Silver", GOLD: "Gold", PLATINUM: "Platinum" };
 const ICON: Record<string, string> = { MEMBER: "", SILVER: "✦", GOLD: "★", PLATINUM: "♛" };
 

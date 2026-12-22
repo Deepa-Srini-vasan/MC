@@ -1,8 +1,8 @@
 "use client";
 
 import { useT } from "@/i18n/client";
-import { rupees } from "@/lib/money";
-import { emiPlans, type EmiConfig } from "@/lib/emi";
+import { rupees } from "@/lib/core/money";
+import { emiPlans, type EmiConfig } from "@/lib/payments/emi";
 
 /** "EMI from ₹X/month" with a plans table, and a Pay Later line (product page). Nothing when neither applies. */
 export function EmiNote({ amountPaise, cfg }: { amountPaise: number; cfg: EmiConfig }) {

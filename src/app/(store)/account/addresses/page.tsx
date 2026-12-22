@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { INDIAN_STATES } from "@/lib/shipping";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { INDIAN_STATES } from "@/lib/shipping/shipping";
 import { AddressCard } from "./AddressCard";
 import { AddressForm } from "./AddressForm";
 import { AccountHeading } from "../AccountHeading";

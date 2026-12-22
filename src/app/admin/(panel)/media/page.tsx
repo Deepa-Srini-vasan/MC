@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MEDIA_LIMITS, formatBytes, libraryUrl, listAssets, usageSummary, usesOf } from "@/lib/media";
+import { MEDIA_LIMITS, formatBytes, libraryUrl, listAssets, usageSummary, usesOf } from "@/lib/content/media";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { deleteMedia, saveMedia, uploadMedia } from "../../mediaActions";

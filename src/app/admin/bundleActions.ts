@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { saveImage, deleteImage } from "@/lib/uploads";
-import { BOX_PCT_MAX, BOX_SIZE_MAX, BOX_SIZE_MIN, describeBox } from "@/lib/bundleMath";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { saveImage, deleteImage } from "@/lib/content/uploads";
+import { BOX_PCT_MAX, BOX_SIZE_MAX, BOX_SIZE_MIN, describeBox } from "@/lib/catalog/bundleMath";
 
 /** Admin → Build-a-box (guarded by the "products" area). */
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { HomeSection } from "@prisma/client";
-import { SECTION_INFO, SECTION_TYPES, isSectionType, istDateTime, parseSection, sectionState, PRODUCT_SOURCES, type HomeSectionOf } from "@/lib/homeSections";
+import { SECTION_INFO, SECTION_TYPES, isSectionType, istDateTime, parseSection, sectionState, PRODUCT_SOURCES, type HomeSectionOf } from "@/lib/content/homeSections";
 import { ActionForm } from "../products/ActionForm";
 import { Icon } from "../icons";
 import { addSection, deleteSection, duplicateSection, moveSection, toggleSection } from "../../homeActions";

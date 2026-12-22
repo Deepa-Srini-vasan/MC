@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { publishedFaqs } from "@/lib/faq";
-import { markdownToText } from "@/lib/markdown";
+import { publishedFaqs } from "@/lib/content/faq";
+import { markdownToText } from "@/lib/core/markdown";
 import { isLocale } from "@/i18n/config";
 
 /**

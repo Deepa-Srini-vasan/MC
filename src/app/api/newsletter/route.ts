@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { limitRequestShared } from "@/lib/rateLimit";
-import { signUp } from "@/lib/newsletter";
+import { limitRequestShared } from "@/lib/core/rateLimit";
+import { signUp } from "@/lib/marketing/newsletter";
 import { getLocale } from "@/i18n/server";
 
 export async function POST(req: Request) {

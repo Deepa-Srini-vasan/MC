@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { readPending2fa } from "@/lib/staffSecurity";
+import { readPending2fa } from "@/lib/auth/staffSecurity";
 
 export const metadata: Metadata = { title: "Staff login", robots: { index: false } };
 

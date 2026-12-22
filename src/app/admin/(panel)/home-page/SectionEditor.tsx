@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useServerForm } from "@/components/useServerForm";
-import { PRODUCT_SOURCES, SWATCHES, type SectionType } from "@/lib/homeSectionTypes";
+import { PRODUCT_SOURCES, SWATCHES, type SectionType } from "@/lib/content/homeSectionTypes";
 import { saveSection } from "../../homeActions";
 import { LibraryPicker, type PickerItem } from "../media/LibraryPicker";
 import { SectionPreview, type PreviewData } from "./SectionPreview";

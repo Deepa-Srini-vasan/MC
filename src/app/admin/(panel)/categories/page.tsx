@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { treeOrder } from "@/lib/categoryTree";
+import { db } from "@/lib/core/db";
+import { treeOrder } from "@/lib/catalog/categoryTree";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { saveCategory, moveCategory, deleteCategory, toggleCategory } from "../../catalogActions";

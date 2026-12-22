@@ -7,13 +7,13 @@
  */
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { canSend } from "@/lib/campaigns";
-import { canDecideB2B } from "@/lib/refundLimits";
-import { MAIN_WAREHOUSE_ID } from "@/lib/warehouseRules";
-import { landingPath } from "@/lib/landingPageRules";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { canSend } from "@/lib/marketing/campaigns";
+import { canDecideB2B } from "@/lib/orders/refundLimits";
+import { MAIN_WAREHOUSE_ID } from "@/lib/inventory/warehouseRules";
+import { landingPath } from "@/lib/marketing/landingPageRules";
 import type { ActionResult } from "./(panel)/products/ActionForm";
 import { setSupplierActive } from "./purchasingActions";
 import { setStaffActive } from "./staffActions";

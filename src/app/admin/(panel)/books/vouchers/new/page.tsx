@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { loadAccounts } from "@/lib/books";
-import { isVoucherType } from "@/lib/booksRules";
-import { istDay } from "@/lib/reports";
-import { homeState } from "@/lib/tax";
+import { loadAccounts } from "@/lib/finance/books";
+import { isVoucherType } from "@/lib/finance/booksRules";
+import { istDay } from "@/lib/finance/reports";
+import { homeState } from "@/lib/finance/tax";
 import { pageGuard } from "../../../guard";
 import { VoucherForm } from "../VoucherForm";
 

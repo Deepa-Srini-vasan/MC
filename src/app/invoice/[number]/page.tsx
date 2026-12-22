@@ -1,15 +1,15 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { readSession } from "@/lib/auth";
-import { invoiceOrderFor } from "@/lib/invoiceOrder";
-import { rupees } from "@/lib/money";
-import { orderTaxLines } from "@/lib/tax";
-import { getSettings } from "@/lib/settings";
+import { readSession } from "@/lib/auth/auth";
+import { invoiceOrderFor } from "@/lib/orders/invoiceOrder";
+import { rupees } from "@/lib/core/money";
+import { orderTaxLines } from "@/lib/finance/tax";
+import { getSettings } from "@/lib/core/settings";
 import { PrintButton } from "./PrintButton";
-import { parseOffersApplied } from "@/lib/offers";
-import { orderBoxNames } from "@/lib/bundles";
-import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/storeContent";
+import { parseOffersApplied } from "@/lib/marketing/offers";
+import { orderBoxNames } from "@/lib/catalog/bundles";
+import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/content/storeContent";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Tax invoice", robots: { index: false } };

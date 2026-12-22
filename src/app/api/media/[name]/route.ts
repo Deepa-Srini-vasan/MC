@@ -1,6 +1,6 @@
-import { db } from "@/lib/db";
-import { readSession, isStaff } from "@/lib/auth";
-import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/uploads";
+import { db } from "@/lib/core/db";
+import { readSession, isStaff } from "@/lib/auth/auth";
+import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/content/uploads";
 
 /** Serves review photos. Photos on reviews not yet approved are visible only to staff and the author. */
 export async function GET(_req: Request, { params }: { params: Promise<{ name: string }> }) {

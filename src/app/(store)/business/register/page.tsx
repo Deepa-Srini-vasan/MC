@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { currentUser } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { BUSINESS_STATUS_LABEL, TIERS } from "@/lib/b2b";
+import { currentUser } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { BUSINESS_STATUS_LABEL, TIERS } from "@/lib/b2b/b2b";
 import { RegisterClient } from "./RegisterClient";
 import { getT } from "@/i18n/server";
 

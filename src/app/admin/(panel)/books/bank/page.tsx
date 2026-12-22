@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { loadAccounts, loadEntries, fmtDay } from "@/lib/books";
-import { ENTRY_TYPE_LABEL, matchStatement } from "@/lib/booksRules";
-import { rupees } from "@/lib/money";
-import { istDay } from "@/lib/reports";
+import { db } from "@/lib/core/db";
+import { loadAccounts, loadEntries, fmtDay } from "@/lib/finance/books";
+import { ENTRY_TYPE_LABEL, matchStatement } from "@/lib/finance/booksRules";
+import { rupees } from "@/lib/core/money";
+import { istDay } from "@/lib/finance/reports";
 import { pageGuard } from "../../guard";
 import { BooksNav } from "../BooksNav";
 import { ActionForm } from "../../products/ActionForm";

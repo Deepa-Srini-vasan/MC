@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { istStart } from "@/lib/reports";
+import { istStart } from "@/lib/finance/reports";
 
 /** Shared by the stock movements page and its CSV export so both show the same rows. */
 

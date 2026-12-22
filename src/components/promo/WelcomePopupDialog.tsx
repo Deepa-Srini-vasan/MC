@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { CONSENT_EVENT, readConsent, track } from "@/lib/analytics";
+import { CONSENT_EVENT, readConsent, track } from "@/lib/marketing/analytics";
 import { Sparkle } from "@/components/story/Scenery";
 import { useT } from "@/i18n/client";
 import { splitLocale } from "@/i18n/config";

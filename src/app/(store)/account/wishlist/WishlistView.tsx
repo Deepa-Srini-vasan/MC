@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ProductCardView } from "@/components/ProductCardView";
-import { setWishlisted, useWishlist } from "@/lib/wishlistClient";
-import type { PublicCard } from "@/lib/cards";
+import { setWishlisted, useWishlist } from "@/lib/orders/wishlistClient";
+import type { PublicCard } from "@/lib/content/cards";
 import { useT } from "@/i18n/client";
 
 /**

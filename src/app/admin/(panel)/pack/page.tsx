@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { pageGuard } from "../guard";
-import { canWorkOrders, NO_ORDER_WORK } from "@/lib/refundLimits";
+import { canWorkOrders, NO_ORDER_WORK } from "@/lib/orders/refundLimits";
 import { PackStation } from "./PackStation";
-import { PRIORITY_ORDER } from "@/lib/orderTags";
+import { PRIORITY_ORDER } from "@/lib/orders/orderTags";
 import { TagPills, PriorityMark } from "../orders/TagPills";
 
 export const metadata = { title: "Pack orders" };

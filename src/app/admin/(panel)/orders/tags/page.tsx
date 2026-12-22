@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { pageGuard } from "../../guard";
-import { AUTO_TAGS, TAG_COLORS, tagClass } from "@/lib/orderTags";
-import { getSettings } from "@/lib/settings";
+import { AUTO_TAGS, TAG_COLORS, tagClass } from "@/lib/orders/orderTags";
+import { getSettings } from "@/lib/core/settings";
 import { deleteOrderTag, saveOrderTag } from "../../../orderTagActions";
 
 export const metadata = { title: "Order tags" };

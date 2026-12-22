@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useServerForm } from "@/components/useServerForm";
 import { saveWelcomePopup } from "../../homeActions";
-import type { WelcomePopupSettings } from "@/lib/storeContent";
+import type { WelcomePopupSettings } from "@/lib/content/storeContent";
 
 type CouponOption = { code: string; description: string };
 

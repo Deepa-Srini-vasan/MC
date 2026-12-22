@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { currentBusiness, quoteB2B, canOrder } from "@/lib/b2b";
-import { createOrder } from "@/lib/orders";
-import { orderAttributionFromCookie } from "@/lib/utmCookie";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { currentBusiness, quoteB2B, canOrder } from "@/lib/b2b/b2b";
+import { createOrder } from "@/lib/orders/orders";
+import { orderAttributionFromCookie } from "@/lib/marketing/utmCookie";
 
 /** Buyer accepts (turning the quote into an order) or declines a quote sales has sent. */
 export async function POST(req: Request) {

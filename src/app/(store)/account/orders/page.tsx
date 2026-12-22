@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { rupees } from "@/lib/money";
-import { cancelBlock } from "@/lib/orderSelfServiceRules";
-import { getSettings } from "@/lib/settings";
-import { RETURN_STATUS_LABEL, RETURN_TYPE_LABEL } from "@/lib/returns";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { rupees } from "@/lib/core/money";
+import { cancelBlock } from "@/lib/orders/orderSelfServiceRules";
+import { getSettings } from "@/lib/core/settings";
+import { RETURN_STATUS_LABEL, RETURN_TYPE_LABEL } from "@/lib/orders/returns";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
-import { AccountIcon } from "@/lib/accountIcons";
+import { AccountIcon } from "@/lib/content/accountIcons";
 import { AccountHeading } from "../AccountHeading";
 import { OrderCard } from "../OrderCard";
 

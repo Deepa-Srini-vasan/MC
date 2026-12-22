@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { pageGuard } from "../guard";
-import { rupees } from "@/lib/money";
-import { canSend } from "@/lib/campaigns";
-import { affiliateSummaries } from "@/lib/affiliates";
-import { APPROVE_AFTER_DAYS } from "@/lib/affiliateRules";
+import { rupees } from "@/lib/core/money";
+import { canSend } from "@/lib/marketing/campaigns";
+import { affiliateSummaries } from "@/lib/marketing/affiliates";
+import { APPROVE_AFTER_DAYS } from "@/lib/marketing/affiliateRules";
 import { syncAffiliatesNow } from "../../affiliateActions";
 import { AffiliateForm, NEW_AFFILIATE } from "./AffiliateForm";
 import { deleteAffiliate } from "../../deleteActions";

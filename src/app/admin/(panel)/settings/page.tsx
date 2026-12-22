@@ -1,4 +1,4 @@
-import { getSettings } from "@/lib/settings";
+import { getSettings } from "@/lib/core/settings";
 import { saveSettings } from "../../actions";
 import { pageGuard } from "../guard";
 

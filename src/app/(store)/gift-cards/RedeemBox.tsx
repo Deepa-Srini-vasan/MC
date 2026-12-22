@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 import { useT } from "@/i18n/client";
 import { apiErrorText } from "@/i18n/apiError";
 

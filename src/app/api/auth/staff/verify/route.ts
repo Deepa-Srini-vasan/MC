@@ -1,11 +1,11 @@
-import { redirectTo } from "@/lib/http";
-import { db } from "@/lib/db";
-import { createSession, isStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
+import { redirectTo } from "@/lib/core/http";
+import { db } from "@/lib/core/db";
+import { createSession, isStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
 import {
   addFailure, checkTotpForUser, clearPending2fa, clientIp, readPending2fa, recordAttempt, recoveryCodesLeft, spendRecoveryCode, userAgentOf,
-} from "@/lib/staffSecurity";
-import { staffLimitShared } from "@/lib/rateLimit";
+} from "@/lib/auth/staffSecurity";
+import { staffLimitShared } from "@/lib/core/rateLimit";
 
 /** Second sign-in step: the 6-digit authenticator code, or a one-time recovery code. */
 export async function POST(req: Request) {

@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { rupees } from "@/lib/money";
-import { parseRupees } from "@/lib/purchasing";
-import { CN_REASONS, CreditNoteError, issueCreditNote, type CnReason } from "@/lib/creditNotes";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { rupees } from "@/lib/core/money";
+import { parseRupees } from "@/lib/inventory/purchasing";
+import { CN_REASONS, CreditNoteError, issueCreditNote, type CnReason } from "@/lib/finance/creditNotes";
 import type { FormResult } from "./orderActions";
 
 /**

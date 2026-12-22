@@ -1,21 +1,21 @@
 import { NextResponse } from "next/server";
-import { checkOtp, maskPhone } from "@/lib/otp";
-import { codOtpNeeded, COD_OTP_PURPOSE } from "@/lib/codOtp";
+import { checkOtp, maskPhone } from "@/lib/auth/otp";
+import { codOtpNeeded, COD_OTP_PURPOSE } from "@/lib/orders/codOtp";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { readSession, normalisePhone } from "@/lib/auth";
-import { quoteCart } from "@/lib/pricing";
-import { getSettings } from "@/lib/settings";
-import { checkPincode, INDIAN_STATES } from "@/lib/shipping";
-import { createOrder, expireStaleOrders } from "@/lib/orders";
-import { markCartOrdered } from "@/lib/cartRecovery";
-import { scoreCod, COD_MESSAGES } from "@/lib/codRisk";
-import { rupees } from "@/lib/money";
-import { limitRequest } from "@/lib/rateLimit";
-import { orderAttributionFromCookie } from "@/lib/utmCookie";
-import { localModeFor, SlotError } from "@/lib/localBooking";
-import { recentSimilarOrder } from "@/lib/orderTags";
-import { rememberGuestOrder } from "@/lib/guestOrders";
+import { db } from "@/lib/core/db";
+import { readSession, normalisePhone } from "@/lib/auth/auth";
+import { quoteCart } from "@/lib/catalog/pricing";
+import { getSettings } from "@/lib/core/settings";
+import { checkPincode, INDIAN_STATES } from "@/lib/shipping/shipping";
+import { createOrder, expireStaleOrders } from "@/lib/orders/orders";
+import { markCartOrdered } from "@/lib/orders/cartRecovery";
+import { scoreCod, COD_MESSAGES } from "@/lib/orders/codRisk";
+import { rupees } from "@/lib/core/money";
+import { limitRequest } from "@/lib/core/rateLimit";
+import { orderAttributionFromCookie } from "@/lib/marketing/utmCookie";
+import { localModeFor, SlotError } from "@/lib/shipping/localBooking";
+import { recentSimilarOrder } from "@/lib/orders/orderTags";
+import { rememberGuestOrder } from "@/lib/orders/guestOrders";
 
 const schema = z.object({
   lines: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(50), bundleId: z.string().max(40).optional().nullable(), bundleKey: z.string().max(40).optional().nullable() })).min(1).max(50),

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { createRazorpayOrder, razorpayEnabled } from "@/lib/payments";
-import { giftCardChargePaise } from "@/lib/giftCards";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { createRazorpayOrder, razorpayEnabled } from "@/lib/payments/payments";
+import { giftCardChargePaise } from "@/lib/payments/giftCards";
 
 /** Creates (or reuses) the Razorpay order for an unpaid gift card. Charged at face value (no GST on vouchers). */
 export async function POST(req: Request) {

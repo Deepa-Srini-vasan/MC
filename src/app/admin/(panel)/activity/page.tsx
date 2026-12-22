@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { pageGuard } from "../guard";
 
 export const metadata = { title: "Activity log" };

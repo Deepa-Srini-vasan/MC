@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BannerSlide, CoverBanner, NewsletterView, PanelBanner, SectionHeading, StoryBanner, TextView , NeedsView, ReelsView } from "@/components/home/SectionViews";
 import { Countdown } from "@/components/promo/Countdown";
-import { SECTION_SCHEMAS, SWATCHES, isSafeImage, type SectionType } from "@/lib/homeSectionTypes";
+import { SECTION_SCHEMAS, SWATCHES, isSafeImage, type SectionType } from "@/lib/content/homeSectionTypes";
 
 export type PreviewData = {
   type: SectionType;

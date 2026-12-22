@@ -1,7 +1,7 @@
-import { AccountIcon } from "@/lib/accountIcons";
-import { rupees } from "@/lib/money";
-import { getSettings, type StoreSettings } from "@/lib/settings";
-import { TIER_LABEL, tierEarnPct, tierFreeShippingAbove, tierProgress, type Tier } from "@/lib/loyaltyTiers";
+import { AccountIcon } from "@/lib/content/accountIcons";
+import { rupees } from "@/lib/core/money";
+import { getSettings, type StoreSettings } from "@/lib/core/settings";
+import { TIER_LABEL, tierEarnPct, tierFreeShippingAbove, tierProgress, type Tier } from "@/lib/marketing/loyaltyTiers";
 import { TierBadge } from "@/components/TierBadge";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
@@ -9,7 +9,7 @@ import type { TFn } from "@/i18n/core";
 import type { TKey } from "@/i18n/types";
 import { rich } from "./rich";
 
-/** Tier benefits in the visitor's language (same rules as tierBenefits in src/lib/loyaltyTiers.ts). */
+/** Tier benefits in the visitor's language (same rules as tierBenefits in src/lib/marketing/loyaltyTiers.ts). */
 function perksFor(tier: Tier, s: StoreSettings, t: TFn<TKey>): string[] {
   const out: string[] = [];
   const earn = tierEarnPct(tier, s);

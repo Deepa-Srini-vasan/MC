@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { GST_STATE_CODES } from "@/lib/gstin";
-import { canHandleSupplierMoney } from "@/lib/purchasing";
+import { db } from "@/lib/core/db";
+import { GST_STATE_CODES } from "@/lib/finance/gstin";
+import { canHandleSupplierMoney } from "@/lib/inventory/purchasing";
 import { pageGuard } from "../../../guard";
 import { SupplierForm } from "../../SupplierForm";
 

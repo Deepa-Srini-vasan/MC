@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { walletBalance, walletLedger, WALLET_TYPE_LABEL } from "@/lib/wallet";
-import { GIFT_STATUS_LABEL, maskPhone } from "@/lib/giftCards";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { walletBalance, walletLedger, WALLET_TYPE_LABEL } from "@/lib/payments/wallet";
+import { GIFT_STATUS_LABEL, maskPhone } from "@/lib/payments/giftCards";
 import { WalletAdjustForm } from "../../gift-cards/GiftCardForms";
 
 const date = (d: Date | null | undefined) => (d ? d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "—");

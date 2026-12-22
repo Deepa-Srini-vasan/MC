@@ -1,11 +1,11 @@
-import { requireStaff } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { getSettings } from "@/lib/settings";
-import { getStoreLegal, LEGAL_ENTITY } from "@/lib/storeContent";
-import { pickupAddress } from "@/lib/courier/config";
-import { orderTaxLines } from "@/lib/tax";
-import { einvoiceJson, ewayBillJson, gstDocProblems, type Party } from "@/lib/gstDocs";
-import { logActivity } from "@/lib/audit";
+import { requireStaff } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { getSettings } from "@/lib/core/settings";
+import { getStoreLegal, LEGAL_ENTITY } from "@/lib/content/storeContent";
+import { pickupAddress } from "@/lib/shipping/courier/config";
+import { orderTaxLines } from "@/lib/finance/tax";
+import { einvoiceJson, ewayBillJson, gstDocProblems, type Party } from "@/lib/finance/gstDocs";
+import { logActivity } from "@/lib/core/audit";
 
 export const dynamic = "force-dynamic";
 

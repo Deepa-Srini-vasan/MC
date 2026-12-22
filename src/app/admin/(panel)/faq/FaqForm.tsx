@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useServerForm } from "@/components/useServerForm";
-import { renderMarkdown } from "@/lib/markdown";
-import { FAQ_CATEGORIES, FAQ_CATEGORY_LABEL, FAQ_LIMITS, type FaqCategory } from "@/lib/faqRules";
+import { renderMarkdown } from "@/lib/core/markdown";
+import { FAQ_CATEGORIES, FAQ_CATEGORY_LABEL, FAQ_LIMITS, type FaqCategory } from "@/lib/content/faqRules";
 import { saveFaq } from "../../faqActions";
 
 export type FaqFormValues = {

@@ -2,14 +2,14 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { saveImage, deleteImage, MAX_IMAGE_BYTES } from "@/lib/uploads";
-import { libraryFile, libraryUrl } from "@/lib/mediaRules";
-import { parentProblem } from "@/lib/categoryTree";
-import { RECS_TAG } from "@/lib/recommendations";
-import { needsApproval, submitChange } from "@/lib/productApproval";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { saveImage, deleteImage, MAX_IMAGE_BYTES } from "@/lib/content/uploads";
+import { libraryFile, libraryUrl } from "@/lib/content/mediaRules";
+import { parentProblem } from "@/lib/catalog/categoryTree";
+import { RECS_TAG } from "@/lib/catalog/recommendations";
+import { needsApproval, submitChange } from "@/lib/catalog/productApproval";
 
 /** Product approval: a manager's photo change on a live product waits for an admin. Returns the message, or null to go ahead. */
 async function holdPhoto(u: { role: string; phone: string }, product: { id: string; name: string; isActive: boolean; imageUrl: string | null }, imageUrl: string | null) {

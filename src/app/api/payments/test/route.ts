@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { ownOrderWhere } from "@/lib/guestOrders"; // own order, or one this browser placed as a guest
-import { testPaymentsEnabled } from "@/lib/payments";
-import { markPaid, changeOrderStatus } from "@/lib/orders";
-import { recordTestPayment } from "@/lib/reconcile";
-import { gatewayChargePaise } from "@/lib/codRisk";
+import { db } from "@/lib/core/db";
+import { ownOrderWhere } from "@/lib/orders/guestOrders"; // own order, or one this browser placed as a guest
+import { testPaymentsEnabled } from "@/lib/payments/payments";
+import { markPaid, changeOrderStatus } from "@/lib/orders/orders";
+import { recordTestPayment } from "@/lib/payments/reconcile";
+import { gatewayChargePaise } from "@/lib/orders/codRisk";
 
 /** Local development only: simulates the payment gateway's success or failure. */
 export async function POST(req: Request) {

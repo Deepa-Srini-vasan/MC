@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { db, ci } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
-import { ROLE_ACCESS } from "@/lib/auth";
+import { db, ci } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
+import { ROLE_ACCESS } from "@/lib/auth/auth";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
 

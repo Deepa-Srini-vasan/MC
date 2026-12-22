@@ -1,7 +1,7 @@
-import { requireStaff } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { toCsv, inr } from "@/lib/csv";
-import { COLUMNS, isImportKind, KIND_INFO, TIER_KEYS, templateRows } from "@/lib/csvImport";
+import { requireStaff } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { toCsv, inr } from "@/lib/core/csv";
+import { COLUMNS, isImportKind, KIND_INFO, TIER_KEYS, templateRows } from "@/lib/core/csvImport";
 
 /**
  * Import templates. /api/admin/import/template/PRODUCTS gives the headings plus example rows

@@ -1,6 +1,6 @@
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/uploads";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/content/uploads";
 
 /** Proof-of-delivery photos taken by riders. Private: staff with the orders area only (not customers, not riders). */
 export async function GET(_req: Request, { params }: { params: Promise<{ name: string }> }) {

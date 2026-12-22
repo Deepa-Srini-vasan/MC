@@ -2,15 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { dayIsOpen, dayStart, getBooksSetting, loadAccounts, loadEntries, stockValueFromBatches, sysCodes } from "@/lib/books";
-import { GROUPS, VOUCHER_TYPES, expenseLines, isVoucherType, matchStatement, parseStatement, voucherNumber, voucherProblem, type Nature, type VoucherType } from "@/lib/booksRules";
-import { readSheetFile } from "@/lib/sheetFile";
-import { istDay } from "@/lib/reports";
-import { homeState } from "@/lib/tax";
-import { validateGstin } from "@/lib/gstin";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { dayIsOpen, dayStart, getBooksSetting, loadAccounts, loadEntries, stockValueFromBatches, sysCodes } from "@/lib/finance/books";
+import { GROUPS, VOUCHER_TYPES, expenseLines, isVoucherType, matchStatement, parseStatement, voucherNumber, voucherProblem, type Nature, type VoucherType } from "@/lib/finance/booksRules";
+import { readSheetFile } from "@/lib/core/sheetFile";
+import { istDay } from "@/lib/finance/reports";
+import { homeState } from "@/lib/finance/tax";
+import { validateGstin } from "@/lib/finance/gstin";
 
 export type BooksResult = { error?: string; ok?: boolean; message?: string; at?: number } | undefined;
 

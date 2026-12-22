@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { requireApprovedBusiness, MEMBER_ROLES } from "@/lib/b2b";
+import { db } from "@/lib/core/db";
+import { requireApprovedBusiness, MEMBER_ROLES } from "@/lib/b2b/b2b";
 import { changeMember } from "./actions";
 import { AddMemberForm } from "./AddMemberForm";
 import { getT, getLocale } from "@/i18n/server";

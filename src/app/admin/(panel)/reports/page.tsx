@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { rupees } from "@/lib/money";
-import { buildReport, creditNotesInRange, parseRange, PRESETS, salesByCampaign, salesByStaff } from "@/lib/reports";
-import { CN_REASON_LABEL } from "@/lib/creditNotes";
-import { B2B_PAYMENT_LABEL } from "@/lib/b2b";
+import { rupees } from "@/lib/core/money";
+import { buildReport, creditNotesInRange, parseRange, PRESETS, salesByCampaign, salesByStaff } from "@/lib/finance/reports";
+import { CN_REASON_LABEL } from "@/lib/finance/creditNotes";
+import { B2B_PAYMENT_LABEL } from "@/lib/b2b/b2b";
 import { pageGuard } from "../guard";
 import { SalesChart } from "./SalesChart";
-import { db } from "@/lib/db";
-import { CANCEL_REASON_LABEL } from "@/lib/orderSelfServiceRules";
-import { siteUrl } from "@/lib/site";
+import { db } from "@/lib/core/db";
+import { CANCEL_REASON_LABEL } from "@/lib/orders/orderSelfServiceRules";
+import { siteUrl } from "@/lib/core/site";
 import { UtmLinkBuilder } from "./UtmLinkBuilder";
 
 /** Cancellations in the last 30 days (by when the order was cancelled), counted by reason and by who cancelled. */

@@ -6,7 +6,7 @@
  *   npx tsx scripts/database/seed-home-sections.ts
  */
 import { PrismaClient } from "@prisma/client";
-import { parseConfig, type SectionType } from "../../src/lib/homeSectionTypes";
+import { parseConfig, type SectionType } from "../../src/lib/content/homeSectionTypes";
 
 const db = new PrismaClient();
 

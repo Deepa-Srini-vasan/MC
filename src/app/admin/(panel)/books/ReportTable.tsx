@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { rupees } from "@/lib/money";
-import type { Table } from "@/lib/booksReports";
+import { rupees } from "@/lib/core/money";
+import type { Table } from "@/lib/finance/booksReports";
 
 const money = (v: number) => (v < 0 ? `(${rupees(-v, { decimals: true })})` : rupees(v, { decimals: true }));
 
-/** Renders a books report table (see src/lib/booksReports.ts). Negative amounts in brackets. */
+/** Renders a books report table (see src/lib/finance/booksReports.ts). Negative amounts in brackets. */
 export function ReportTable({ t }: { t: Table }) {
   return (
     <div className="card overflow-x-auto">

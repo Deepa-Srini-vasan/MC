@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useServerForm } from "@/components/useServerForm";
 import { saveVoucher } from "../../../booksActions";
-import { VOUCHER_TYPES, type VoucherType } from "@/lib/booksRules";
+import { VOUCHER_TYPES, type VoucherType } from "@/lib/finance/booksRules";
 
 export type AccountOption = { id: string; code: string; name: string; nature: string; group: string; gstRatePct: number | null; systemKey: string | null };
 type Prefill = { type?: VoucherType; date?: string; amount?: string; narration?: string; reference?: string; fromAccount?: string; toAccount?: string; statementLineId?: string; back?: string };

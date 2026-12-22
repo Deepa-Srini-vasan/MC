@@ -4,14 +4,14 @@ import bcrypt from "bcryptjs";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { logActivity } from "@/lib/audit";
-import { staffLimitShared } from "@/lib/rateLimit";
-import { checkTotpForUser, spendRecoveryCode } from "@/lib/staffSecurity";
+import { db } from "@/lib/core/db";
+import { logActivity } from "@/lib/core/audit";
+import { staffLimitShared } from "@/lib/core/rateLimit";
+import { checkTotpForUser, spendRecoveryCode } from "@/lib/auth/staffSecurity";
 import {
   FEED_KEY, LAST_CHECK_KEY, MAX_PACKAGE_BYTES, runFeedCheck, appVersion, compareVersions, feedUrlOk, fetchFeed, launcherBusy, newIncomingFile, readStaged, sendRequest, underLauncher,
-} from "@/lib/updates";
-import { requireOwner } from "@/lib/updatesAuth";
+} from "@/lib/core/updates";
+import { requireOwner } from "@/lib/core/updatesAuth";
 
 export type UpdateResult = { error?: string; ok?: string } | undefined;
 const PAGE = "/admin/updates";

@@ -1,9 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { handleCodReply } from "@/lib/codConfirm";
-import { handleBotMessage } from "@/lib/waBot";
-import { inboundMessages, signatureOk } from "@/lib/codConfirmRules";
-import { reportError } from "@/lib/monitor";
+import { handleCodReply } from "@/lib/orders/codConfirm";
+import { handleBotMessage } from "@/lib/messaging/waBot";
+import { inboundMessages, signatureOk } from "@/lib/orders/codConfirmRules";
+import { reportError } from "@/lib/core/monitor";
 
 /**
  * WhatsApp Cloud API webhook (Meta App → WhatsApp → Configuration → Webhook), subscribed to "messages".
@@ -11,7 +11,7 @@ import { reportError } from "@/lib/monitor";
  * - Verify token: the value of WHATSAPP_VERIFY_TOKEN
  * - Requests are signed with the app secret: set WHATSAPP_APP_SECRET (Meta App → Settings → Basic).
  * A customer replying YES / NO to "Please reply YES to confirm your cash-on-delivery order" confirms or
- * cancels it (src/lib/codConfirm.ts). Any other message goes to the menu bot (src/lib/waBot.ts).
+ * cancels it (src/lib/orders/codConfirm.ts). Any other message goes to the menu bot (src/lib/messaging/waBot.ts).
  * In local development, with no WHATSAPP_APP_SECRET, unsigned requests are accepted so it can be tested with curl.
  */
 

@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useServerForm } from "@/components/useServerForm";
-import { EMAIL_LIMITS, renderEmail, sampleVars, unknownVars, type EmailContent, type EmailKey } from "@/lib/emailTemplates";
+import { EMAIL_LIMITS, renderEmail, sampleVars, unknownVars, type EmailContent, type EmailKey } from "@/lib/messaging/emailTemplates";
 import { saveEmailTemplate } from "../../emailActions";
 
 type Field = keyof EmailContent;

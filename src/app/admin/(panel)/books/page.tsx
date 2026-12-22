@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { dayEnd, dayStart, getBooksSetting, loadAccounts, loadEntries, stockFor, sysCodes } from "@/lib/books";
-import { balances, gstSummary, partyBalances, profitAndLoss } from "@/lib/booksRules";
-import { rupees } from "@/lib/money";
-import { istDay } from "@/lib/reports";
-import { fyOf } from "@/lib/booksReports";
+import { db } from "@/lib/core/db";
+import { dayEnd, dayStart, getBooksSetting, loadAccounts, loadEntries, stockFor, sysCodes } from "@/lib/finance/books";
+import { balances, gstSummary, partyBalances, profitAndLoss } from "@/lib/finance/booksRules";
+import { rupees } from "@/lib/core/money";
+import { istDay } from "@/lib/finance/reports";
+import { fyOf } from "@/lib/finance/booksReports";
 import { pageGuard } from "../guard";
 import { BooksNav } from "./BooksNav";
 

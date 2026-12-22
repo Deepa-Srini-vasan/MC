@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { INDIAN_STATES } from "@/lib/indianStates";
-import { MAIN_WAREHOUSE_ID, parseStates, TRANSFER_STATUS } from "@/lib/warehouseRules";
-import { listWarehouses } from "@/lib/warehouses";
+import { db } from "@/lib/core/db";
+import { INDIAN_STATES } from "@/lib/core/indianStates";
+import { MAIN_WAREHOUSE_ID, parseStates, TRANSFER_STATUS } from "@/lib/inventory/warehouseRules";
+import { listWarehouses } from "@/lib/inventory/warehouses";
 import { saveWarehouse } from "../../warehouseActions";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../suppliers/ActionForm";

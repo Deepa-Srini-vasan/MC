@@ -22,7 +22,7 @@
     "release": "node updater/make-release.mjs",
     "release:key": "node updater/keygen.mjs",
     "test": "tsx --test \"src/**/*.test.ts\"",
-    "test:sigv4": "tsx --test src/lib/storage/sigv4.test.ts",
+    "test:sigv4": "tsx --test src/lib/core/storage/sigv4.test.ts",
     "pincodes:import": "tsx scripts/database/import-pincodes.ts"
   },
   "dependencies": {

@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 
 export type DemandRow = {
   variantId: string; productName: string; slug: string; label: string; sku: string; isActive: boolean;

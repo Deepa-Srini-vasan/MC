@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { rupees } from "@/lib/money";
-import { splitMergeOptions } from "@/lib/orderSplit";
+import { rupees } from "@/lib/core/money";
+import { splitMergeOptions } from "@/lib/orders/orderSplit";
 import { mergeOrdersAction, splitOrderAction } from "../../../orderSplitActions";
 import { ActionForm } from "../ActionForm";
 
-/** Split this order in two, or merge other open COD orders of the same customer into it (src/lib/orderSplit.ts). */
+/** Split this order in two, or merge other open COD orders of the same customer into it (src/lib/orders/orderSplit.ts). */
 export async function SplitMergeCard({ orderId }: { orderId: string }) {
   const opt = await splitMergeOptions(orderId);
   if (!opt) return null;

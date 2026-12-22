@@ -3,16 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { fromIstInput } from "@/lib/ist";
-import { notify } from "@/lib/notify";
-import { pointsBalance } from "@/lib/loyalty";
-import { siteUrl } from "@/lib/site";
-import { MESSAGE_MAX, checkLink, renderMessage } from "@/lib/campaignText";
-import { campaignLink, canSend, sendBatch, startCampaign, BATCH_SIZE } from "@/lib/campaigns";
-import { VALID_PHONE, listSegment, maskPhone, parseSegment } from "@/lib/segments";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { fromIstInput } from "@/lib/core/ist";
+import { notify } from "@/lib/messaging/notify";
+import { pointsBalance } from "@/lib/marketing/loyalty";
+import { siteUrl } from "@/lib/core/site";
+import { MESSAGE_MAX, checkLink, renderMessage } from "@/lib/marketing/campaignText";
+import { campaignLink, canSend, sendBatch, startCampaign, BATCH_SIZE } from "@/lib/marketing/campaigns";
+import { VALID_PHONE, listSegment, maskPhone, parseSegment } from "@/lib/marketing/segments";
 
 export type CampaignResult = { error?: string; message?: string; ok?: boolean; at?: number; id?: string } | undefined;
 

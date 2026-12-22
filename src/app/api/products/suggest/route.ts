@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { listProducts, suggestSearch } from "@/lib/catalog";
-import { limitRequest } from "@/lib/rateLimit";
+import { listProducts, suggestSearch } from "@/lib/catalog/catalog";
+import { limitRequest } from "@/lib/core/rateLimit";
 
 /**
  * Search-as-you-type for the header search box: up to 6 live products for what the visitor typed (same matching

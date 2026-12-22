@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
-import { db, ci } from "@/lib/db";
-import { visibleProductWhere } from "@/lib/catalog";
+import { db, ci } from "@/lib/core/db";
+import { visibleProductWhere } from "@/lib/catalog/catalog";
 
 export type ProductFilters = { q?: string; category?: string; status?: string };
 export const STATUSES = [

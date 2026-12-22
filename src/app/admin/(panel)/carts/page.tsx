@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
 
 export const metadata = { title: "Abandoned carts" };

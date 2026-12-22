@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { canSend } from "@/lib/campaigns";
-import { siteUrl } from "@/lib/site";
-import { SEGMENT_PRESETS } from "@/lib/segmentRules";
+import { canSend } from "@/lib/marketing/campaigns";
+import { siteUrl } from "@/lib/core/site";
+import { SEGMENT_PRESETS } from "@/lib/marketing/segmentRules";
 import { pageGuard } from "../../guard";
 import { CampaignEditor } from "../CampaignEditor";
 import { editorData } from "../shared";

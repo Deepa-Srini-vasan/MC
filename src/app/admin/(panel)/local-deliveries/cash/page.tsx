@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ROLE_ACCESS } from "@/lib/auth";
-import { rupees } from "@/lib/money";
+import { ROLE_ACCESS } from "@/lib/auth/auth";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../../guard";
 import { LdForm } from "../LdForm";
 import { cashHandoverAction } from "../../../localDeliveryActions";
-import { riderCashSummary } from "@/lib/localDelivery";
-import { dayLabel } from "@/lib/localSlots";
+import { riderCashSummary } from "@/lib/shipping/localDelivery";
+import { dayLabel } from "@/lib/shipping/localSlots";
 
 export const metadata = { title: "Rider cash" };
 

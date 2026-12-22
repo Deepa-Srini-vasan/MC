@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import type { TKey } from "@/i18n/types";
-import { fold, polygonCss, turnPath, type Pt } from "@/lib/pageCurl";
+import { fold, polygonCss, turnPath, type Pt } from "@/lib/content/pageCurl";
 import { FRIENDS_ON, STORY_PAGES, pictureOf, type FriendId, type PageId } from "./storyPages";
 
 const N = STORY_PAGES.length;

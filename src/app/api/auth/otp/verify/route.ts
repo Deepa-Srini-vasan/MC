@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { createSession, normalisePhone } from "@/lib/auth";
-import { checkOtp } from "@/lib/otp";
-import { limitRequestShared } from "@/lib/rateLimit";
-import { setMarketingConsent } from "@/lib/privacy";
+import { db } from "@/lib/core/db";
+import { createSession, normalisePhone } from "@/lib/auth/auth";
+import { checkOtp } from "@/lib/auth/otp";
+import { limitRequestShared } from "@/lib/core/rateLimit";
+import { setMarketingConsent } from "@/lib/core/privacy";
 
 export async function POST(req: Request) {
   const limited = await limitRequestShared(req, "otpVerify");

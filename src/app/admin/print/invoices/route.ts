@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireStaff } from "@/lib/auth";
-import { invoiceOrdersByIds } from "@/lib/invoiceOrder";
-import { invoicesPdf } from "@/lib/invoicePdf";
+import { requireStaff } from "@/lib/auth/auth";
+import { invoiceOrdersByIds } from "@/lib/orders/invoiceOrder";
+import { invoicesPdf } from "@/lib/finance/invoicePdf";
 import { parseIds } from "../orders";
 
 /** Orders → tick orders → Print invoices: one PDF with every invoice, one after another (QA-132). */

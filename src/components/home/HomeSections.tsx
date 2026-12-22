@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { categoryIcon } from "@/lib/categoryIcons";
+import { categoryIcon } from "@/lib/catalog/categoryIcons";
 import type { ReactNode } from "react";
 import { ProductCardView } from "@/components/ProductCardView";
 import { ProductImage } from "@/components/ProductImage";
 import { Countdown } from "@/components/promo/Countdown";
-import { getSettings } from "@/lib/settings";
-import { rupees } from "@/lib/money";
-import type { PublicCard } from "@/lib/cards";
+import { getSettings } from "@/lib/core/settings";
+import { rupees } from "@/lib/core/money";
+import type { PublicCard } from "@/lib/content/cards";
 import {
   categoriesFor, flashSaleFor, productsFor, quotesFor, recipesFor, fillTokens, istDateTime, SWATCHES,
   type CategoryTile, type FlashSaleData, type HomeSectionOf, type Quote, type RecipeCard, type SectionState, type BannerConfig,
-} from "@/lib/homeSections";
+} from "@/lib/content/homeSections";
 import { BannerSlide, CoverBanner, NewsletterView, PanelBanner, SectionHeading, StoryBanner, TextView , NeedsView, ReelsView } from "./SectionViews";
 import { BannerCarousel } from "./BannerCarousel";
 import { getT } from "@/i18n/server";

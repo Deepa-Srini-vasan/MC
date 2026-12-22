@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { canSend } from "@/lib/campaigns";
-import { MESSAGE_TEMPLATES, WHATSAPP_TRANSLATIONS } from "@/lib/messageTemplates";
-import { applyOverride, canSwitchOff, fillWording, PARAM_EXAMPLE, PARAM_LABEL } from "@/lib/messageTemplateRules";
-import { allOverrides } from "@/lib/messageOverrides";
-import { messagingMode } from "@/lib/notify";
+import { db } from "@/lib/core/db";
+import { canSend } from "@/lib/marketing/campaigns";
+import { MESSAGE_TEMPLATES, WHATSAPP_TRANSLATIONS } from "@/lib/messaging/messageTemplates";
+import { applyOverride, canSwitchOff, fillWording, PARAM_EXAMPLE, PARAM_LABEL } from "@/lib/messaging/messageTemplateRules";
+import { allOverrides } from "@/lib/messaging/messageOverrides";
+import { messagingMode } from "@/lib/messaging/notify";
 import { resetMessageTemplate, saveMessageTemplate, sendTestMessage } from "../../../messageTemplateActions";
 import { pageGuard } from "../../guard";
 import { ActionForm } from "../../suppliers/ActionForm";

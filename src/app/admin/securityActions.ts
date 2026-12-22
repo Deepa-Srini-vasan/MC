@@ -1,19 +1,19 @@
 "use server";
-import { staffLimitShared } from "@/lib/rateLimit";
+import { staffLimitShared } from "@/lib/core/rateLimit";
 
 import bcrypt from "bcryptjs";
 import QRCode from "qrcode";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { db } from "@/lib/db";
-import { logActivity } from "@/lib/audit";
-import { notify } from "@/lib/notify";
-import { createSession, isStaff, readSession, requireStaff, REQUIRE_2FA_ADMINS, REQUIRE_2FA_ALL } from "@/lib/auth";
-import { encryptSecret, totpKeyAvailable } from "@/lib/crypto";
-import { generateSecret, generateRecoveryCodes, groupKey, otpauthUri } from "@/lib/totp";
+import { db } from "@/lib/core/db";
+import { logActivity } from "@/lib/core/audit";
+import { notify } from "@/lib/messaging/notify";
+import { createSession, isStaff, readSession, requireStaff, REQUIRE_2FA_ADMINS, REQUIRE_2FA_ALL } from "@/lib/auth/auth";
+import { encryptSecret, totpKeyAvailable } from "@/lib/core/crypto";
+import { generateSecret, generateRecoveryCodes, groupKey, otpauthUri } from "@/lib/auth/totp";
 import {
   checkTotpForUser, clientIp, forgetTotpStep, hashRecoveryCodes, revokeAllSessions, spendRecoveryCode, userAgentOf,
-} from "@/lib/staffSecurity";
+} from "@/lib/auth/staffSecurity";
 
 type Result = { error?: string; ok?: string } | undefined;
 export type SetupState = { error?: string; qr?: string; key?: string } | undefined;

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import {
   PAYMENT_METHODS, PO_STATUS_LABEL, PO_STATUS_PILL, billedPaise, canHandleSupplierMoney, fmtDay, isIntraStateSupplier,
   startOfTodayIst, supplierBalances, supplierStatement, todayIst,
-} from "@/lib/purchasing";
+} from "@/lib/inventory/purchasing";
 import { deleteSupplierPayment, recordSupplierPayment, setSupplierActive } from "../../../purchasingActions";
 import { pageGuard } from "../../guard";
 import { DeleteButton } from "../../DeleteButton";

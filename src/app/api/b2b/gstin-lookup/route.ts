@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { readSession } from "@/lib/auth";
-import { validateGstin } from "@/lib/gstin";
-import { gstStatusLabel, lookupGstin } from "@/lib/gstinLookup";
-import { limitKeyShared } from "@/lib/rateLimit";
+import { readSession } from "@/lib/auth/auth";
+import { validateGstin } from "@/lib/finance/gstin";
+import { gstStatusLabel, lookupGstin } from "@/lib/finance/gstinLookup";
+import { limitKeyShared } from "@/lib/core/rateLimit";
 
 /**
  * Business sign-up form: shows the GST portal's legal name for a GSTIN as it is typed.

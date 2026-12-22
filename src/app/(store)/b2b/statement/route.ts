@@ -1,6 +1,6 @@
-import { db } from "@/lib/db";
-import { currentBusiness } from "@/lib/b2b";
-import { statementCsv } from "@/lib/b2bStatement";
+import { db } from "@/lib/core/db";
+import { currentBusiness } from "@/lib/b2b/b2b";
+import { statementCsv } from "@/lib/b2b/b2bStatement";
 import { amountReceived } from "@/app/admin/(panel)/orders/helpers";
 
 /** Statement of account (CSV) for the signed-in business: every invoice and payment with a running balance. */

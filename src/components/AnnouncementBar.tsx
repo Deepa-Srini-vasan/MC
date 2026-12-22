@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BANNER_COLORS, getStoreContent } from "@/lib/storeContent";
+import { BANNER_COLORS, getStoreContent } from "@/lib/content/storeContent";
 import { getT } from "@/i18n/server";
 
 /** Slim store-wide announcement set on Admin → Store info & banner. Renders nothing when off. */

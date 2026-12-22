@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { getSettings } from "@/lib/settings";
-import { TIERS, TIER_LABEL, isTier, nextTier, rollingSpendByUser, tierBenefits, tierEarnPct, tierFreeShippingAbove, tierThresholds, type Tier } from "@/lib/loyaltyTiers";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { getSettings } from "@/lib/core/settings";
+import { TIERS, TIER_LABEL, isTier, nextTier, rollingSpendByUser, tierBenefits, tierEarnPct, tierFreeShippingAbove, tierThresholds, type Tier } from "@/lib/marketing/loyaltyTiers";
 import { TierBadge } from "@/components/TierBadge";
 import { pageGuard } from "../guard";
 import { InvForm } from "../inventory/InvForm";

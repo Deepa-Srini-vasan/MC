@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { readSession, normalisePhone } from "@/lib/auth";
+import { db } from "@/lib/core/db";
+import { readSession, normalisePhone } from "@/lib/auth/auth";
 import { addressSchema } from "./addressSchema";
-import { GENDERS, LANGUAGES, DIET_PREFS, KIDS_AGES, pickKeys } from "@/lib/profile";
+import { GENDERS, LANGUAGES, DIET_PREFS, KIDS_AGES, pickKeys } from "@/lib/auth/profile";
 import { getT } from "@/i18n/server";
-import { setMarketingConsent } from "@/lib/privacy";
+import { setMarketingConsent } from "@/lib/core/privacy";
 
 type Result = { error?: string; ok?: string } | undefined;
 
@@ -130,7 +130,7 @@ export async function updateProfilePhoto(_prev: Result, fd: FormData): Promise<R
   if (!s || s.role !== "CUSTOMER") return { error: t("account.errors.loginAgain") };
   const user = await db.user.findUnique({ where: { id: s.uid }, select: { avatarFile: true } });
   if (!user) return { error: t("account.errors.loginAgain") };
-  const { saveImage, deleteImage, MAX_IMAGE_BYTES } = await import("@/lib/uploads");
+  const { saveImage, deleteImage, MAX_IMAGE_BYTES } = await import("@/lib/content/uploads");
 
   if (fd.get("remove") === "1") {
     if (user.avatarFile) await deleteImage(user.avatarFile);

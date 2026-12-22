@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { COLUMNS, IMPORT_KINDS, isImportKind, KIND_INFO, MAX_ROWS, type ImportKind, type ImportSummary } from "@/lib/csvImport";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { COLUMNS, IMPORT_KINDS, isImportKind, KIND_INFO, MAX_ROWS, type ImportKind, type ImportSummary } from "@/lib/core/csvImport";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
 import { ImportWizard, type KindView } from "./ImportWizard";

@@ -1,14 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { rupees } from "@/lib/money";
-import { razorpayEnabled, testPaymentsEnabled } from "@/lib/payments";
-import { syncFromRazorpay } from "@/lib/razorpaySync";
-import { parseOrderNumbers, reconcileSettlements, recordCodRemittance, simulateTestSettlement } from "@/lib/reconcile";
-import { istStart } from "@/lib/reports";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { rupees } from "@/lib/core/money";
+import { razorpayEnabled, testPaymentsEnabled } from "@/lib/payments/payments";
+import { syncFromRazorpay } from "@/lib/payments/razorpaySync";
+import { parseOrderNumbers, reconcileSettlements, recordCodRemittance, simulateTestSettlement } from "@/lib/payments/reconcile";
+import { istStart } from "@/lib/finance/reports";
 import { AVG_COURIER_KEY } from "./(panel)/payments/profit/profit";
 
 export type PayFormResult = { error?: string; ok?: string };

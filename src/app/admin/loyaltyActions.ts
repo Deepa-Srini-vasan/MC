@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { refreshAllTiers, refreshTierAndNotify, TIER_LABEL } from "@/lib/loyaltyTiers";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { refreshAllTiers, refreshTierAndNotify, TIER_LABEL } from "@/lib/marketing/loyaltyTiers";
 
 type Result = { error?: string; ok?: string };
 

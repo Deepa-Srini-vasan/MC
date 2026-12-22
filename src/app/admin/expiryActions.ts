@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { getSettings } from "@/lib/settings";
-import { CLEARANCE_PREFIX, clearanceEnds } from "@/lib/expiryRules";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { getSettings } from "@/lib/core/settings";
+import { CLEARANCE_PREFIX, clearanceEnds } from "@/lib/catalog/expiryRules";
 
 export type ClearanceResult = { ok?: string; error?: string } | null;
 

@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/uploads";
+import { db } from "@/lib/core/db";
+import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/content/uploads";
 
 /**
  * Serves product photos uploaded in Admin → Products. Only files a product actually points at

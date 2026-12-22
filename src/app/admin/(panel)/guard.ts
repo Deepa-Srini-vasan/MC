@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { currentUser, isStaff, needsTwoStepSetup, requireStaff } from "@/lib/auth";
+import { currentUser, isStaff, needsTwoStepSetup, requireStaff } from "@/lib/auth/auth";
 
 export async function pageGuard(area: string) {
   if (area !== "account") {

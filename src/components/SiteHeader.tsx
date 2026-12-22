@@ -1,16 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { localizeCategories } from "@/lib/translate";
-import { readSession } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { localizeCategories } from "@/lib/core/translate";
+import { readSession } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { rupees } from "@/lib/core/money";
 import { CartButton, MobileMenu, SearchToggle } from "./HeaderClient";
 import { WishlistLink } from "./wishlist/WishlistLink";
 import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
 import { getT } from "@/i18n/server";
-import { categoryIcon, UI_ICONS } from "@/lib/categoryIcons";
-import { BUILD_A_BOX } from "@/lib/features";
+import { categoryIcon, UI_ICONS } from "@/lib/catalog/categoryIcons";
+import { BUILD_A_BOX } from "@/lib/core/features";
 
 /** Plain text link in the minimal bar: grey, darkens on hover with a thin underline. */
 const LINK = "whitespace-nowrap py-2 underline-offset-[6px] decoration-[1.5px] decoration-grain-500 transition-colors hover:text-ink hover:underline";

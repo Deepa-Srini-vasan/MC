@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../../../guard";
 import { ActionForm } from "../../../orders/ActionForm";
 import { bookChosenCourier } from "../../../../shipmentActions";
-import { courierOptionsForOrder, loadCourierOrder } from "@/lib/courier";
-import { courierErrorMessage, type CourierOption } from "@/lib/courier/types";
-import { COURIER_RULES, MIN_SHIPMENTS_FOR_RTO, STATS_DAYS, courierKey, isBlocked, isCourierRule, pickCourier, rtoPct } from "@/lib/courierChoice";
-import { courierChoiceContext } from "@/lib/courierStats";
+import { courierOptionsForOrder, loadCourierOrder } from "@/lib/shipping/courier";
+import { courierErrorMessage, type CourierOption } from "@/lib/shipping/courier/types";
+import { COURIER_RULES, MIN_SHIPMENTS_FOR_RTO, STATS_DAYS, courierKey, isBlocked, isCourierRule, pickCourier, rtoPct } from "@/lib/shipping/courierChoice";
+import { courierChoiceContext } from "@/lib/shipping/courierStats";
 
 export const metadata = { title: "Compare couriers" };
 export const dynamic = "force-dynamic";

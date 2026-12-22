@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { INDIAN_STATES } from "@/lib/indianStates";
-import { codeProblem, MAIN_WAREHOUSE_ID, parseStates, receivedQty, transferProblems, WH_LIMITS, type TransferLine } from "@/lib/warehouseRules";
-import { ensureMainWarehouse, findBatchIn, nextTransferNumber } from "@/lib/warehouses";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { INDIAN_STATES } from "@/lib/core/indianStates";
+import { codeProblem, MAIN_WAREHOUSE_ID, parseStates, receivedQty, transferProblems, WH_LIMITS, type TransferLine } from "@/lib/inventory/warehouseRules";
+import { ensureMainWarehouse, findBatchIn, nextTransferNumber } from "@/lib/inventory/warehouses";
 
 type Result = { error?: string; ok?: string };
 class UserError extends Error {}
@@ -200,7 +200,7 @@ export async function receiveTransfer(_prev: Result | undefined, fd: FormData): 
       await tx.stockTransfer.update({ where: { id }, data: { status: "RECEIVED", receivedAt: new Date(), receivedBy: u.phone } });
       return { t: { ...t, variantIds }, short };
     });
-    if (t.variantIds.length) void import("@/lib/backInStock").then((m) => m.kickBackInStock([...new Set(t.variantIds)]));
+    if (t.variantIds.length) void import("@/lib/catalog/backInStock").then((m) => m.kickBackInStock([...new Set(t.variantIds)]));
     await logActivity(u.phone, "inventory", "received stock transfer", { target: t.number, targetId: id, detail: `${t.from.code} → ${t.to.code}${short ? ` · ${short} units short` : ""}` });
     revalidate(id);
     return { ok: short ? `${t.number} received with ${short} unit${short === 1 ? "" : "s"} short. Short units stay off stock; adjust if they turn up.` : `${t.number} received in ${t.to.code}.` };

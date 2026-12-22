@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { readSession, normalisePhone } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { quoteCart } from "@/lib/pricing";
-import { checkPincode } from "@/lib/shipping";
-import { scoreCod, COD_MESSAGES } from "@/lib/codRisk";
-import { limitRequest } from "@/lib/rateLimit";
-import { localModeFor } from "@/lib/localBooking";
+import { readSession, normalisePhone } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { quoteCart } from "@/lib/catalog/pricing";
+import { checkPincode } from "@/lib/shipping/shipping";
+import { scoreCod, COD_MESSAGES } from "@/lib/orders/codRisk";
+import { limitRequest } from "@/lib/core/rateLimit";
+import { localModeFor } from "@/lib/shipping/localBooking";
 
 const schema = z.object({
   lines: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(50), bundleId: z.string().max(40).optional().nullable(), bundleKey: z.string().max(40).optional().nullable() })).min(1).max(50),

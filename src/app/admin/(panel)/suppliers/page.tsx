@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { db, ci } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { supplierBalances } from "@/lib/purchasing";
+import { db, ci } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { supplierBalances } from "@/lib/inventory/purchasing";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
 import { deleteSupplier } from "../../deleteActions";

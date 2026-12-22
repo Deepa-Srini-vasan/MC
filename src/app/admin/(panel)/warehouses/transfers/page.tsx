@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { isTransferStatus, TRANSFER_STATUS } from "@/lib/warehouseRules";
+import { db } from "@/lib/core/db";
+import { isTransferStatus, TRANSFER_STATUS } from "@/lib/inventory/warehouseRules";
 import { pageGuard } from "../../guard";
 import { RowActions } from "../../RowActions";
 

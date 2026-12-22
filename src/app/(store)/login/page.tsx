@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getT } from "@/i18n/server";
-import { currentUser } from "@/lib/auth";
-import { safeNext } from "@/lib/otpRules";
+import { currentUser } from "@/lib/auth/auth";
+import { safeNext } from "@/lib/auth/otpRules";
 import { LoginClient } from "./LoginClient";
 
 export async function generateMetadata(): Promise<Metadata> {

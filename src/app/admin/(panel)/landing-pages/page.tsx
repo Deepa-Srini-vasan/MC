@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { istDateTime, sectionState } from "@/lib/homeSections";
-import { LP_LIMITS, PAGE_STATE, landingPath } from "@/lib/landingPageRules";
+import { db } from "@/lib/core/db";
+import { istDateTime, sectionState } from "@/lib/content/homeSections";
+import { LP_LIMITS, PAGE_STATE, landingPath } from "@/lib/marketing/landingPageRules";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { createLandingPage, deleteLandingPage } from "../../landingPageActions";

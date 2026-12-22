@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { PACKAGING_REASON, stockState } from "@/lib/packagingRules";
+import { db } from "@/lib/core/db";
+import { PACKAGING_REASON, stockState } from "@/lib/orders/packagingRules";
 import { saveMaterial, setPackagingUse } from "../../../packagingActions";
 import { pageGuard } from "../../guard";
 import { DeleteButton } from "../../DeleteButton";

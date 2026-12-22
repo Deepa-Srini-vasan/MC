@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { reportError } from "@/lib/monitor";
-import { db } from "@/lib/db";
-import { runSubscriptions } from "@/lib/subscriptions";
-import { expireStaleOrders } from "@/lib/orders";
-import { expirePoints, runBirthdayBonus } from "@/lib/loyalty";
-import { runCartRecovery } from "@/lib/cartRecovery";
+import { reportError } from "@/lib/core/monitor";
+import { db } from "@/lib/core/db";
+import { runSubscriptions } from "@/lib/orders/subscriptions";
+import { expireStaleOrders } from "@/lib/orders/orders";
+import { expirePoints, runBirthdayBonus } from "@/lib/marketing/loyalty";
+import { runCartRecovery } from "@/lib/orders/cartRecovery";
 
 /**
  * Scheduled job: renew due subscriptions, send reminders, expire unpaid orders and old points,

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { sectionState, toIstInput } from "@/lib/homeSections";
-import { LP_LIMITS, PAGE_STATE, landingPath } from "@/lib/landingPageRules";
-import { siteUrl } from "@/lib/site";
+import { db } from "@/lib/core/db";
+import { sectionState, toIstInput } from "@/lib/content/homeSections";
+import { LP_LIMITS, PAGE_STATE, landingPath } from "@/lib/marketing/landingPageRules";
+import { siteUrl } from "@/lib/core/site";
 import { pageGuard } from "../../guard";
 import { ActionForm } from "../../products/ActionForm";
 import { Icon } from "../../icons";

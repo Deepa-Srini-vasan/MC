@@ -4,10 +4,10 @@ import { getT, getLocale } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 import { Sparkle } from "@/components/story/Scenery";
-import { siteUrl, BRAND } from "@/lib/site";
-import { publishedFaqs } from "@/lib/faq";
-import { markdownToText, renderMarkdown } from "@/lib/markdown";
-import { getStoreContent, telHref, waHref } from "@/lib/storeContent";
+import { siteUrl, BRAND } from "@/lib/core/site";
+import { publishedFaqs } from "@/lib/content/faq";
+import { markdownToText, renderMarkdown } from "@/lib/core/markdown";
+import { getStoreContent, telHref, waHref } from "@/lib/content/storeContent";
 import { FaqList } from "./FaqList";
 
 export const dynamic = "force-dynamic";

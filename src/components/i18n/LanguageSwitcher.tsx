@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { SHOWN_LOCALES, LOCALE_NAME, LOCALE_SHORT, HTML_LANG, type Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
 import { localeHref, switchLocale } from "./switchLocale";
-import { UI_ICONS } from "@/lib/categoryIcons";
+import { UI_ICONS } from "@/lib/catalog/categoryIcons";
 
 /**
  * Language switcher. "compact" (header): a small drop-down showing the current language, opening the full

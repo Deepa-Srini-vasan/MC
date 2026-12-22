@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { db } from "@/lib/db";
-import { liveCategoryWhere, visibleProductWhere } from "@/lib/catalog";
-import { siteUrl } from "@/lib/site";
-import { landingPath } from "@/lib/landingPageRules";
-import { publishedWhere } from "@/lib/articles";
+import { db } from "@/lib/core/db";
+import { liveCategoryWhere, visibleProductWhere } from "@/lib/catalog/catalog";
+import { siteUrl } from "@/lib/core/site";
+import { landingPath } from "@/lib/marketing/landingPageRules";
+import { publishedWhere } from "@/lib/content/articles";
 import { HTML_LANG, SHOWN_LOCALES, localizedPath } from "@/i18n/config";
 
 // Built per request so scheduled products appear/disappear on time.

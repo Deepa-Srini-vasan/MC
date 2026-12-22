@@ -1,9 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { applyTrackingEvents } from "@/lib/courier/sync";
-import { normaliseShiprocketStatus, parseShiprocketDate, scansToEvents } from "@/lib/courier/shiprocket";
-import type { TrackEvent } from "@/lib/courier/types";
+import { db } from "@/lib/core/db";
+import { applyTrackingEvents } from "@/lib/shipping/courier/sync";
+import { normaliseShiprocketStatus, parseShiprocketDate, scansToEvents } from "@/lib/shipping/courier/shiprocket";
+import type { TrackEvent } from "@/lib/shipping/courier/types";
 
 /**
  * Shiprocket tracking webhook (Shiprocket panel → Settings → API → Webhooks).

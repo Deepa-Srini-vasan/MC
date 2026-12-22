@@ -1,6 +1,6 @@
-import { db } from "@/lib/db";
-import { homeState } from "@/lib/tax";
-import { reorderSuggestions, variantOptions } from "@/lib/purchasing";
+import { db } from "@/lib/core/db";
+import { homeState } from "@/lib/finance/tax";
+import { reorderSuggestions, variantOptions } from "@/lib/inventory/purchasing";
 
 /** Everything the PO editor needs: suppliers, pack sizes with last cost, and reorder suggestions. */
 export async function editorData(opts: { includeSupplierId?: string; includeVariantIds?: string[] } = {}) {

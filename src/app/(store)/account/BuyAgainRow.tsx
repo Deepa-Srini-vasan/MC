@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCart } from "@/components/cart";
 import { ProductImage } from "@/components/ProductImage";
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 import { useT } from "@/i18n/client";
 
 export type BuyAgainItem = {

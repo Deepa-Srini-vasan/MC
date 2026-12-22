@@ -1,5 +1,5 @@
-import { scheduleState } from "@/lib/catalog";
-import { istShort } from "@/lib/ist";
+import { scheduleState } from "@/lib/catalog/catalog";
+import { istShort } from "@/lib/core/ist";
 
 /** Live / Hidden / Scheduled pills for a product, with go-live and end times in IST. */
 export function ScheduleBadges({ p, now = new Date() }: { p: { isActive: boolean; publishAt: Date | null; unpublishAt: Date | null }; now?: Date }) {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { reportError } from "@/lib/monitor";
-import { runGiftCardJobs } from "@/lib/giftCards";
+import { reportError } from "@/lib/core/monitor";
+import { runGiftCardJobs } from "@/lib/payments/giftCards";
 
 /**
  * Scheduled job (every 15–60 minutes): sends gift cards scheduled for later whose date has come,

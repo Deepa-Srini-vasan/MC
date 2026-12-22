@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { db, ci } from "@/lib/db";
+import { db, ci } from "@/lib/core/db";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { Icon } from "../icons";

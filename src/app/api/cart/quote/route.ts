@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { quoteCart } from "@/lib/pricing";
-import { checkPincode } from "@/lib/shipping";
-import { readSession } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { limitRequest } from "@/lib/rateLimit";
-import { localModeFor } from "@/lib/localBooking";
+import { quoteCart } from "@/lib/catalog/pricing";
+import { checkPincode } from "@/lib/shipping/shipping";
+import { readSession } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { limitRequest } from "@/lib/core/rateLimit";
+import { localModeFor } from "@/lib/shipping/localBooking";
 
 export async function POST(req: Request) {
   const limited = limitRequest(req, "cartQuote");
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     paymentMethod: body.paymentMethod === "COD" ? "COD" : "ONLINE",
     codAllowedForPincode: pin ? pin.codAllowed : true,
     userId: session?.uid ?? null,
-    // Guest checkout prices the cart the way the order will be priced (src/lib/pricing.ts `guest`).
+    // Guest checkout prices the cart the way the order will be priced (src/lib/catalog/pricing.ts `guest`).
     guest: !session && body.checkout === true && body.guest === true,
     redeemPoints: body.subscribe ? 0 : Number(body.redeemPoints) || 0,
     subscriptionDiscountPct: body.subscribe ? (await getSettings()).subscriptionDiscountPct : 0,

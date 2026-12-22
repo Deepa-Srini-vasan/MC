@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { listProducts, catalogFacets, suggestSearch } from "@/lib/catalog";
+import { listProducts, catalogFacets, suggestSearch } from "@/lib/catalog/catalog";
 import { ProductGrid, filtersFrom, gridParams } from "@/components/ProductGrid";
 import { getLocale, getT } from "@/i18n/server";
-import { attributeFacets } from "@/lib/attributes";
+import { attributeFacets } from "@/lib/catalog/attributes";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {

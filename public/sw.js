@@ -8,7 +8,7 @@
  * - PRIVACY: nothing under /api, /admin, /checkout, /account, /pay, /order (and other signed-in
  *   or one-off pages listed in PRIVATE) is ever intercepted or cached. Those requests go straight
  *   to the network exactly as if there were no service worker, so the admin panel is unaffected.
- * - Push notifications (src/lib/webPush.ts): shows the title/body sent by the server; tapping opens
+ * - Push notifications (src/lib/messaging/webPush.ts): shows the title/body sent by the server; tapping opens
  *   the page it names (this site only), reusing an open tab when there is one.
  * Bump VERSION to drop old caches after changing this file.
  */

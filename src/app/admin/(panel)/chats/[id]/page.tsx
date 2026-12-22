@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { WA_CHAT_PAGE } from "@/lib/waBotRules";
+import { WA_CHAT_PAGE } from "@/lib/messaging/waBotRules";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { canSend } from "@/lib/campaigns";
-import { waHref } from "@/lib/storeContent";
+import { db } from "@/lib/core/db";
+import { canSend } from "@/lib/marketing/campaigns";
+import { waHref } from "@/lib/content/storeContent";
 import { pageGuard } from "../../guard";
 import { addTicketNote, deleteChat, setChatStatus, updateTicket } from "../../../chatActions";
 import { ActionForm } from "../../products/ActionForm";
-import { nextTicketNo } from "@/lib/chat";
-import { ROLE_ACCESS, STAFF_ROLES } from "@/lib/auth";
-import { TICKET_CATEGORIES, TICKET_PRIORITIES, REPLY_TARGET_HOURS, replyDueAt, ticketRef } from "@/lib/ticketRules";
+import { nextTicketNo } from "@/lib/messaging/chat";
+import { ROLE_ACCESS, STAFF_ROLES } from "@/lib/auth/auth";
+import { TICKET_CATEGORIES, TICKET_PRIORITIES, REPLY_TARGET_HOURS, replyDueAt, ticketRef } from "@/lib/messaging/ticketRules";
 import { AutoRefresh } from "../AutoRefresh";
 import { ReplyForm } from "./ReplyForm";
 

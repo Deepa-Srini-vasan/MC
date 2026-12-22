@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { getT } from "@/i18n/server";
-import { setMarketingConsent } from "@/lib/privacy";
+import { setMarketingConsent } from "@/lib/core/privacy";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();

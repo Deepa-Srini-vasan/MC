@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { listProducts, catalogFacets, liveCategoryWhere } from "@/lib/catalog";
-import { attributeFacets } from "@/lib/attributes";
-import { localizeCategories } from "@/lib/translate";
+import { db } from "@/lib/core/db";
+import { listProducts, catalogFacets, liveCategoryWhere } from "@/lib/catalog/catalog";
+import { attributeFacets } from "@/lib/catalog/attributes";
+import { localizeCategories } from "@/lib/core/translate";
 import { ProductGrid, filtersFrom, gridParams } from "@/components/ProductGrid";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
-import { siteUrl, BRAND } from "@/lib/site";
+import { siteUrl, BRAND } from "@/lib/core/site";
 import { getT, getLocale } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";
 import { localizedPath } from "@/i18n/config";

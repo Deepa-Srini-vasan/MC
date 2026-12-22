@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { getSettings } from "@/lib/settings";
-import { ACTIVE_REQUEST_STATUSES, DATA_REQUEST_STATUSES, DATA_REQUEST_TYPES, type DataRequestStatus, type DataRequestType } from "@/lib/privacyRules";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { getSettings } from "@/lib/core/settings";
+import { ACTIVE_REQUEST_STATUSES, DATA_REQUEST_STATUSES, DATA_REQUEST_TYPES, type DataRequestStatus, type DataRequestType } from "@/lib/core/privacyRules";
 import { pageGuard } from "../../guard";
 import { CloseRequestForm, RecordRequestForm, RequestNoteForm } from "./PrivacyAdminForms";
 

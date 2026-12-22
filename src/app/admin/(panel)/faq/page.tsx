@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { pageGuard } from "../guard";
-import { FAQ_CATEGORIES, FAQ_CATEGORY_LABEL, type FaqCategory } from "@/lib/faqRules";
+import { FAQ_CATEGORIES, FAQ_CATEGORY_LABEL, type FaqCategory } from "@/lib/content/faqRules";
 import { addStarterFaqs, deleteFaq, moveFaq, publishAllFaqs, togglePublishFaq } from "../../faqActions";
 import { FaqForm } from "./FaqForm";
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { pageGuard } from "../../guard";
 import { createStaffTicket } from "../../../chatActions";
 import { ActionForm } from "../../products/ActionForm";
-import { TICKET_CATEGORIES, TICKET_PRIORITIES } from "@/lib/ticketRules";
+import { TICKET_CATEGORIES, TICKET_PRIORITIES } from "@/lib/messaging/ticketRules";
 
 export const metadata = { title: "Log a support request" };
 

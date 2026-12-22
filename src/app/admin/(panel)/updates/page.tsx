@@ -1,7 +1,7 @@
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { redirect } from "next/navigation";
 import { pageGuard } from "../guard";
-import { FEED_KEY, appVersion, compareVersions, launcherBusy, readHistory, readLastCheck, readLogTail, readStaged, readStatus, runFeedCheck, underLauncher } from "@/lib/updates";
+import { FEED_KEY, appVersion, compareVersions, launcherBusy, readHistory, readLastCheck, readLogTail, readStaged, readStatus, runFeedCheck, underLauncher } from "@/lib/core/updates";
 import { discardUpdate } from "../../updateActions";
 import { CheckButtons, FeedForm, InstallForm, Progress, UploadCard } from "./UpdatesClient";
 

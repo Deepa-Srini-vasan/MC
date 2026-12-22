@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Sparkle } from "@/components/story/Scenery";
-import { SWATCHES, type BannerConfig, type NewsletterConfig, type TextConfig, type Swatch, type NeedsConfig, type ReelsConfig } from "@/lib/homeSectionTypes";
+import { SWATCHES, type BannerConfig, type NewsletterConfig, type TextConfig, type Swatch, type NeedsConfig, type ReelsConfig } from "@/lib/content/homeSectionTypes";
 import { MarkdownLite, inline, parseBlocks, titledItem } from "./MarkdownLite";
 
 /**

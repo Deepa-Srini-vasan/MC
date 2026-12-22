@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { listAttributes } from "@/lib/attributes";
-import { ATTRIBUTE_TYPE_LABEL, isAttributeType, parseOptions } from "@/lib/attributeRules";
+import { db } from "@/lib/core/db";
+import { listAttributes } from "@/lib/catalog/attributes";
+import { ATTRIBUTE_TYPE_LABEL, isAttributeType, parseOptions } from "@/lib/catalog/attributeRules";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../products/ActionForm";
 import { deleteAttribute } from "../../attributeActions";

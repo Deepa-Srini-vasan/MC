@@ -2,7 +2,7 @@ import type { Instrumentation } from "next";
 
 /** Next.js calls this for every uncaught server error (pages, server actions, route handlers). */
 export const onRequestError: Instrumentation.onRequestError = async (err, request, context) => {
-  const { reportError } = await import("./lib/monitor");
+  const { reportError } = await import("@/lib/core/monitor");
   await reportError(err, {
     where: `${context.routerKind} ${context.routeType}`,
     route: context.routePath,

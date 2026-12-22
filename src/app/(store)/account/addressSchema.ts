@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { INDIAN_STATES } from "@/lib/shipping";
+import { INDIAN_STATES } from "@/lib/shipping/shipping";
 import type { getT } from "@/i18n/server";
 
 type T = Awaited<ReturnType<typeof getT>>;

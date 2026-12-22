@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { getBooksSetting, loadAccounts } from "@/lib/books";
-import { GROUPS, NATURE_LABEL, type Nature } from "@/lib/booksRules";
-import { rupees } from "@/lib/money";
+import { getBooksSetting, loadAccounts } from "@/lib/finance/books";
+import { GROUPS, NATURE_LABEL, type Nature } from "@/lib/finance/booksRules";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../../guard";
 import { BooksNav } from "../BooksNav";
 import { ActionForm } from "../../products/ActionForm";

@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { lastStockAlert, EXPIRY_WARN_DAYS } from "@/lib/stockAlerts";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { lastStockAlert, EXPIRY_WARN_DAYS } from "@/lib/inventory/stockAlerts";
 import { addBatch, adjustBatch } from "../../actions";
 import { setLowStockAt, sendStockAlertNow } from "../../inventoryActions";
-import { ROLE_ACCESS } from "@/lib/auth";
+import { ROLE_ACCESS } from "@/lib/auth/auth";
 import { pageGuard } from "../guard";
 import { InvForm } from "./InvForm";
-import { onOrderByVariant } from "@/lib/purchasing";
-import { listWarehouses } from "@/lib/warehouses";
+import { onOrderByVariant } from "@/lib/inventory/purchasing";
+import { listWarehouses } from "@/lib/inventory/warehouses";
 
 export const metadata = { title: "Inventory" };
 

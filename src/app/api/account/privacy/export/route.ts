@@ -1,8 +1,8 @@
-import { currentUser, readSession } from "@/lib/auth";
-import { redirectTo } from "@/lib/http";
-import { limitKey } from "@/lib/rateLimit";
-import { buildExport, countRecentExports, logExport } from "@/lib/privacy";
-import { EXPORTS_PER_DAY, isSessionFresh } from "@/lib/privacyRules";
+import { currentUser, readSession } from "@/lib/auth/auth";
+import { redirectTo } from "@/lib/core/http";
+import { limitKey } from "@/lib/core/rateLimit";
+import { buildExport, countRecentExports, logExport } from "@/lib/core/privacy";
+import { EXPORTS_PER_DAY, isSessionFresh } from "@/lib/core/privacyRules";
 
 export const dynamic = "force-dynamic";
 

@@ -9,7 +9,7 @@ import {
   basketCount, buyField, buyUpgrade, cutterAt, dayGoal, loadSave, newGame, newSave, nextPrice, ownedCrops, priceOf,
   refreshOrders, regrowth, starsFor, startDay, stat, step, titleOf,
   type Basket, type CropId, type Game, type Order, type Prices, type Save, type UpgradeId,
-} from "@/lib/milletHarvest";
+} from "@/lib/content/milletHarvest";
 
 /** Stand-in colours until the pictures (public/game/<name>.webp) are added. */
 const CROP_TINT: Record<CropId, string> = { foxtail: "#e0ac2e", ragi: "#b0603c", jowar: "#e3c886", bajra: "#9aa765" };

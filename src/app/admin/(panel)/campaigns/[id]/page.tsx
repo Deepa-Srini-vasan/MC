@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { istShort, toIstInput } from "@/lib/ist";
-import { siteUrl } from "@/lib/site";
-import { BATCH_SIZE, canSend, conversionStats, CONVERSION_DAYS } from "@/lib/campaigns";
-import { EMPTY_SEGMENT, describeSegment, maskPhone, parseSegment } from "@/lib/segmentRules";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { istShort, toIstInput } from "@/lib/core/ist";
+import { siteUrl } from "@/lib/core/site";
+import { BATCH_SIZE, canSend, conversionStats, CONVERSION_DAYS } from "@/lib/marketing/campaigns";
+import { EMPTY_SEGMENT, describeSegment, maskPhone, parseSegment } from "@/lib/marketing/segmentRules";
 import { cancelCampaign, deleteCampaign, duplicateCampaign, sendNextBatch, unscheduleCampaign } from "../../../campaignActions";
 import { pageGuard } from "../../guard";
 import { CampaignEditor } from "../CampaignEditor";

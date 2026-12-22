@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
 import { isLocale } from "@/i18n/config";
 
 /**
  * Saves the storefront language a logged-in customer picked (language switcher) on their account,
- * so WhatsApp/SMS can use it (src/lib/notify.ts). Logged out: nothing to save (the cookie is enough).
+ * so WhatsApp/SMS can use it (src/lib/messaging/notify.ts). Logged out: nothing to save (the cookie is enough).
  */
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as { language?: unknown } | null;

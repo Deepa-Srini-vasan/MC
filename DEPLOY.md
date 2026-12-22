@@ -198,13 +198,13 @@ A job that fails returns HTTP 500 and is reported to `ERROR_WEBHOOK_URL`.
 | Where | URL | Settings |
 |---|---|---|
 | Razorpay Dashboard → Settings → Webhooks | `https://<domain>/api/payments/razorpay/webhook` | Secret = `RAZORPAY_WEBHOOK_SECRET`. Events: `payment.captured`, `order.paid`, `refund.processed`, `settlement.processed`. |
-| Shiprocket → Settings → API → Webhooks | `https://<domain>/api/shipping/webhook` | Token = `SHIPROCKET_WEBHOOK_TOKEN` (sent as `x-api-key`). Check the `TODO(verify)` notes in `src/lib/courier/shiprocket.ts` against Shiprocket's current docs. |
+| Shiprocket → Settings → API → Webhooks | `https://<domain>/api/shipping/webhook` | Token = `SHIPROCKET_WEBHOOK_TOKEN` (sent as `x-api-key`). Check the `TODO(verify)` notes in `src/lib/shipping/courier/shiprocket.ts` against Shiprocket's current docs. |
 
 ---
 
 ## 6. WhatsApp templates and SMS (DLT)
 
-**WhatsApp.** Outside a 24-hour chat window, WhatsApp only delivers pre-approved templates. The list of messages the store sends, the template name each one uses, its category and suggested wording is in `src/lib/messageTemplates.ts`.
+**WhatsApp.** Outside a 24-hour chat window, WhatsApp only delivers pre-approved templates. The list of messages the store sends, the template name each one uses, its category and suggested wording is in `src/lib/messaging/messageTemplates.ts`.
 
 1. In Meta Business Manager, create a WhatsApp Business Account, add and verify your business phone number, and create a **system user** token with `whatsapp_business_messaging` permission (`WHATSAPP_TOKEN`). Copy the **phone number id** (`WHATSAPP_PHONE_NUMBER_ID`).
 2. In WhatsApp Manager → Message templates, create each template from `messageTemplates.ts`: same **name**, language **English (en)**, the category shown (Utility or Marketing), and body variables `{{1}}`, `{{2}}` in the order listed in `params`. Meta often rejects templates that are mostly a variable; if that happens, write fuller wording with the variables in the middle, and update `params` to match.
@@ -279,7 +279,7 @@ Photos are in the bucket; turn on bucket versioning if you want to protect them 
 - **One server copy.** Rate limits (OTP, checkout, reviews…), staff sign-in limits and error-alert limits are kept in memory per copy. With two or more copies, each counts separately. For more copies, move them to Redis or use your host's / Cloudflare's rate-limit rules.
 - **CSV import files** wait on the local disk (`UPLOAD_DIR/imports`) between preview and apply. With more than one server copy, or a host that wipes the disk between requests, preview and apply must hit the same machine.
 - **Long import transaction.** Applying a CSV import runs in one database transaction for up to 3 minutes. PostgreSQL handles this, but if you use a connection pooler in *transaction* mode (PgBouncer, Supabase pooler on port 6543) make sure its timeouts allow it, or point `DATABASE_URL` at the direct connection.
-- **Search is case-insensitive on both databases** (handled by `ci()` in `src/lib/db.ts`). Sorting by text can order upper/lower case differently on PostgreSQL than on SQLite.
+- **Search is case-insensitive on both databases** (handled by `ci()` in `src/lib/core/db.ts`). Sorting by text can order upper/lower case differently on PostgreSQL than on SQLite.
 - **Concurrency.** PostgreSQL lets orders run truly in parallel. Stock is taken with a guarded update, so it can't go below zero. Coupon and offer use limits and loyalty point balances are checked in application code and could be exceeded by a few in an exact-same-moment race.
 - **Content-Security-Policy** allows inline scripts (Next.js needs them without per-request nonces), and product images from any `https` address.
 - **Photos are buffered**, not streamed: each is at most 5 MB and read fully from the bucket before being sent.

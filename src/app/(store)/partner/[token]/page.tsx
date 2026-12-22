@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { partnerView, shareUrl } from "@/lib/affiliates";
-import { APPROVE_AFTER_DAYS, COMMISSION_LABEL, type CommissionStatus } from "@/lib/affiliateRules";
-import { rupees } from "@/lib/money";
+import { partnerView, shareUrl } from "@/lib/marketing/affiliates";
+import { APPROVE_AFTER_DAYS, COMMISSION_LABEL, type CommissionStatus } from "@/lib/marketing/affiliateRules";
+import { rupees } from "@/lib/core/money";
 
 /**
  * A partner's private stats page (/partner/<token>; the token is in Admin → Affiliates). Shows only their

@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { visibleProductWhere } from "@/lib/catalog";
-import { currentUser } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { INDIAN_STATES } from "@/lib/shipping";
-import { FREQUENCIES } from "@/lib/subscriptions";
+import { db } from "@/lib/core/db";
+import { visibleProductWhere } from "@/lib/catalog/catalog";
+import { currentUser } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { INDIAN_STATES } from "@/lib/shipping/shipping";
+import { FREQUENCIES } from "@/lib/orders/subscriptions";
 import { SubscribeClient } from "./SubscribeClient";
 import { getT } from "@/i18n/server";
-import { localizeProduct } from "@/lib/translate";
+import { localizeProduct } from "@/lib/core/translate";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {

@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { normalisePhone, requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { walletBalance } from "@/lib/wallet";
-import { closeDataRequest, createDataRequest, executeDeletion } from "@/lib/privacy";
-import { blockText, DATA_REQUEST_TYPES, isDataRequestType } from "@/lib/privacyRules";
+import { db } from "@/lib/core/db";
+import { normalisePhone, requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { walletBalance } from "@/lib/payments/wallet";
+import { closeDataRequest, createDataRequest, executeDeletion } from "@/lib/core/privacy";
+import { blockText, DATA_REQUEST_TYPES, isDataRequestType } from "@/lib/core/privacyRules";
 
 type Result = { error?: string; ok?: string } | undefined;
 

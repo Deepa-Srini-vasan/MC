@@ -1,7 +1,7 @@
 import fs from "node:fs";
-import { logActivity } from "@/lib/audit";
-import { launcherBusy, MAX_PACKAGE_BYTES, newIncomingFile, sendRequest, underLauncher } from "@/lib/updates";
-import { requireOwner, sameOrigin } from "@/lib/updatesAuth";
+import { logActivity } from "@/lib/core/audit";
+import { launcherBusy, MAX_PACKAGE_BYTES, newIncomingFile, sendRequest, underLauncher } from "@/lib/core/updates";
+import { requireOwner, sameOrigin } from "@/lib/core/updatesAuth";
 
 export const dynamic = "force-dynamic";
 

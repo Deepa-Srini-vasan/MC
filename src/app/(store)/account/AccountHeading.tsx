@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AccountIcon, type AccountIconName } from "@/lib/accountIcons";
+import { AccountIcon, type AccountIconName } from "@/lib/content/accountIcons";
 
 /** The one heading style for every My account section: icon, title, optional line under it, optional action on the right. */
 export function AccountHeading({ icon, title, sub, action }: { icon: AccountIconName; title: string; sub?: string; action?: ReactNode }) {

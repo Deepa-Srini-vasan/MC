@@ -1,20 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { canRefund, refundLimitFor, refundLimitMessage } from "@/lib/refundLimits";
-import { getSettings } from "@/lib/settings";
-import { logActivity } from "@/lib/audit";
-import { rupees } from "@/lib/money";
-import { awardPoints, reversePointsForReturn } from "@/lib/loyalty";
-import { bookReturnPickup, courierErrorMessage } from "@/lib/courier";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { canRefund, refundLimitFor, refundLimitMessage } from "@/lib/orders/refundLimits";
+import { getSettings } from "@/lib/core/settings";
+import { logActivity } from "@/lib/core/audit";
+import { rupees } from "@/lib/core/money";
+import { awardPoints, reversePointsForReturn } from "@/lib/marketing/loyalty";
+import { bookReturnPickup, courierErrorMessage } from "@/lib/shipping/courier";
 import {
   ReturnError, RETURN_STATUS_LABEL, createReplacementOrder, notifyReturn, pointsFor, refundLimit, restockReturn, syncOrderStatus,
-} from "@/lib/returns";
+} from "@/lib/orders/returns";
 import { recordOrderRefund, type FormResult } from "./orderActions";
 import { refundable } from "./(panel)/orders/helpers";
-import { CreditNoteError, issueRefundCreditNote } from "@/lib/creditNotes";
+import { CreditNoteError, issueRefundCreditNote } from "@/lib/finance/creditNotes";
 
 async function guard() {
   const u = await requireStaff("orders");
@@ -186,7 +186,7 @@ export async function receiveReturn(_p: FormResult | undefined, fd: FormData): P
     if (e instanceof ReturnError) return stale(r);
     throw e;
   }
-  if (restock) void import("@/lib/backInStock").then((m) => m.kickBackInStock()); // returned units may be back on sale
+  if (restock) void import("@/lib/catalog/backInStock").then((m) => m.kickBackInStock()); // returned units may be back on sale
   await after(r, u.phone, "received return", `received, check ${qc === "PASS" ? "passed" : "failed"}${qcNote ? ` (${qcNote})` : ""}${summary ? `; stock: ${summary}` : ""}`, "RECEIVED");
   return { ok: `Received. ${restock ? "Good units are back in stock." : "Nothing was put back in stock."}` };
 }

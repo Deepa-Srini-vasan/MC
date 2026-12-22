@@ -1,4 +1,4 @@
-import { PRIORITY_LABEL, tagClass } from "@/lib/orderTagStyle";
+import { PRIORITY_LABEL, tagClass } from "@/lib/orders/orderTagStyle";
 
 /** Order tag pills (orders list, order page, pack station). */
 export function TagPills({ tags, className = "" }: { tags: { id: string; name: string; color: string }[]; className?: string }) {

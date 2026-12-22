@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { ci, db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { GIFT_STATUS_LABEL, maskPhone, outstandingGiftCards, validityMonths } from "@/lib/giftCards";
-import { totalWalletBalances } from "@/lib/wallet";
+import { ci, db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { GIFT_STATUS_LABEL, maskPhone, outstandingGiftCards, validityMonths } from "@/lib/payments/giftCards";
+import { totalWalletBalances } from "@/lib/payments/wallet";
 import { pageGuard } from "../guard";
 import { CancelForm, GoodwillForm, ResendForm } from "./GiftCardForms";
 

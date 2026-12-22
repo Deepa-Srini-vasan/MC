@@ -1,11 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { advanceFor } from "@/lib/b2bAdvance";
+import { advanceFor } from "@/lib/b2b/b2bAdvance";
 import { useEffect, useMemo, useState } from "react";
-import { rupees } from "@/lib/money";
-import type { B2BQuote } from "@/lib/b2b";
-import { orderLines, readSheetFile } from "@/lib/sheetFile";
+import { rupees } from "@/lib/core/money";
+import type { B2BQuote } from "@/lib/b2b/b2b";
+import { orderLines, readSheetFile } from "@/lib/core/sheetFile";
 import { useT } from "@/i18n/client";
 import type { TFn } from "@/i18n/core";
 import type { TKey } from "@/i18n/types";

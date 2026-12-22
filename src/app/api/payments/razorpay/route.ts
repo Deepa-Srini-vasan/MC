@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { ownOrderWhere } from "@/lib/guestOrders"; // own order, or one this browser placed as a guest
-import { createRazorpayOrder, razorpayEnabled } from "@/lib/payments";
-import { gatewayChargePaise } from "@/lib/codRisk";
-import { autopayLive, createMandateOrder, ensureCustomer, UPI_AUTOPAY_MAX_PAISE } from "@/lib/razorpayRecurring";
+import { db } from "@/lib/core/db";
+import { ownOrderWhere } from "@/lib/orders/guestOrders"; // own order, or one this browser placed as a guest
+import { createRazorpayOrder, razorpayEnabled } from "@/lib/payments/payments";
+import { gatewayChargePaise } from "@/lib/orders/codRisk";
+import { autopayLive, createMandateOrder, ensureCustomer, UPI_AUTOPAY_MAX_PAISE } from "@/lib/payments/razorpayRecurring";
 
 /** Creates (or reuses) the Razorpay order for one of our orders. */
 export async function POST(req: Request) {

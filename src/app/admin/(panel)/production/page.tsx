@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { fmtDay, todayIst } from "@/lib/purchasing";
-import { OPEN_RUN_STATUSES, RUN_PILL, RUN_STATUS_LABEL, loadPlan, type PlanLine } from "@/lib/production";
+import { db } from "@/lib/core/db";
+import { fmtDay, todayIst } from "@/lib/inventory/purchasing";
+import { OPEN_RUN_STATUSES, RUN_PILL, RUN_STATUS_LABEL, loadPlan, type PlanLine } from "@/lib/inventory/production";
 import { createProductionRun } from "../../productionActions";
 import { ActionForm } from "../suppliers/ActionForm";
 import { pageGuard } from "../guard";

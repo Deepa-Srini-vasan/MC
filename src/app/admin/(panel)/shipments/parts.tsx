@@ -1,6 +1,6 @@
 import { ActionForm } from "../orders/ActionForm";
 import { ndrReattempt, ndrReturn } from "../../shipmentActions";
-import { SHIPMENT_CODE_LABEL, type ShipmentCode } from "@/lib/courier/types";
+import { SHIPMENT_CODE_LABEL, type ShipmentCode } from "@/lib/shipping/courier/types";
 
 export const NDR_STATUS_LABEL: Record<string, string> = {
   OPEN: "Action needed",

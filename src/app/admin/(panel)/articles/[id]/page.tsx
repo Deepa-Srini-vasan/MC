@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { pickerAssets } from "@/lib/media";
+import { pickerAssets } from "@/lib/content/media";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { splitList } from "@/lib/articles";
+import { db } from "@/lib/core/db";
+import { splitList } from "@/lib/content/articles";
 import { pageGuard } from "../../guard";
 import { ActionForm } from "../../products/ActionForm";
 import { ArticleForm } from "../ArticleForm";

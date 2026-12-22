@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { OFFER_TYPES, APPLIES_TO, describeOffer, type OfferType } from "@/lib/offerText";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { OFFER_TYPES, APPLIES_TO, describeOffer, type OfferType } from "@/lib/marketing/offerText";
 
 /** Result shape shown inline by ActionForm. */
 type Result = { error?: string; ok?: boolean; message?: string; at?: number } | undefined;

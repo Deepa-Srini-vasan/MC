@@ -1,4 +1,4 @@
-import { getStoreContent, telHref, waHref } from "@/lib/storeContent";
+import { getStoreContent, telHref, waHref } from "@/lib/content/storeContent";
 import { getT } from "@/i18n/server";
 
 /** "Contact us: Call … · WhatsApp · email" for orders the customer can't change online. */

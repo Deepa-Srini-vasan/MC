@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { readSession, normalisePhone } from "@/lib/auth";
-import { createSubscription } from "@/lib/subscriptions";
-import { checkPincode, INDIAN_STATES } from "@/lib/shipping";
+import { db } from "@/lib/core/db";
+import { readSession, normalisePhone } from "@/lib/auth/auth";
+import { createSubscription } from "@/lib/orders/subscriptions";
+import { checkPincode, INDIAN_STATES } from "@/lib/shipping/shipping";
 
 const schema = z.object({
   items: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(20) })).min(1).max(20),

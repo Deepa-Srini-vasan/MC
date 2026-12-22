@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "./cart";
 import { ProductImage } from "./ProductImage";
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 import { useT } from "@/i18n/client";
 
 type Suggestion = {

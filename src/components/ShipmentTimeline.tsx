@@ -1,8 +1,8 @@
-import { SHIPMENT_CODE_LABEL, type ShipmentCode } from "@/lib/courier/types";
+import { SHIPMENT_CODE_LABEL, type ShipmentCode } from "@/lib/shipping/courier/types";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 import { rich } from "@/app/(store)/account/rich";
-import { trackingNeedsAwb } from "@/lib/courier/manualCouriers";
+import { trackingNeedsAwb } from "@/lib/shipping/courier/manualCouriers";
 
 type Scan = { id: string; code: string | null; status: string; location: string | null; note: string | null; at: Date };
 

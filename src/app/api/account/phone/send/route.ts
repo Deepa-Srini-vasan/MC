@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { currentUser, normalisePhone } from "@/lib/auth";
-import { notify } from "@/lib/notify";
-import { limitRequestShared } from "@/lib/rateLimit";
-import { changePurpose, issueOtp, isOtpChannel, whatsappOtpAvailable } from "@/lib/otp";
+import { db } from "@/lib/core/db";
+import { currentUser, normalisePhone } from "@/lib/auth/auth";
+import { notify } from "@/lib/messaging/notify";
+import { limitRequestShared } from "@/lib/core/rateLimit";
+import { changePurpose, issueOtp, isOtpChannel, whatsappOtpAvailable } from "@/lib/auth/otp";
 
 /** Change mobile number, step 1: send a code to the new number. */
 export async function POST(req: Request) {

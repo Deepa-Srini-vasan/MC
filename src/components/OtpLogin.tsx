@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import { apiText, rich } from "./cartText";
-import { OTP, cleanPhoneInput, maskPhone, mmss, type OtpChannel } from "@/lib/otpRules";
+import { OTP, cleanPhoneInput, maskPhone, mmss, type OtpChannel } from "@/lib/auth/otpRules";
 
 type Step = "phone" | "code" | "name" | "email";
 

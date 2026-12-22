@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { sectionState } from "@/lib/homeSections";
+import { db } from "@/lib/core/db";
+import { sectionState } from "@/lib/content/homeSections";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
 import { SectionList } from "./SectionList";

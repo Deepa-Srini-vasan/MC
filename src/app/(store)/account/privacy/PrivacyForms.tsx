@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useServerForm } from "@/components/useServerForm";
 import { useT } from "@/i18n/client";
-import { readConsent, writeConsent, CONSENT_EVENT, type Consent } from "@/lib/analytics";
-import type { DeletionBlock } from "@/lib/privacyRules";
+import { readConsent, writeConsent, CONSENT_EVENT, type Consent } from "@/lib/marketing/analytics";
+import type { DeletionBlock } from "@/lib/core/privacyRules";
 import { requestCorrection, requestDeletion, sendPrivacyCode, verifyPrivacyCode } from "./actions";
 
 const rupees = (p: number) => `₹${(p / 100).toLocaleString("en-IN", { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;

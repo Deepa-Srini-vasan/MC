@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ProductCardView } from "../ProductCardView";
-import type { PublicCard } from "@/lib/cards";
+import type { PublicCard } from "@/lib/content/cards";
 import { useT } from "@/i18n/client";
 
 const KEY = "nfz_recent_v1";

@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { useCart } from "@/components/cart";
 import { ProductImage } from "@/components/ProductImage";
 import { CompareToggle } from "@/components/compare/CompareToggle";
-import { rupees, pricePerKg, discountPct } from "@/lib/money";
+import { rupees, pricePerKg, discountPct } from "@/lib/core/money";
 import { useT } from "@/i18n/client";
 import { apiErrorText } from "@/i18n/apiError";
 import type { TFn } from "@/i18n/core";

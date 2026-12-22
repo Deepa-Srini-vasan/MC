@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useServerForm } from "@/components/useServerForm";
-import { INDIAN_STATES } from "@/lib/indianStates";
+import { INDIAN_STATES } from "@/lib/core/indianStates";
 import { deleteShippingRule, saveShippingRule } from "../../shippingRuleActions";
 import { Msg } from "./ShippingForms";
 

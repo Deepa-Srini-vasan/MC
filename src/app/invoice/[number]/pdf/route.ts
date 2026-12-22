@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { readSession } from "@/lib/auth";
-import { invoiceOrderFor } from "@/lib/invoiceOrder";
-import { invoicePdf } from "@/lib/invoicePdf";
+import { readSession } from "@/lib/auth/auth";
+import { invoiceOrderFor } from "@/lib/orders/invoiceOrder";
+import { invoicePdf } from "@/lib/finance/invoicePdf";
 
 /** The tax invoice as a PDF download (same access rules as the invoice page). */
 export async function GET(_req: Request, { params }: { params: Promise<{ number: string }> }) {

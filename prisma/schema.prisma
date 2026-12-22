@@ -60,7 +60,7 @@ model User {
   membership    BusinessMember?
   // Customer said no to WhatsApp reminders (cart recovery, offers). Order updates still go out.
   marketingOptOut Boolean @default(false)
-  // Welcome series (src/lib/welcome.ts): when the welcome message and the follow-up email went out (or were settled)
+  // Welcome series (src/lib/marketing/welcome.ts): when the welcome message and the follow-up email went out (or were settled)
   welcomeSentAt         DateTime?
   welcomeFollowupSentAt DateTime?
   // Admin controls: a blocked customer can't log in or order; adminNote is staff-only.
@@ -85,7 +85,7 @@ model User {
   loyaltyTier     String  @default("MEMBER")
   tierUpdatedAt   DateTime?
   stockAlerts     StockAlert[]
-  // Privacy (DPDP Act 2023, src/lib/privacy.ts): set when the account was deleted at the customer's request.
+  // Privacy (DPDP Act 2023, src/lib/core/privacy.ts): set when the account was deleted at the customer's request.
   // The row stays (orders and invoices point to it) but every personal field is blanked and the
   // phone becomes "deleted:<random>", so the number can sign up again as a new customer.
   deletedAt       DateTime?
@@ -130,7 +130,7 @@ model Category {
   sortOrder   Int       @default(0)
   // Switched off: hidden from the store (menu, home page, its page) with its products and sub-categories.
   isActive    Boolean   @default(true)
-  // Sub-categories: one level deep (rules in src/lib/categoryTree.ts). null = a main category.
+  // Sub-categories: one level deep (rules in src/lib/catalog/categoryTree.ts). null = a main category.
   parentId    String?
   parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
   children    Category[] @relation("CategoryTree")
@@ -188,7 +188,7 @@ model Product {
   videos       ProductVideo[]
 }
 
-// Staff-picked "goes well with" products for a product page / cart suggestions (src/lib/recommendations.ts)
+// Staff-picked "goes well with" products for a product page / cart suggestions (src/lib/catalog/recommendations.ts)
 model ProductPairing {
   id              String  @id @default(cuid())
   productId       String
@@ -279,7 +279,7 @@ model Coupon {
   affiliate      Affiliate?
 }
 
-// Influencer / affiliate partner (Admin → Affiliates, src/lib/affiliates.ts). Their code is a normal coupon:
+// Influencer / affiliate partner (Admin → Affiliates, src/lib/marketing/affiliates.ts). Their code is a normal coupon:
 // the customer gets its discount and the partner earns commissionPct of the order's goods value on orders that used it.
 model Affiliate {
   id            String    @id @default(cuid())
@@ -424,7 +424,7 @@ model Order {
   // Automatic follow-ups after delivery
   // Store wallet money used to pay for this order (paise; part of the payment, not a discount)
   walletPaise     Int         @default(0)
-  // Cancellation: who cancelled (CUSTOMER | STAFF | SYSTEM), the reason (CANCEL_REASONS in src/lib/orderSelfService.ts)
+  // Cancellation: who cancelled (CUSTOMER | STAFF | SYSTEM), the reason (CANCEL_REASONS in src/lib/orders/orderSelfService.ts)
   // and an optional note; cancelRefundTo is the customer's refund choice when money was received (WALLET | ORIGINAL)
   cancelledBy     String?
   cancelReason    String?
@@ -432,7 +432,7 @@ model Order {
   cancelRefundTo  String?
   // Set when the customer changed the delivery address themselves (before packing)
   addressChangedAt DateTime?
-  // Campaign attribution at checkout (last non-direct click within 30 days, from the mc_utm cookie; see src/lib/utm.ts).
+  // Campaign attribution at checkout (last non-direct click within 30 days, from the mc_utm cookie; see src/lib/marketing/utm.ts).
   // Sanitised lowercase codes only, never full URLs or personal data. Empty on staff-entered orders.
   utmSource       String?
   utmMedium       String?
@@ -440,14 +440,14 @@ model Order {
   landingRef      String? // referring site's host only, e.g. "instagram.com" (only with analytics consent)
   hasGclid        Boolean     @default(false) // landed from a Google Ads click (only with analytics consent)
   hasFbclid       Boolean     @default(false) // landed from a Facebook/Instagram click (only with analytics consent)
-  // Meta Conversions API (src/lib/metaCapi.ts): browser cookies/IP/user agent, only with analytics consent; cleared once sent
+  // Meta Conversions API (src/lib/marketing/metaCapi.ts): browser cookies/IP/user agent, only with analytics consent; cleared once sent
   adMatch         String?
   capiSentAt      DateTime?
-  // Local delivery by our own riders (src/lib/localDelivery.ts). COURIER | LOCAL.
+  // Local delivery by our own riders (src/lib/shipping/localDelivery.ts). COURIER | LOCAL.
   // LOCAL orders carry a booked slot: IST date "YYYY-MM-DD", the slot template id and a snapshot of its times
   // (minutes after midnight IST) so a later template edit never changes what the customer was promised.
   deliveryMode    String      @default("COURIER")
-  advancePaise    Int         @default(0) // B2B part-advance: paid by bank transfer before the order is confirmed (src/lib/b2bAdvance.ts)
+  advancePaise    Int         @default(0) // B2B part-advance: paid by bank transfer before the order is confirmed (src/lib/b2b/b2bAdvance.ts)
   express         Boolean     @default(false) // customer paid for express delivery (shipping rule with an express fee)
   slotDate        String?
   slotId          String?
@@ -464,8 +464,8 @@ model Order {
   creditNotes     CreditNote[]
   reviewRequestedAt DateTime?
   reorderRemindedAt DateTime?
-  dueRemindedAt   DateTime? // last overdue-dues reminder for a B2B credit order (src/lib/b2bDues.ts)
-  // Failed-payment recovery (src/lib/paymentRecovery.ts): "finish paying" reminder, and the "order not placed" message after the unpaid order expired
+  dueRemindedAt   DateTime? // last overdue-dues reminder for a B2B credit order (src/lib/b2b/b2bDues.ts)
+  // Failed-payment recovery (src/lib/payments/paymentRecovery.ts): "finish paying" reminder, and the "order not placed" message after the unpaid order expired
   payReminderAt     DateTime?
   payLapsedAt       DateTime?
   returns         ReturnRequest[]
@@ -475,9 +475,9 @@ model Order {
   updatedAt       DateTime    @updatedAt
   items           OrderItem[]
   events          OrderEvent[]
-  // Staff priority for packing: 0 = normal, 1 = high, 2 = urgent (src/lib/orderTags.ts). Queues sort by this, then oldest.
+  // Staff priority for packing: 0 = normal, 1 = high, 2 = urgent (src/lib/orders/orderTags.ts). Queues sort by this, then oldest.
   priority        Int         @default(0)
-  // Duplicate check at order creation (src/lib/duplicateOrders.ts): the earlier order this one looks like,
+  // Duplicate check at order creation (src/lib/orders/duplicateOrders.ts): the earlier order this one looks like,
   // and FLAGGED (staff to check) | CLEARED ("Not a duplicate"). A cancelled duplicate keeps FLAGGED for the record.
   duplicateOfId   String?
   duplicateCheck  String?
@@ -495,12 +495,12 @@ model Order {
 
 /**
  * Staff-defined order labels ("Gift", "VIP", "Call before delivery"). Rows with an `auto` key are added by
- * rules at order creation (src/lib/orderTags.ts): FIRST_ORDER | VIP | GIFT | SUBSCRIPTION | B2B | LOCAL | HIGH_VALUE | DUPLICATE.
+ * rules at order creation (src/lib/orders/orderTags.ts): FIRST_ORDER | VIP | GIFT | SUBSCRIPTION | B2B | LOCAL | HIGH_VALUE | DUPLICATE.
  */
 model OrderTag {
   id        String         @id @default(cuid())
   name      String         @unique
-  // Colour key from TAG_COLORS in src/lib/orderTags.ts
+  // Colour key from TAG_COLORS in src/lib/orders/orderTags.ts
   color     String         @default("grey")
   auto      String?        @unique
   createdAt DateTime       @default(now())
@@ -645,7 +645,7 @@ model Serviceable {
   etaDays       Int
 }
 
-// Location-based shipping rules (src/lib/shippingRules.ts): a delivery fee, free-delivery threshold and COD
+// Location-based shipping rules (src/lib/shipping/shippingRules.ts): a delivery fee, free-delivery threshold and COD
 // switch for some pincodes or states. The most specific active rule wins (longest pincode prefix, then state).
 model ShippingRule {
   id             String   @id @default(cuid())
@@ -663,7 +663,7 @@ model ShippingRule {
   updatedAt      DateTime @updatedAt
 }
 
-// Developer API (src/lib/apiKeys.ts, /api/v1/*): read-only keys for your own tools (ERP, Tally, Zapier...).
+// Developer API (src/lib/auth/apiKeys.ts, /api/v1/*): read-only keys for your own tools (ERP, Tally, Zapier...).
 // Only a SHA-256 hash of the key is stored; staff see the full key once, when it's made.
 model ApiKey {
   id         String    @id @default(cuid())
@@ -677,7 +677,7 @@ model ApiKey {
   createdAt  DateTime  @default(now())
 }
 
-// Webhooks (src/lib/webhooks.ts): we POST signed JSON to your URL when orders are created or change status.
+// Webhooks (src/lib/messaging/webhooks.ts): we POST signed JSON to your URL when orders are created or change status.
 model Webhook {
   id          String            @id @default(cuid())
   url         String
@@ -944,7 +944,7 @@ model Campaign {
   id           String    @id @default(cuid())
   name         String
   channel      String    @default("WHATSAPP") // WHATSAPP | SMS
-  // Segment rules as JSON (see src/lib/segments.ts)
+  // Segment rules as JSON (see src/lib/marketing/segments.ts)
   segment      String    @default("{}")
   message      String // may contain {name}, {first_name}, {points}, {tier}, {coupon}, {link}
   couponCode   String?
@@ -1148,7 +1148,7 @@ model HomeSection {
   // BANNER | PRODUCTS | CATEGORIES | FLASH_SALE | TESTIMONIALS | RECIPES | NEWSLETTER | TEXT
   type      String
   title     String?
-  config    String    @default("{}") // JSON settings per type (see src/lib/homeSections.ts)
+  config    String    @default("{}") // JSON settings per type (see src/lib/content/homeSections.ts)
   sortOrder Int       @default(0)
   isActive  Boolean   @default(true)
   startsAt  DateTime?
@@ -1163,7 +1163,7 @@ model HomeSection {
 }
 
 // A standalone campaign page at /pages/<slug>, built from the same blocks as the home page
-// (Admin → Content → Landing pages; rules in src/lib/landingPageRules.ts).
+// (Admin → Content → Landing pages; rules in src/lib/marketing/landingPageRules.ts).
 model LandingPage {
   id              String    @id @default(cuid())
   slug            String    @unique
@@ -1305,7 +1305,7 @@ model Setting {
   value String
 }
 
-// 301 redirects from the old store's URLs (Admin → Redirects). Looked up by src/lib/redirects.ts for
+// 301 redirects from the old store's URLs (Admin → Redirects). Looked up by src/lib/content/redirects.ts for
 // /products, /collections, /blogs and /pages paths that no longer exist.
 model Redirect {
   id        String   @id @default(cuid())
@@ -1318,7 +1318,7 @@ model Redirect {
 }
 
 // Store-edited wording for an email (Admin → Email templates). Without a row the built-in default
-// from src/lib/emailTemplates.ts is used.
+// from src/lib/messaging/emailTemplates.ts is used.
 model EmailTemplate {
   key        String   @id // e.g. welcome, order_shipped
   subject    String
@@ -1334,7 +1334,7 @@ model EmailTemplate {
 // Store FAQ page (/faq), edited in Admin → Store FAQ. Tamil / Hindi fields are optional (empty = English).
 model FaqItem {
   id         String   @id @default(cuid())
-  category   String // a key of FAQ_CATEGORIES in src/lib/faq.ts
+  category   String // a key of FAQ_CATEGORIES in src/lib/content/faq.ts
   question   String
   answer     String // markdown-lite
   questionTa String?
@@ -1514,7 +1514,7 @@ model Subscription {
   payMode        String   @default("AUTOPAY")
   // NONE | PENDING | ACTIVE | FAILED
   mandateStatus  String   @default("PENDING")
-  mandateRef     String? // Razorpay token id of the UPI AutoPay mandate (src/lib/razorpayRecurring.ts)
+  mandateRef     String? // Razorpay token id of the UPI AutoPay mandate (src/lib/payments/razorpayRecurring.ts)
   rzpCustomerId  String? // Razorpay customer the mandate belongs to
   shipName       String
   shipPhone      String
@@ -1574,7 +1574,7 @@ model CartSnapshot {
   recoveredOrderId String?
 }
 
-// ---------- Privacy rights (DPDP Act 2023; src/lib/privacy.ts, rules in src/lib/privacyRules.ts) ----------
+// ---------- Privacy rights (DPDP Act 2023; src/lib/core/privacy.ts, rules in src/lib/core/privacyRules.ts) ----------
 
 // A privacy request: data download, correction, account deletion, or a grievance / other question.
 // From the customer's account (source CUSTOMER), the public /privacy-request form (PUBLIC) or entered by staff (STAFF).
@@ -1624,7 +1624,7 @@ model ConsentEvent {
   @@index([userId, createdAt])
 }
 
-// Store chat widget (src/lib/chat.ts). A visitor's thread is found by a random token kept in the
+// Store chat widget (src/lib/messaging/chat.ts). A visitor's thread is found by a random token kept in the
 // httpOnly mc_chat cookie; only its SHA-256 hash is stored here.
 model ChatThread {
   id             String        @id @default(cuid())
@@ -1644,7 +1644,7 @@ model ChatThread {
   closedBy       String?
   createdAt      DateTime      @default(now())
   messages       ChatMessage[]
-  // Ticket fields (QA-168): staff triage of a chat. See src/lib/ticketRules.ts.
+  // Ticket fields (QA-168): staff triage of a chat. See src/lib/messaging/ticketRules.ts.
   ticketNo       Int?          @unique
   category       String        @default("GENERAL") // GENERAL | ORDER | DELIVERY | PAYMENT | PRODUCT | RETURN | BUSINESS
   priority       String        @default("NORMAL") // LOW | NORMAL | HIGH | URGENT
@@ -1682,7 +1682,7 @@ model ChatMessage {
   @@index([threadId, createdAt])
 }
 
-// Custom product attributes (Admin → Catalogue → Product attributes, src/lib/attributes.ts): extra details staff
+// Custom product attributes (Admin → Catalogue → Product attributes, src/lib/catalog/attributes.ts): extra details staff
 // define once ("Cooking time", "Spice level", "Suitable for") and fill in per product. Shown in a "Product details"
 // table on the product page and in Compare; CHOICE / MULTI / YES_NO ones can be store filters (?f_<key>=<code>).
 model ProductAttribute {
@@ -1821,7 +1821,7 @@ model StockTransferItem {
   receivedBatchId String? // the batch in the destination warehouse they were added to
 }
 
-// Admin → Message templates: per message key, what overrides the defaults in src/lib/messageTemplates.ts.
+// Admin → Message templates: per message key, what overrides the defaults in src/lib/messaging/messageTemplates.ts.
 // Empty fields fall back to the code default.
 model MessageTemplate {
   key           String   @id // notify() template key, e.g. order_shipped
@@ -1881,7 +1881,7 @@ model PackagingMovement {
   @@index([orderId])
 }
 
-// Product approval workflow (Admin → Products → Approvals; src/lib/productApproval.ts). When switched on,
+// Product approval workflow (Admin → Products → Approvals; src/lib/catalog/productApproval.ts). When switched on,
 // staff other than admins can't change what customers see directly: making a product or pack size live, and
 // changes to a live product's details, photo or prices, wait here until an admin approves them.
 model ProductChange {
@@ -1921,7 +1921,7 @@ model ProductVideo {
   @@index([approved])
 }
 
-// Browser push notifications (src/lib/webPush.ts). One row per browser that said yes.
+// Browser push notifications (src/lib/messaging/webPush.ts). One row per browser that said yes.
 model PushSubscription {
   id         String    @id @default(cuid())
   endpoint   String    @unique // the browser's push service address (Google, Mozilla, Apple, Microsoft)
@@ -2017,7 +2017,7 @@ model NewsletterSubscriber {
   @@index([confirmedAt])
 }
 
-// ---------------- Accounts (books) — src/lib/books.ts ----------------
+// ---------------- Accounts (books) — src/lib/finance/books.ts ----------------
 // Double-entry books kept inside the admin. Sales, credit notes, gateway payments and settlements,
 // business payments, COD collections, wallet and gift cards, purchases and supplier payments are
 // posted automatically from the store's own records (worked out each time, so they never drift);

@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { getSettings } from "@/lib/settings";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { getSettings } from "@/lib/core/settings";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
 import { LdForm } from "../local-deliveries/LdForm";
 import { addLocalPincodes, changeHoliday, changeLocalPincode, deleteSlot, saveLocalSettings, saveSlot } from "../../localDeliveryActions";
-import { allSlotDays } from "@/lib/localBooking";
-import { dayLabel, istParts, parseDays, timeRange, toClock } from "@/lib/localSlots";
+import { allSlotDays } from "@/lib/shipping/localBooking";
+import { dayLabel, istParts, parseDays, timeRange, toClock } from "@/lib/shipping/localSlots";
 
 export const metadata = { title: "Local delivery" };
 

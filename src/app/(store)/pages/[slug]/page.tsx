@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { resolveOldPath } from "@/lib/redirects";
-import { requireStaff } from "@/lib/auth";
-import { activeHomeSections, allHomeSections } from "@/lib/homeSections";
-import { isPageLive, landingPageBySlug, landingPath, metaDescriptionFor, pageSummary } from "@/lib/landingPages";
-import { BRAND } from "@/lib/site";
+import { resolveOldPath } from "@/lib/content/redirects";
+import { requireStaff } from "@/lib/auth/auth";
+import { activeHomeSections, allHomeSections } from "@/lib/content/homeSections";
+import { isPageLive, landingPageBySlug, landingPath, metaDescriptionFor, pageSummary } from "@/lib/marketing/landingPages";
+import { BRAND } from "@/lib/core/site";
 import { HomeSections } from "@/components/home/HomeSections";
 
 /**

@@ -501,7 +501,7 @@ html[data-locale="ta"] .theme-organic .btn { overflow-wrap: anywhere; text-align
   }
 }
 
-/* ---------- Client artwork replacing small drawings (see src/lib/siteArt.ts) ----------
+/* ---------- Client artwork replacing small drawings (see src/lib/content/siteArt.ts) ----------
    <html data-art="..."> lists the pictures that exist; only then is the file loaded and the drawing hidden. */
 .art { display: none; background: center / contain no-repeat; }
 html[data-art~="eye"] .art-eye { display: inline-block; background-image: url("/brand/icons/ui-eye.webp"); }

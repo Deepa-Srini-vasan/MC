@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { visibleProductWhere } from "@/lib/catalog";
-import { currentUser } from "@/lib/auth";
-import { limitRequest } from "@/lib/rateLimit";
+import { db } from "@/lib/core/db";
+import { visibleProductWhere } from "@/lib/catalog/catalog";
+import { currentUser } from "@/lib/auth/auth";
+import { limitRequest } from "@/lib/core/rateLimit";
 
 export const dynamic = "force-dynamic";
 const MAX_ITEMS = 200;

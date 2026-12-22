@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { reportError } from "@/lib/monitor";
-import { runFollowups } from "@/lib/followups";
+import { reportError } from "@/lib/core/monitor";
+import { runFollowups } from "@/lib/orders/followups";
 
 /**
  * Scheduled job (hourly): welcome messages for new accounts, review requests, reorder reminders and affiliate commission updates
- * after delivery. See src/lib/followups.ts.
+ * after delivery. See src/lib/orders/followups.ts.
  * Call it with the header `x-cron-secret: <CRON_SECRET>`. Without CRON_SECRET it only runs in local development.
  */
 export async function POST(req: Request) {

@@ -10,8 +10,8 @@
  */
 import { readFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
-import { parseCsv } from "../../src/lib/csvImport";
-import { directoryColumns, toPincodeRow, type PincodeRow } from "../../src/lib/pincodeDirectoryParse";
+import { parseCsv } from "../../src/lib/core/csvImport";
+import { directoryColumns, toPincodeRow, type PincodeRow } from "../../src/lib/shipping/pincodeDirectoryParse";
 
 const file = process.argv[2];
 if (!file) {

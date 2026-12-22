@@ -1,12 +1,12 @@
-import { db } from "@/lib/db";
-import { BUCKET_LABEL, CLEARANCE_PREFIX, daysLeft, expiryBucket } from "@/lib/expiryRules";
-import { requireStaff } from "@/lib/auth";
-import { parseRange, salesOrders, istDay, gstInvoiceOrders, creditNotesInRange, isB2CL, salesByCampaign, salesByStaff } from "@/lib/reports";
-import { orderTaxLines, isIntraState } from "@/lib/tax";
-import { parseCreditLines } from "@/lib/creditNotes";
-import { getSettings } from "@/lib/settings";
-import { GST_STATE_CODES } from "@/lib/gstin";
-import { toCsv, inr } from "@/lib/csv";
+import { db } from "@/lib/core/db";
+import { BUCKET_LABEL, CLEARANCE_PREFIX, daysLeft, expiryBucket } from "@/lib/catalog/expiryRules";
+import { requireStaff } from "@/lib/auth/auth";
+import { parseRange, salesOrders, istDay, gstInvoiceOrders, creditNotesInRange, isB2CL, salesByCampaign, salesByStaff } from "@/lib/finance/reports";
+import { orderTaxLines, isIntraState } from "@/lib/finance/tax";
+import { parseCreditLines } from "@/lib/finance/creditNotes";
+import { getSettings } from "@/lib/core/settings";
+import { GST_STATE_CODES } from "@/lib/finance/gstin";
+import { toCsv, inr } from "@/lib/core/csv";
 
 const STATE_CODE = Object.fromEntries(Object.entries(GST_STATE_CODES).map(([code, name]) => [name.toLowerCase(), code]));
 /** Plain descriptions for the HSN codes used in this catalogue; anything else falls back to the product name. */

@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
-import { requireApprovedBusiness, B2B_PAYMENT_LABEL, orderBalance } from "@/lib/b2b";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
+import { requireApprovedBusiness, B2B_PAYMENT_LABEL, orderBalance } from "@/lib/b2b/b2b";
 import { OrderTimeline } from "@/components/OrderTimeline";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 import { rich } from "../../../account/rich";
-import { getStoreLegal, LEGAL_ENTITY } from "@/lib/storeContent";
+import { getStoreLegal, LEGAL_ENTITY } from "@/lib/content/storeContent";
 
 
 export default async function B2BOrderDetail({ params }: { params: Promise<{ number: string }> }) {

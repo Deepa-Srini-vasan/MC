@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { reportError } from "@/lib/monitor";
-import { runCampaigns } from "@/lib/campaigns";
+import { reportError } from "@/lib/core/monitor";
+import { runCampaigns } from "@/lib/marketing/campaigns";
 
 /**
  * Scheduled job (every 5 minutes): starts broadcasts whose scheduled time has come, sends the next

@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
 import { pageGuard } from "../../guard";
-import { canRefund as roleCanRefund } from "@/lib/refundLimits";
+import { canRefund as roleCanRefund } from "@/lib/orders/refundLimits";
 import { ActionForm } from "../../orders/ActionForm";
 import { refundable } from "../../orders/helpers";
 import {
   FREQUENT_RETURNER, NO_PICKUP_BELOW_PAISE, POINTS_BONUS_PCT, RESOLUTION_LABEL, RETURN_REASON_LABEL, RETURN_STATUS_LABEL, RETURN_TYPE_LABEL,
   refundLimit, suggestNoPickup,
-} from "@/lib/returns";
+} from "@/lib/orders/returns";
 import {
   approveReturn, closeReturn, createReturnReplacement, markReturnPickedUp, receiveReturn, refundReturn, rejectReturn, saveReturnNote, scheduleReturnPickup,
 } from "../../../returnActions";

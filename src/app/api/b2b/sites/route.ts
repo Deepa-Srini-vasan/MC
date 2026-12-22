@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { currentBusiness, canOrder } from "@/lib/b2b";
-import { normalisePhone } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { currentBusiness, canOrder } from "@/lib/b2b/b2b";
+import { normalisePhone } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
 
 /** Saved delivery sites of the signed-in business (QA-028). Same state as the registered address. */
 const MAX_SITES = 30;

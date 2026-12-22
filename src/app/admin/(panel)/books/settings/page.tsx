@@ -1,7 +1,7 @@
-import { db } from "@/lib/db";
-import { getBooksSetting, stockValueFromBatches } from "@/lib/books";
-import { rupees } from "@/lib/money";
-import { istDay } from "@/lib/reports";
+import { db } from "@/lib/core/db";
+import { getBooksSetting, stockValueFromBatches } from "@/lib/finance/books";
+import { rupees } from "@/lib/core/money";
+import { istDay } from "@/lib/finance/reports";
 import { pageGuard } from "../../guard";
 import { BooksNav } from "../BooksNav";
 import { ActionForm } from "../../products/ActionForm";

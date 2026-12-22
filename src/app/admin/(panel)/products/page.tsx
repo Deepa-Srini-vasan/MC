@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { nutritionMissing } from "@/lib/nutrition";
-import { treeOrder } from "@/lib/categoryTree";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { nutritionMissing } from "@/lib/catalog/nutrition";
+import { treeOrder } from "@/lib/catalog/categoryTree";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
 import { findProducts, readFilters, STATUSES } from "./query";
 import { ScheduleBadges } from "./ScheduleBadges";
-import { getSettings } from "@/lib/settings";
+import { getSettings } from "@/lib/core/settings";
 import { deleteProduct, toggleProductVisibility } from "../../catalogActions";
 import { RowActions } from "../RowActions";
 

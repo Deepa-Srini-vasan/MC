@@ -14,7 +14,7 @@ type Line = EditorLine & { key: number };
 const GST_RATES = [0, 5, 12, 18, 28];
 const UNITS = ["units", "kg", "g", "litre", "rolls", "boxes", "bags", "pieces"];
 
-/* Same integer maths as src/lib/purchasing.ts (kept here because that file reads the database). */
+/* Same integer maths as src/lib/inventory/purchasing.ts (kept here because that file reads the database). */
 function toPaise(raw: string): number | null {
   const s = raw.replace(/[,₹\s]/g, "");
   if (!/^\d{1,9}(\.\d{1,2})?$/.test(s)) return null;

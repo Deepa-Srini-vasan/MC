@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { checkStopToken, unsubscribeStockAlert } from "@/lib/backInStock";
+import { db } from "@/lib/core/db";
+import { checkStopToken, unsubscribeStockAlert } from "@/lib/catalog/backInStock";
 
 /**
  * Link in back-in-stock WhatsApp messages. The link carries an alert id and a signature, never the

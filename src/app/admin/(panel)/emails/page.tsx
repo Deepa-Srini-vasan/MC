@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { pageGuard } from "../guard";
-import { emailContent } from "@/lib/email";
-import { messagingMode } from "@/lib/notify";
-import { getSettings } from "@/lib/settings";
-import { welcomeSummary } from "@/lib/welcome";
-import { canSend } from "@/lib/campaigns";
-import { EMAIL_DEFS, EMAIL_KEYS } from "@/lib/emailTemplates";
+import { emailContent } from "@/lib/messaging/email";
+import { messagingMode } from "@/lib/messaging/notify";
+import { getSettings } from "@/lib/core/settings";
+import { welcomeSummary } from "@/lib/marketing/welcome";
+import { canSend } from "@/lib/marketing/campaigns";
+import { EMAIL_DEFS, EMAIL_KEYS } from "@/lib/messaging/emailTemplates";
 import { toggleEmailTemplate } from "../../emailActions";
 
 export const metadata = { title: "Email templates" };

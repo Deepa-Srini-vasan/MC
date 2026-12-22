@@ -7,9 +7,9 @@
  * Uses the same rules as the app: delivered retail spend in the last 12 months, refunds taken off,
  * thresholds from Settings. Running it again is safe.
  */
-import { db } from "../../src/lib/db";
-import { getSettings } from "../../src/lib/settings";
-import { TIER_LABEL, isTier, rollingSpendByUser, tierForSpend } from "../../src/lib/loyaltyTiers";
+import { db } from "../../src/lib/core/db";
+import { getSettings } from "../../src/lib/core/settings";
+import { TIER_LABEL, isTier, rollingSpendByUser, tierForSpend } from "../../src/lib/marketing/loyaltyTiers";
 
 const apply = process.argv.includes("--apply");
 

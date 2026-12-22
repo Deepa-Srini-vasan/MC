@@ -1,14 +1,14 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { ownOrderWhere } from "@/lib/guestOrders";
-import { configuredGateways, testPaymentsEnabled } from "@/lib/payments";
-import { gatewayOrder, shownGateways } from "@/lib/gatewayRules";
-import { getSettings } from "@/lib/settings";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { ownOrderWhere } from "@/lib/orders/guestOrders";
+import { configuredGateways, testPaymentsEnabled } from "@/lib/payments/payments";
+import { gatewayOrder, shownGateways } from "@/lib/payments/gatewayRules";
+import { getSettings } from "@/lib/core/settings";
+import { rupees } from "@/lib/core/money";
 import { PayClient } from "./PayClient";
 import { rich } from "@/components/cartText";
-import { gatewayChargePaise, isAdvanceDue } from "@/lib/codRisk";
+import { gatewayChargePaise, isAdvanceDue } from "@/lib/orders/codRisk";
 import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PayPage({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ retry?: string }> }) {
   const { number } = await params;
   const { retry } = await searchParams;
-  // The customer's own order, or one this browser placed as a guest (src/lib/guestOrders.ts).
+  // The customer's own order, or one this browser placed as a guest (src/lib/orders/guestOrders.ts).
   const where = await ownOrderWhere(number);
   if (!where) redirect(`/login?next=/pay/${number}`);
   const order = await db.order.findFirst({ where });

@@ -1,13 +1,13 @@
 "use server";
 
-import { NO_ORDER_WORK, canWorkOrders } from "@/lib/refundLimits";
+import { NO_ORDER_WORK, canWorkOrders } from "@/lib/orders/refundLimits";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { changeOrderStatus } from "@/lib/orders";
-import { logActivity } from "@/lib/audit";
-import { orderSlotLabel } from "@/lib/localBooking";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { changeOrderStatus } from "@/lib/orders/orders";
+import { logActivity } from "@/lib/core/audit";
+import { orderSlotLabel } from "@/lib/shipping/localBooking";
 
 async function guard() {
   const u = await requireStaff("orders");

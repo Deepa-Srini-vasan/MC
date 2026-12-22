@@ -1,12 +1,12 @@
-import { ROLE_INFO, needsTwoStepSetup, readSession } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { recoveryCodesLeft } from "@/lib/staffSecurity";
+import { ROLE_INFO, needsTwoStepSetup, readSession } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { recoveryCodesLeft } from "@/lib/auth/staffSecurity";
 import { pageGuard } from "../guard";
 import { Avatar, MyAccountForm, PhotoForm, SectionHead } from "../users/StaffForms";
 import { AttemptTable, SessionGrid } from "../users/SecurityLists";
 import { SignOutOthers, TwoStepCard } from "./SecurityCards";
 import { signOutSession } from "../../securityActions";
-import { initialsOf } from "@/lib/profile";
+import { initialsOf } from "@/lib/auth/profile";
 import { ADMIN_ART, Art } from "../Art";
 import { Icon } from "../icons";
 

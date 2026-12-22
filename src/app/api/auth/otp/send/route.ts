@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { normalisePhone } from "@/lib/auth";
-import { notify } from "@/lib/notify";
-import { limitRequestShared } from "@/lib/rateLimit";
-import { issueOtp, isOtpChannel, whatsappOtpAvailable } from "@/lib/otp";
+import { normalisePhone } from "@/lib/auth/auth";
+import { notify } from "@/lib/messaging/notify";
+import { limitRequestShared } from "@/lib/core/rateLimit";
+import { issueOtp, isOtpChannel, whatsappOtpAvailable } from "@/lib/auth/otp";
 
 /** What the login form can offer (WhatsApp only when it is set up). */
 export async function GET() {

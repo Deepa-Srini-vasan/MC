@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { istDay } from "@/lib/reports";
-import { VOUCHER_TYPES } from "@/lib/booksRules";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { istDay } from "@/lib/finance/reports";
+import { VOUCHER_TYPES } from "@/lib/finance/booksRules";
 import { pageGuard } from "../../../guard";
 import { ActionForm } from "../../../products/ActionForm";
 import { cancelVoucher } from "../../../../booksActions";

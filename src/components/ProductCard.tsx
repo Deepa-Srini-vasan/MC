@@ -1,7 +1,7 @@
 import { ProductCardView } from "./ProductCardView";
-import { toCard, type CardProduct } from "@/lib/catalog";
-import { activeOffers, badgeFor } from "@/lib/offers";
-import { withProof } from "@/lib/socialProof";
+import { toCard, type CardProduct } from "@/lib/catalog/catalog";
+import { activeOffers, badgeFor } from "@/lib/marketing/offers";
+import { withProof } from "@/lib/catalog/socialProof";
 
 export async function ProductCard({ p }: { p: CardProduct }) {
   const c = toCard(p);

@@ -2,16 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { saveImage, deleteImage } from "@/lib/uploads";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { saveImage, deleteImage } from "@/lib/content/uploads";
 import {
   SECTION_INFO, defaultConfig, fromIstInput, isSectionType, parseConfig, parseSection, type SectionType,
-} from "@/lib/homeSections";
-import { POPUP_DEFAULTS, popupKey, type WelcomePopupSettings } from "@/lib/storeContent";
-import { couponIsLive } from "@/lib/welcomePopup";
-import { LP_LIMITS, landingPath } from "@/lib/landingPageRules";
+} from "@/lib/content/homeSections";
+import { POPUP_DEFAULTS, popupKey, type WelcomePopupSettings } from "@/lib/content/storeContent";
+import { couponIsLive } from "@/lib/marketing/welcomePopup";
+import { LP_LIMITS, landingPath } from "@/lib/marketing/landingPageRules";
 
 /** Home page builder and welcome pop-up (Admin → Home page builder, Admin → Store info & banner). */
 

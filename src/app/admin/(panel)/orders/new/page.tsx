@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { INDIAN_STATES } from "@/lib/shipping";
+import { db } from "@/lib/core/db";
+import { INDIAN_STATES } from "@/lib/shipping/shipping";
 import { pageGuard } from "../../guard";
 import { NewOrderForm, type VariantOption } from "./NewOrderForm";
 

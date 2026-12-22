@@ -1,4 +1,4 @@
-import { describeDevice, maskPhone, METHOD_LABEL, REASON_LABEL } from "@/lib/staffSecurity";
+import { describeDevice, maskPhone, METHOD_LABEL, REASON_LABEL } from "@/lib/auth/staffSecurity";
 
 const when = (d: Date) => d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 

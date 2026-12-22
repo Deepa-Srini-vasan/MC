@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { SUB_STATUS_LABEL, frequencyLabel } from "@/lib/subscriptions";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { SUB_STATUS_LABEL, frequencyLabel } from "@/lib/orders/subscriptions";
 import { runRenewalsNow, adminSubscriptionAction } from "../../actions";
 import { pageGuard } from "../guard";
 

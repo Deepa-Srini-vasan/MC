@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { GST_STATE_CODES } from "@/lib/gstin";
-import { canHandleSupplierMoney } from "@/lib/purchasing";
+import { GST_STATE_CODES } from "@/lib/finance/gstin";
+import { canHandleSupplierMoney } from "@/lib/inventory/purchasing";
 import { pageGuard } from "../../guard";
 import { SupplierForm } from "../SupplierForm";
 

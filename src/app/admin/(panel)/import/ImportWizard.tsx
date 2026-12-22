@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type DragEvent } from "react";
 import { useServerForm } from "@/components/useServerForm";
 import { applyImport, previewImport, type ApplyState, type PreviewState } from "../../importActions";
-import type { ImportKind, RowResult } from "@/lib/csvImport";
+import type { ImportKind, RowResult } from "@/lib/core/csvImport";
 import { Icon } from "../icons";
 
 export type KindView = {

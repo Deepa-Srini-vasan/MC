@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { eligiblePacks, isBundleLive } from "@/lib/bundles";
+import { db } from "@/lib/core/db";
+import { eligiblePacks, isBundleLive } from "@/lib/catalog/bundles";
 import { describeBoxText } from "@/components/boxes/describeBox";
 import { getT, getLocale } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";
-import { requireStaff } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth/auth";
 import { BoxBuilder } from "@/components/boxes/BoxBuilder";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
-import { siteUrl } from "@/lib/site";
-import { BUILD_A_BOX } from "@/lib/features";
+import { siteUrl } from "@/lib/core/site";
+import { BUILD_A_BOX } from "@/lib/core/features";
 
 export const dynamic = "force-dynamic";
 

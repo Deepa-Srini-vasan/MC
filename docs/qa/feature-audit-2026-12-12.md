@@ -14,7 +14,7 @@ Legend: ✅ done · 🟡 partly done · ❌ missing
 |---|---|
 | App starts (`npm run dev`) | ✅ after reinstalling dependencies (see Setup issue below) |
 | Type check (`tsc --noEmit`) | ✅ no errors |
-| Lint (`next lint`) | ✅ no errors, 4 minor warnings (unused `eslint-disable` comments; one unused expression in `src/lib/affiliates.ts:66`) |
+| Lint (`next lint`) | ✅ no errors, 4 minor warnings (unused `eslint-disable` comments; one unused expression in `src/lib/marketing/affiliates.ts:66`) |
 | Unit tests (all 34 test files) | ✅ 187 passed, 0 failed |
 | Storefront pages (home, category, product, search, boxes, recipes, FAQ, business, track, login, checkout, gift cards, compare, policies, privacy request, Tamil, Hindi) | ✅ all load (200) |
 | sitemap.xml, robots.txt, Google product feed, health API, web app manifest | ✅ all load |
@@ -38,11 +38,11 @@ These are placeholders or gaps that would be a legal, money or trust problem on 
 | 3 | **B2B bank details** for transfers are "[to be added]" | `src/app/(store)/b2b/orders/[number]/page.tsx:13` | ❌ |
 | 4 | Grievance officer is still "[to be added]" (set in Admin → Store info) | admin setting | ❌ |
 | 5 | **Product nutrition values** in the seed data are placeholders ("— g"); real label values needed | `prisma/seed.ts:15` | ❌ |
-| 6 | Policies text is a draft; privacy rules need a lawyer's review under the DPDP Act (several `TODO(lawyer)` notes) | `src/app/(store)/policies/[slug]/page.tsx`, `src/lib/storeContent.ts`, `src/lib/settings.ts` | 🟡 |
+| 6 | Policies text is a draft; privacy rules need a lawyer's review under the DPDP Act (several `TODO(lawyer)` notes) | `src/app/(store)/policies/[slug]/page.tsx`, `src/lib/content/storeContent.ts`, `src/lib/core/settings.ts` | 🟡 |
 | 7 | **No 301 redirects** from the old site's URLs; this loses Google rankings at switch-over | `next.config.ts`, `src/middleware.ts` | ❌ |
-| 8 | **Migration import** handles products, prices and stock only; no import for customers, past orders or reviews | `src/lib/csvImport.ts` | 🟡 |
-| 9 | Provider code written from docs but **not yet checked against the live APIs**: Shiprocket (about 12 `TODO(verify)`), Razorpay refund/settlement payloads, Razorpay sync | `src/lib/courier/shiprocket.ts`, `src/app/api/payments/razorpay/webhook/route.ts`, `src/lib/razorpaySync.ts` | 🟡 |
-| 10 | WhatsApp templates must be approved in Meta, per language | `src/lib/messageTemplates.ts` | 🟡 |
+| 8 | **Migration import** handles products, prices and stock only; no import for customers, past orders or reviews | `src/lib/core/csvImport.ts` | 🟡 |
+| 9 | Provider code written from docs but **not yet checked against the live APIs**: Shiprocket (about 12 `TODO(verify)`), Razorpay refund/settlement payloads, Razorpay sync | `src/lib/shipping/courier/shiprocket.ts`, `src/app/api/payments/razorpay/webhook/route.ts`, `src/lib/payments/razorpaySync.ts` | 🟡 |
+| 10 | WhatsApp templates must be approved in Meta, per language | `src/lib/messaging/messageTemplates.ts` | 🟡 |
 | 11 | Tamil and Hindi text are machine drafts; needs a native speaker's review | `src/i18n/ta`, `src/i18n/hi` | 🟡 |
 | 12 | Live keys, Postgres, S3, cron jobs, real admin account (see README → Before going live, DEPLOY.md) | env / hosting | ❌ not set up |
 
@@ -56,8 +56,8 @@ These are placeholders or gaps that would be a legal, money or trust problem on 
 | COD | **"Reply YES" WhatsApp confirmation** | 🟡 | Message is sent, but there's no inbound WhatsApp webhook, so staff confirm by hand |
 | COD | **Auto-cancel when the customer doesn't confirm** | ❌ | No job cancels unconfirmed COD orders |
 | COD | **OTP for high-value COD orders** | ❌ | High-value orders only get a tag |
-| Refunds | **Refund to source through the gateway** | 🟡 | Refunds are recorded after staff pay them by hand; no Razorpay/Cashfree refund API call (`src/lib/refunds.ts`) |
-| Subscriptions | **UPI AutoPay / e-mandate** | ❌ | `chargeMandate()` only works in test mode; live renewals always fall back to a WhatsApp payment link (`src/lib/subscriptions.ts:65`) |
+| Refunds | **Refund to source through the gateway** | 🟡 | Refunds are recorded after staff pay them by hand; no Razorpay/Cashfree refund API call (`src/lib/orders/refunds.ts`) |
+| Subscriptions | **UPI AutoPay / e-mandate** | ❌ | `chargeMandate()` only works in test mode; live renewals always fall back to a WhatsApp payment link (`src/lib/orders/subscriptions.ts:65`) |
 | Confirmation | **Order SMS** | ❌ | SMS is used only for login codes; order updates go by WhatsApp, email and push |
 | Confirmation | **GST invoice as PDF** | 🟡 | Invoice is a printable web page; no PDF is generated or emailed |
 | Confirmation | Delivery estimate on the thank-you page | ❌ | |
@@ -111,7 +111,7 @@ These are placeholders or gaps that would be a legal, money or trust problem on 
 
 | Item | Status | Details |
 |---|---|---|
-| **"Accounts" staff role** (invoices, GST reports, credit notes, no product changes) | ❌ | Roles are Admin, Manager, Sales, Warehouse, Support, Delivery (`src/lib/auth.ts:13`) |
+| **"Accounts" staff role** (invoices, GST reports, credit notes, no product changes) | ❌ | Roles are Admin, Manager, Sales, Warehouse, Support, Delivery (`src/lib/auth/auth.ts:13`) |
 | Per-role refund limit for Support | ❌ | Only an overall refund policy cap |
 | Bulk invoice printing and pick list | 🟡 | Bulk packing slips and labels work; invoices print one at a time |
 | Near-expiry clearance list | 🟡 | Near-expiry is flagged; no clearance/markdown workflow |

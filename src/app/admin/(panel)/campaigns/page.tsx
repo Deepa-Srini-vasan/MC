@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { istShort } from "@/lib/ist";
-import { canSend, conversionStats, CONVERSION_DAYS } from "@/lib/campaigns";
-import { describeSegment, parseSegment } from "@/lib/segmentRules";
-import { followupSummary } from "@/lib/followups";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { istShort } from "@/lib/core/ist";
+import { canSend, conversionStats, CONVERSION_DAYS } from "@/lib/marketing/campaigns";
+import { describeSegment, parseSegment } from "@/lib/marketing/segmentRules";
+import { followupSummary } from "@/lib/orders/followups";
 import { pageGuard } from "../guard";
 import { Icon } from "../icons";
 import { STATUS_PILL } from "./shared";

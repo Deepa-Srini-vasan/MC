@@ -1,9 +1,9 @@
-import { db } from "@/lib/db";
-import { MAX_VIDEOS, PROVIDER_LABEL, thumbUrl, watchUrl, type VideoProvider } from "@/lib/productVideoRules";
+import { db } from "@/lib/core/db";
+import { MAX_VIDEOS, PROVIDER_LABEL, thumbUrl, watchUrl, type VideoProvider } from "@/lib/catalog/productVideoRules";
 import { addProductVideo, approveProductVideo, moveProductVideo, removeProductVideo } from "../../../productVideoActions";
 import { ActionForm } from "../../suppliers/ActionForm";
 
-/** Product videos on the admin product page (src/lib/productVideoRules.ts). */
+/** Product videos on the admin product page (src/lib/catalog/productVideoRules.ts). */
 export async function VideosCard({ productId, isAdmin, color }: { productId: string; isAdmin: boolean; color: string }) {
   const videos = await db.productVideo.findMany({ where: { productId }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
   const small = "text-xs font-semibold text-leaf-700 underline disabled:opacity-40";

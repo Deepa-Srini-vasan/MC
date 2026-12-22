@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { pageGuard } from "../../guard";
 import { MOVEMENT_REASON_LABEL, MOVEMENT_REASON_PILL, filterQuery, movementInclude, movementsWhere, parseMovementFilters } from "../ledger";
 

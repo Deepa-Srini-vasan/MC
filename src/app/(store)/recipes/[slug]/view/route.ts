@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { readSession, isStaff } from "@/lib/auth";
-import { hit, clientIp } from "@/lib/rateLimit";
-import { BOT_UA, publishedWhere } from "@/lib/articles";
+import { db } from "@/lib/core/db";
+import { readSession, isStaff } from "@/lib/auth/auth";
+import { hit, clientIp } from "@/lib/core/rateLimit";
+import { BOT_UA, publishedWhere } from "@/lib/content/articles";
 
 /**
  * Counts one view of a published recipe/article. The page calls this a few seconds after it

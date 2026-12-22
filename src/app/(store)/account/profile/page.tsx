@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { currentUser } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { GENDERS, LANGUAGES, DIET_PREFS, KIDS_AGES, birthdayInput } from "@/lib/profile";
+import { currentUser } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { GENDERS, LANGUAGES, DIET_PREFS, KIDS_AGES, birthdayInput } from "@/lib/auth/profile";
 import { ProfileForm } from "./ProfileForm";
 import { SignInSecurity } from "./SignInSecurity";
 import { ProfilePhoto } from "./ProfilePhoto";

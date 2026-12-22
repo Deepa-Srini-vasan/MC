@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { countdownOffers, defaultConfig, isSectionType, parseSection, sectionState, SECTION_INFO, toIstInput } from "@/lib/homeSections";
-import { landingPath } from "@/lib/landingPageRules";
-import { pickerAssets } from "@/lib/media";
+import { db } from "@/lib/core/db";
+import { countdownOffers, defaultConfig, isSectionType, parseSection, sectionState, SECTION_INFO, toIstInput } from "@/lib/content/homeSections";
+import { landingPath } from "@/lib/marketing/landingPageRules";
+import { pickerAssets } from "@/lib/content/media";
 import { pageGuard } from "../../guard";
 import { ActionForm } from "../../products/ActionForm";
 import { deleteSection, duplicateSection, toggleSection } from "../../../homeActions";

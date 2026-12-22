@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { fmtDay, todayIst } from "@/lib/purchasing";
-import { OPEN_RUN_STATUSES, RUN_PILL, RUN_STATUS_LABEL, defaultBatchNo } from "@/lib/production";
+import { db } from "@/lib/core/db";
+import { fmtDay, todayIst } from "@/lib/inventory/purchasing";
+import { OPEN_RUN_STATUSES, RUN_PILL, RUN_STATUS_LABEL, defaultBatchNo } from "@/lib/inventory/production";
 import { receiveProduction, setProductionRunStatus } from "../../../productionActions";
 import { ActionForm } from "../../suppliers/ActionForm";
 import { pageGuard } from "../../guard";
 import { DeleteButton } from "../../DeleteButton";
 import { deleteProductionRun } from "../../../deleteActions";
-import { listWarehouses } from "@/lib/warehouses";
+import { listWarehouses } from "@/lib/inventory/warehouses";
 
 export const metadata = { title: "Production run" };
 

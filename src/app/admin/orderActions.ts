@@ -1,23 +1,23 @@
 "use server";
 
-import { isLocalPincode } from "@/lib/localBooking";
-import { NO_ORDER_WORK, canRefund, canWorkOrders, refundLimitFor, refundLimitMessage } from "@/lib/refundLimits";
-import { getSettings } from "@/lib/settings";
-import { deliveryModeChangeRefused } from "@/lib/localSlots";
+import { isLocalPincode } from "@/lib/shipping/localBooking";
+import { NO_ORDER_WORK, canRefund, canWorkOrders, refundLimitFor, refundLimitMessage } from "@/lib/orders/refundLimits";
+import { getSettings } from "@/lib/core/settings";
+import { deliveryModeChangeRefused } from "@/lib/shipping/localSlots";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireStaff, normalisePhone, isStaff } from "@/lib/auth";
-import { changeOrderStatus, createOrder, NEXT_STATUSES, ORDER_STATUS_LABEL } from "@/lib/orders";
-import { notifyOrderStatus } from "@/lib/notify";
-import { checkPincode, INDIAN_STATES } from "@/lib/shipping";
-import { quoteCart } from "@/lib/pricing";
-import { logActivity } from "@/lib/audit";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { requireStaff, normalisePhone, isStaff } from "@/lib/auth/auth";
+import { changeOrderStatus, createOrder, NEXT_STATUSES, ORDER_STATUS_LABEL } from "@/lib/orders/orders";
+import { notifyOrderStatus } from "@/lib/messaging/notify";
+import { checkPincode, INDIAN_STATES } from "@/lib/shipping/shipping";
+import { quoteCart } from "@/lib/catalog/pricing";
+import { logActivity } from "@/lib/core/audit";
+import { rupees } from "@/lib/core/money";
 import { ADDRESS_EDITABLE, CUSTOMER_MESSAGE_STATUSES } from "./(panel)/orders/helpers";
-import { applyOrderRefund, type OrderRefundInput } from "@/lib/refunds";
-import { heldAsDuplicate } from "@/lib/orderTags";
+import { applyOrderRefund, type OrderRefundInput } from "@/lib/orders/refunds";
+import { heldAsDuplicate } from "@/lib/orders/orderTags";
 
 async function guard(area: string) {
   const u = await requireStaff(area);
@@ -163,7 +163,7 @@ export async function recordRefund(_prev: FormResult | undefined, fd: FormData):
   return r.error ? { error: r.error } : { ok: r.ok };
 }
 
-export type { OrderRefundInput } from "@/lib/refunds";
+export type { OrderRefundInput } from "@/lib/orders/refunds";
 
 /**
  * Records money returned on an order with the same rules as the order page's refund form
@@ -174,7 +174,7 @@ export async function recordOrderRefund(i: OrderRefundInput): Promise<FormResult
   return applyRefund(u, i);
 }
 
-/** The shared refund (src/lib/refunds.ts) plus the staff activity log and page refreshes. */
+/** The shared refund (src/lib/orders/refunds.ts) plus the staff activity log and page refreshes. */
 async function applyRefund(u: { phone: string; role: string }, i: OrderRefundInput): Promise<FormResult & { full?: boolean; moved?: boolean; creditNote?: string }> {
   const actor = u.phone;
   if (!canRefund(u.role)) return { error: "Your role can't record refunds. Ask a manager, accounts or support." };

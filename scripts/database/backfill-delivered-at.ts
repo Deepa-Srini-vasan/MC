@@ -8,7 +8,7 @@
  * The date is taken from the order's first "Delivered" history entry. Orders without one are listed
  * and left alone. Running it again is safe: orders that have a date are skipped.
  */
-import { db } from "../../src/lib/db";
+import { db } from "../../src/lib/core/db";
 
 const apply = process.argv.includes("--apply");
 

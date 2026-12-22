@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { getSettings } from "@/lib/settings";
-import { checkPincode, etaDate } from "@/lib/shipping";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { getSettings } from "@/lib/core/settings";
+import { checkPincode, etaDate } from "@/lib/shipping/shipping";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
-import { directorySize, lookupPincode } from "@/lib/pincodeDirectory";
+import { directorySize, lookupPincode } from "@/lib/shipping/pincodeDirectory";
 import { AddPrefixForm, BulkAddForm, EditPrefixRow } from "./ShippingForms";
 import { DeleteRuleButton, ShippingRuleForm } from "./ShippingRuleForms";
-import { entriesOf, listShippingRules, shippingRuleFor, shippingTerms } from "@/lib/shippingRules";
+import { entriesOf, listShippingRules, shippingRuleFor, shippingTerms } from "@/lib/shipping/shippingRules";
 
 export const metadata = { title: "Shipping & pincodes" };
 

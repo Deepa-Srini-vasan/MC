@@ -1,21 +1,21 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { visibleProductWhere } from "@/lib/catalog";
-import { currentUser } from "@/lib/auth";
-import { cancelBlock } from "@/lib/orderSelfServiceRules";
-import { expirePoints, pointsBalance } from "@/lib/loyalty";
-import { getSettings } from "@/lib/settings";
+import { db } from "@/lib/core/db";
+import { visibleProductWhere } from "@/lib/catalog/catalog";
+import { currentUser } from "@/lib/auth/auth";
+import { cancelBlock } from "@/lib/orders/orderSelfServiceRules";
+import { expirePoints, pointsBalance } from "@/lib/marketing/loyalty";
+import { getSettings } from "@/lib/core/settings";
 import { setReminders } from "./actions";
 import { BuyAgainRow, type BuyAgainItem } from "./BuyAgainRow";
 import { StockAlertsCard } from "./StockAlertsCard";
 import { PushOptIn } from "@/components/pwa/PushOptIn";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
-import { localizeProducts } from "@/lib/translate";
+import { localizeProducts } from "@/lib/core/translate";
 import { rich } from "./rich";
-import { AccountIcon, type AccountIconName } from "@/lib/accountIcons";
+import { AccountIcon, type AccountIconName } from "@/lib/content/accountIcons";
 import { OrderCard } from "./OrderCard";
 
 

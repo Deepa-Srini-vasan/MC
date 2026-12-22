@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { requireApprovedBusiness, QUOTE_STATUS, canOrder } from "@/lib/b2b";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { requireApprovedBusiness, QUOTE_STATUS, canOrder } from "@/lib/b2b/b2b";
 import { QuoteActions } from "./QuoteActions";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
-import { localizeProducts } from "@/lib/translate";
+import { localizeProducts } from "@/lib/core/translate";
 
 export default async function QuoteDetail({ params }: { params: Promise<{ number: string }> }) {
   const b = await requireApprovedBusiness();

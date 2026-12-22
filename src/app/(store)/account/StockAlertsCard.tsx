@@ -1,9 +1,9 @@
-import { AccountIcon } from "@/lib/accountIcons";
+import { AccountIcon } from "@/lib/content/accountIcons";
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { CancelAlertButton } from "./CancelAlertButton";
 import { getT } from "@/i18n/server";
-import { localizeProducts } from "@/lib/translate";
+import { localizeProducts } from "@/lib/core/translate";
 
 /** Account page: packs the customer asked to be told about. Hidden when there are none. */
 export async function StockAlertsCard({ phone }: { phone: string }) {

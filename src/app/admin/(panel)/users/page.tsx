@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { ROLE_INFO, STAFF_ROLES, twoStepPolicy } from "@/lib/auth";
+import { db } from "@/lib/core/db";
+import { ROLE_INFO, STAFF_ROLES, twoStepPolicy } from "@/lib/auth/auth";
 import { AttemptTable } from "./SecurityLists";
 import { TwoStepPolicyForm } from "./SecurityForms";
 import { pageGuard } from "../guard";
 import { AddStaffForm, Avatar } from "./StaffForms";
-import { initialsOf } from "@/lib/profile";
+import { initialsOf } from "@/lib/auth/profile";
 import { RowActions } from "../RowActions";
 import { switchStaff } from "../../switchActions";
 

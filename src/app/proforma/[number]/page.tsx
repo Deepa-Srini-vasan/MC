@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { currentBusiness } from "@/lib/b2b";
-import { rupees } from "@/lib/money";
-import { isIntraState } from "@/lib/tax";
-import { getSettings } from "@/lib/settings";
-import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/storeContent";
+import { db } from "@/lib/core/db";
+import { currentBusiness } from "@/lib/b2b/b2b";
+import { rupees } from "@/lib/core/money";
+import { isIntraState } from "@/lib/finance/tax";
+import { getSettings } from "@/lib/core/settings";
+import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/content/storeContent";
 import { PrintButton } from "../../invoice/[number]/PrintButton";
 
 export const dynamic = "force-dynamic";

@@ -5,16 +5,16 @@ import { useState } from "react";
 import { ProductImage } from "./ProductImage";
 import { AddToCartButton } from "./AddToCartButton";
 import { WishlistHeart } from "./wishlist/WishlistHeart";
-import { rupees, pricePerKg, discountPct } from "@/lib/money";
-import type { PublicCard } from "@/lib/cards";
+import { rupees, pricePerKg, discountPct } from "@/lib/core/money";
+import type { PublicCard } from "@/lib/content/cards";
 import { Countdown } from "./promo/Countdown";
 import { QuickViewButton } from "./quickview/QuickView";
 import { CompareToggle } from "./compare/CompareToggle";
 import { useT } from "@/i18n/client";
-import { UI_ICONS } from "@/lib/categoryIcons";
+import { UI_ICONS } from "@/lib/catalog/categoryIcons";
 import type { TFn } from "@/i18n/core";
 
-/** Offer badge text comes from src/lib/offers.ts badgeText() in English; shown in the visitor's language here. */
+/** Offer badge text comes from src/lib/marketing/offers.ts badgeText() in English; shown in the visitor's language here. */
 function offerText(t: Pick<TFn, "dyn">, text: string) {
   let m: RegExpMatchArray | null;
   if ((m = text.match(/^Buy (\d+) Get (\d+)$/))) return t.dyn("card.offer.buyGet", { buy: m[1], get: m[2] }, text);

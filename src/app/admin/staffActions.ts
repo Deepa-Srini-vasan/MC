@@ -3,10 +3,10 @@
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { logActivity } from "@/lib/audit";
-import { requireStaff, isStaff, normalisePhone, checkPassword, STAFF_ROLES, createSession, readSession } from "@/lib/auth";
-import { revokeAllSessions } from "@/lib/staffSecurity";
+import { db } from "@/lib/core/db";
+import { logActivity } from "@/lib/core/audit";
+import { requireStaff, isStaff, normalisePhone, checkPassword, STAFF_ROLES, createSession, readSession } from "@/lib/auth/auth";
+import { revokeAllSessions } from "@/lib/auth/staffSecurity";
 
 type Result = { error?: string; ok?: string } | undefined;
 
@@ -188,7 +188,7 @@ function readStaffProfile(fd: FormData): { error: string } | { email: string | n
 export async function updateMyPhoto(_prev: Result, fd: FormData): Promise<Result> {
   const me = await requireStaff("account");
   if (!me) return { error: "Please sign in again" };
-  const { saveImage, deleteImage } = await import("@/lib/uploads");
+  const { saveImage, deleteImage } = await import("@/lib/content/uploads");
   if (fd.get("remove") === "1") {
     if (me.avatarFile) await deleteImage(me.avatarFile);
     await db.user.update({ where: { id: me.id }, data: { avatarFile: null } });

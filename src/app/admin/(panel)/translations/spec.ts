@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 
 /** What can be translated in Admin → Translations, and which fields each has. */
 export const TR_KINDS = ["products", "categories", "recipes"] as const;

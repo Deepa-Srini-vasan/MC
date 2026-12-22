@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { currentBusiness, quoteB2B, canOrder } from "@/lib/b2b";
-import { readSession, normalisePhone } from "@/lib/auth";
-import { createOrder } from "@/lib/orders";
-import { db } from "@/lib/db";
-import { orderAttributionFromCookie } from "@/lib/utmCookie";
-import { getSettings } from "@/lib/settings";
-import { advanceFor } from "@/lib/b2bAdvance";
+import { currentBusiness, quoteB2B, canOrder } from "@/lib/b2b/b2b";
+import { readSession, normalisePhone } from "@/lib/auth/auth";
+import { createOrder } from "@/lib/orders/orders";
+import { db } from "@/lib/core/db";
+import { orderAttributionFromCookie } from "@/lib/marketing/utmCookie";
+import { getSettings } from "@/lib/core/settings";
+import { advanceFor } from "@/lib/b2b/b2bAdvance";
 
 const schema = z.object({
   lines: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1) })).min(1).max(200),

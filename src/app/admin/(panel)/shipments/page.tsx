@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../orders/ActionForm";
 import { SelectAll } from "../orders/SelectAll";
 import { bookCourier, bulkBookCourier, refreshTracking, bulkRefreshTracking, markRtoReceived, saveBlockedCouriers } from "../../shipmentActions";
-import { getSettings } from "@/lib/settings";
-import { COURIER_RULES, MIN_SHIPMENTS_FOR_RTO, STATS_DAYS, isCourierRule, rtoPct } from "@/lib/courierChoice";
-import { BLOCKED_COURIERS_KEY, courierStats } from "@/lib/courierStats";
+import { getSettings } from "@/lib/core/settings";
+import { COURIER_RULES, MIN_SHIPMENTS_FOR_RTO, STATS_DAYS, isCourierRule, rtoPct } from "@/lib/shipping/courierChoice";
+import { BLOCKED_COURIERS_KEY, courierStats } from "@/lib/shipping/courierStats";
 import { NdrActions, NDR_STATUS_LABEL, codeLabel, dt } from "./parts";
-import { PROVIDER_LABEL } from "@/lib/courier/types";
-import { shiprocketConfigured } from "@/lib/courier/config";
+import { PROVIDER_LABEL } from "@/lib/shipping/courier/types";
+import { shiprocketConfigured } from "@/lib/shipping/courier/config";
 
 export const metadata = { title: "Shipments & NDR" };
 export const dynamic = "force-dynamic";

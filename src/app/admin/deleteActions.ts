@@ -9,10 +9,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { MAIN_WAREHOUSE_ID } from "@/lib/warehouseRules";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { MAIN_WAREHOUSE_ID } from "@/lib/inventory/warehouseRules";
 import type { ActionResult } from "./(panel)/products/ActionForm";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

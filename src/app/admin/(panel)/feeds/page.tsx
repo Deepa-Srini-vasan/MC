@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { pageGuard } from "../guard";
-import { googleFeed } from "@/lib/productFeedData";
-import { getSettings } from "@/lib/settings";
-import { siteUrl } from "@/lib/site";
-import { rupees } from "@/lib/money";
+import { googleFeed } from "@/lib/catalog/productFeedData";
+import { getSettings } from "@/lib/core/settings";
+import { siteUrl } from "@/lib/core/site";
+import { rupees } from "@/lib/core/money";
 
 export const metadata = { title: "Shopping feed" };
 export const dynamic = "force-dynamic";

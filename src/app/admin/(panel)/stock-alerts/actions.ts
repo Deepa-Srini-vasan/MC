@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { notifyBackInStock } from "@/lib/backInStock";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { notifyBackInStock } from "@/lib/catalog/backInStock";
 
 type Result = { error?: string; ok?: string };
 

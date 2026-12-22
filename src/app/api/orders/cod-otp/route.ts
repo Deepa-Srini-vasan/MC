@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { normalisePhone, readSession } from "@/lib/auth";
-import { notify } from "@/lib/notify";
-import { limitRequestShared } from "@/lib/rateLimit";
-import { issueOtp } from "@/lib/otp";
-import { COD_OTP_PURPOSE } from "@/lib/codOtp";
+import { normalisePhone, readSession } from "@/lib/auth/auth";
+import { notify } from "@/lib/messaging/notify";
+import { limitRequestShared } from "@/lib/core/rateLimit";
+import { issueOtp } from "@/lib/auth/otp";
+import { COD_OTP_PURPOSE } from "@/lib/orders/codOtp";
 
 /** Sends the high-value COD code to the delivery number. COD needs a logged-in customer. */
 export async function POST(req: Request) {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useT } from "@/i18n/client";
 import { HTML_LANG } from "@/i18n/config";
-import { CHAT_LIMITS, isOnline, matchFaqs, type ChatMessageView } from "@/lib/chatRules";
+import { CHAT_LIMITS, isOnline, matchFaqs, type ChatMessageView } from "@/lib/messaging/chatRules";
 
 type Thread = { status: "OPEN" | "CLOSED"; hasPhone: boolean; messages: ChatMessageView[] };
 type Faq = { id: string; question: string; answer: string };

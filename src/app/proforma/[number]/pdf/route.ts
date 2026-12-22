@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireStaff } from "@/lib/auth";
-import { currentBusiness } from "@/lib/b2b";
-import { pricedQuote, quotePdf } from "@/lib/quotePdf";
+import { requireStaff } from "@/lib/auth/auth";
+import { currentBusiness } from "@/lib/b2b/b2b";
+import { pricedQuote, quotePdf } from "@/lib/finance/quotePdf";
 
 /** A priced quote as a PDF (QA-145): for the business that asked for it, or for staff with B2B access. */
 export async function GET(_req: Request, { params }: { params: Promise<{ number: string }> }) {

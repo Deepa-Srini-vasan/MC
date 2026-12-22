@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { rupees } from "@/lib/money";
-import { FREQUENCIES, SUB_STATUS_LABEL } from "@/lib/subscriptions";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { rupees } from "@/lib/core/money";
+import { FREQUENCIES, SUB_STATUS_LABEL } from "@/lib/orders/subscriptions";
 import { manageSubscription, updateSubscriptionItem } from "./actions";
 import { AccountHeading } from "../AccountHeading";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
-import { localizeProducts } from "@/lib/translate";
+import { localizeProducts } from "@/lib/core/translate";
 
 /** Keys of account.subs.reasons → the English text stored as the cancel reason. */
 const CANCEL_REASONS = [

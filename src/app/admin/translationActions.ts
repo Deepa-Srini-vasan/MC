@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
 import { isTrKind, TR_FIELDS, TR_LOCALES, TR_TAB_LABEL } from "./(panel)/translations/spec";
 
 type Result = { error?: string; ok?: boolean; message?: string; at?: number } | undefined;

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { validateGstin } from "@/lib/gstin";
+import { validateGstin } from "@/lib/finance/gstin";
 import { OtpLogin } from "@/components/OtpLogin";
 import { useT } from "@/i18n/client";
 import { apiText } from "../../account/rich";

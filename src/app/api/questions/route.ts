@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { visibleProductWhere } from "@/lib/catalog";
-import { hit, clientIp } from "@/lib/rateLimit";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { visibleProductWhere } from "@/lib/catalog/catalog";
+import { hit, clientIp } from "@/lib/core/rateLimit";
 
 const schema = z.object({
   productId: z.string().min(1).max(40),
@@ -13,7 +13,7 @@ const PER_DAY = 5;
 
 /** A signed-in customer asks a question about a product. It waits for staff to answer (PENDING). */
 export async function POST(req: Request) {
-  // Per address as well as per account (in-memory; see src/lib/rateLimit.ts).
+  // Per address as well as per account (in-memory; see src/lib/core/rateLimit.ts).
   if (hit(`qa-ask:${clientIp(req.headers)}`, 20, 60 * 60_000)) {
     return NextResponse.json({ error: "Too many questions from here. Please try again later.", code: "question_too_many" }, { status: 429 });
   }

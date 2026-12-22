@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import type { ChangeRow } from "./ChangeRequestCard";
 
 /** Loads change requests with what each product / pack size looks like now (for "changed since asked"). */

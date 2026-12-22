@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/uploads";
+import { db } from "@/lib/core/db";
+import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/content/uploads";
 
 /**
  * Serves Media library pictures (Admin → Content → Media library). Only files the library has a row for

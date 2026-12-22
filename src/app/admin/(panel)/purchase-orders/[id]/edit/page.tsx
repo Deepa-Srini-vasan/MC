@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { istInput, toRupeeInput } from "@/lib/purchasing";
+import { db } from "@/lib/core/db";
+import { istInput, toRupeeInput } from "@/lib/inventory/purchasing";
 import { pageGuard } from "../../../guard";
 import { POEditor } from "../../POEditor";
 import { editorData } from "../../editorData";

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { isProductVisible } from "@/lib/catalog";
-import { readSession } from "@/lib/auth";
+import { db } from "@/lib/core/db";
+import { isProductVisible } from "@/lib/catalog/catalog";
+import { readSession } from "@/lib/auth/auth";
 
 const schema = z.object({
   number: z.string().trim().max(30),

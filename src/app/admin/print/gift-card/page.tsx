@@ -3,7 +3,7 @@ import Link from "next/link";
 import { pageGuard } from "../../(panel)/guard";
 import { PrintButton } from "../PrintButton";
 import { parseIds } from "../orders";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { Sparkle } from "@/components/story/Scenery";
 
 export const metadata = { title: "Gift message cards" };

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { BUSINESS_STATUS_LABEL, TIERS, creditPosition } from "@/lib/b2b";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { BUSINESS_STATUS_LABEL, TIERS, creditPosition } from "@/lib/b2b/b2b";
 import { pageGuard } from "../guard";
 import { B2BTabs, b2bCounts } from "./B2BTabs";
 import { deleteBusinessAccount } from "../../deleteActions";

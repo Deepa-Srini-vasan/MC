@@ -1,9 +1,9 @@
-import { AccountIcon } from "@/lib/accountIcons";
+import { AccountIcon } from "@/lib/content/accountIcons";
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { walletBalance, walletLedger, WALLET_TYPE_LABEL } from "@/lib/wallet";
-import { GIFT_STATUS_LABEL } from "@/lib/giftCards";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { walletBalance, walletLedger, WALLET_TYPE_LABEL } from "@/lib/payments/wallet";
+import { GIFT_STATUS_LABEL } from "@/lib/payments/giftCards";
 import { RedeemBox } from "../gift-cards/RedeemBox";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";

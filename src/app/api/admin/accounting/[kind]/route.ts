@@ -1,10 +1,10 @@
-import { requireStaff } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { parseRange } from "@/lib/reports";
-import { toCsv } from "@/lib/csv";
-import { CN_REASONS } from "@/lib/creditNotes";
-import { creditNoteRegister, loadAccountingData, salesRegister, tallyXml, zohoBills, zohoCreditNotes, zohoInvoices } from "@/lib/accountingExport";
-import { logActivity } from "@/lib/audit";
+import { requireStaff } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { parseRange } from "@/lib/finance/reports";
+import { toCsv } from "@/lib/core/csv";
+import { CN_REASONS } from "@/lib/finance/creditNotes";
+import { creditNoteRegister, loadAccountingData, salesRegister, tallyXml, zohoBills, zohoCreditNotes, zohoInvoices } from "@/lib/finance/accountingExport";
+import { logActivity } from "@/lib/core/audit";
 
 /**
  * Accounting downloads for a date range (Indian time): ?from=YYYY-MM-DD&to=YYYY-MM-DD

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { db, ci } from "@/lib/db";
-import { rupees } from "@/lib/money";
+import { db, ci } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
-import { OPEN_STATUSES, RETURN_REASON_LABEL, RETURN_STATUS_LABEL, RETURN_TYPE_LABEL, returnStats } from "@/lib/returns";
+import { OPEN_STATUSES, RETURN_REASON_LABEL, RETURN_STATUS_LABEL, RETURN_TYPE_LABEL, returnStats } from "@/lib/orders/returns";
 import { RowActions } from "../RowActions";
 
 export const metadata = { title: "Returns & exchanges" };

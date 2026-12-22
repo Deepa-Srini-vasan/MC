@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { pointsBalance } from "@/lib/loyalty";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { pointsBalance } from "@/lib/marketing/loyalty";
 import { getT } from "@/i18n/server";
-import { AccountIcon, type AccountIconName } from "@/lib/accountIcons";
+import { AccountIcon, type AccountIconName } from "@/lib/content/accountIcons";
 import { AccountSidebar, type AccountMenuItem } from "./AccountSidebar";
 
 /**

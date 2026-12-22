@@ -1,5 +1,5 @@
-import { readStaged, readStatus, underLauncher } from "@/lib/updates";
-import { requireOwner } from "@/lib/updatesAuth";
+import { readStaged, readStatus, underLauncher } from "@/lib/core/updates";
+import { requireOwner } from "@/lib/core/updatesAuth";
 
 export const dynamic = "force-dynamic";
 

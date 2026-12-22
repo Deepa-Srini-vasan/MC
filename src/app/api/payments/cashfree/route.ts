@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { ownOrderWhere } from "@/lib/guestOrders"; // own order, or one this browser placed as a guest
-import { cashfreeEnabled } from "@/lib/payments";
-import { createCashfreeSession } from "@/lib/cashfree";
+import { db } from "@/lib/core/db";
+import { ownOrderWhere } from "@/lib/orders/guestOrders"; // own order, or one this browser placed as a guest
+import { cashfreeEnabled } from "@/lib/payments/payments";
+import { createCashfreeSession } from "@/lib/payments/cashfree";
 
 /** Starts a Cashfree payment for one of the signed-in customer's unpaid orders. */
 export async function POST(req: Request) {

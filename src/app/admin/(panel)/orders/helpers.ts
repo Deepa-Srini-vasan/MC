@@ -32,5 +32,5 @@ export const REFUND_NO_REFERENCE = ["Cash", "WALLET", "GATEWAY_AUTO"];
 /** Notes written by recordRefund start with this, so the history can be picked out of order events. */
 export const REFUND_NOTE_PREFIX = "Refund ₹";
 
-/** Statuses that have a WhatsApp message in src/lib/notify.ts (STATUS_MESSAGES). */
+/** Statuses that have a WhatsApp message in src/lib/messaging/notify.ts (STATUS_MESSAGES). */
 export const CUSTOMER_MESSAGE_STATUSES = ["CONFIRMED", "COD_CONFIRM", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED", "RTO", "REFUNDED"];

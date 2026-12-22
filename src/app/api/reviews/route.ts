@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { saveImage, deleteImage } from "@/lib/uploads";
-import { limitRequest } from "@/lib/rateLimit";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { saveImage, deleteImage } from "@/lib/content/uploads";
+import { limitRequest } from "@/lib/core/rateLimit";
 
 const schema = z.object({
   productId: z.string().min(1),

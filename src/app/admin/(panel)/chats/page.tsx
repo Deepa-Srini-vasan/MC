@@ -1,18 +1,18 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { getSettings } from "@/lib/settings";
-import { isOnline } from "@/lib/chatRules";
+import { db } from "@/lib/core/db";
+import { getSettings } from "@/lib/core/settings";
+import { isOnline } from "@/lib/messaging/chatRules";
 import { pageGuard } from "../guard";
 import { AutoRefresh } from "./AutoRefresh";
 import type { Prisma } from "@prisma/client";
-import { REPLY_TARGET_HOURS, TICKET_CATEGORIES, TICKET_PRIORITIES, isOverdue, ticketRef } from "@/lib/ticketRules";
+import { REPLY_TARGET_HOURS, TICKET_CATEGORIES, TICKET_PRIORITIES, isOverdue, ticketRef } from "@/lib/messaging/ticketRules";
 
 export const metadata = { title: "Support tickets" };
 
 const TAB_LABEL = { waiting: "Waiting for a reply", overdue: "Overdue", mine: "Assigned to me", unassigned: "Unassigned", open: "Open", closed: "Resolved" } as const;
 type Tab = keyof typeof TAB_LABEL;
 
-/** Overdue = waiting longer than the priority's reply target (src/lib/ticketRules.ts). */
+/** Overdue = waiting longer than the priority's reply target (src/lib/messaging/ticketRules.ts). */
 function tabWhere(tab: Tab, meId: string, now: Date): Prisma.ChatThreadWhereInput {
   const h = (n: number) => new Date(+now - n * 3_600_000);
   switch (tab) {

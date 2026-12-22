@@ -1,6 +1,6 @@
 import { getT, getLocale } from "@/i18n/server";
 import { HTML_LANG } from "@/i18n/config";
-import { slotLabel } from "@/lib/localSlots";
+import { slotLabel } from "@/lib/shipping/localSlots";
 
 type O = {
   deliveryMode: string; status: string; slotDate: string | null; slotStartMin: number | null; slotEndMin: number | null;

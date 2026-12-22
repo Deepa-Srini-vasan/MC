@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { presentArt } from "@/lib/siteArt";
+import { presentArt } from "@/lib/content/siteArt";
 import { Outfit, Inter, Fraunces, Nunito, Playfair_Display, Lora, Nunito_Sans, Noto_Sans_Tamil, Noto_Sans_Devanagari, Noto_Sans_Telugu, Noto_Sans_Malayalam, Noto_Sans_Kannada } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";

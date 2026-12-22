@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { requireStaff } from "@/lib/auth";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { requireStaff } from "@/lib/auth/auth";
 import { pageGuard } from "../../guard";
-import { BUCKET_LABEL, CLEARANCE_PREFIX, EXPIRY_WINDOWS, daysLeft, expiryBucket, suggestedClearancePct, type ExpiryBucket } from "@/lib/expiryRules";
+import { BUCKET_LABEL, CLEARANCE_PREFIX, EXPIRY_WINDOWS, daysLeft, expiryBucket, suggestedClearancePct, type ExpiryBucket } from "@/lib/catalog/expiryRules";
 import { ClearanceForm } from "./ClearanceForm";
 
 export const metadata = { title: "Expiry report" };

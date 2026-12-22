@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { currentUser } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { db } from "@/lib/db";
-import { PROVIDER_LABEL, watchUrl, type VideoProvider } from "@/lib/productVideoRules";
+import { currentUser } from "@/lib/auth/auth";
+import { getSettings } from "@/lib/core/settings";
+import { db } from "@/lib/core/db";
+import { PROVIDER_LABEL, watchUrl, type VideoProvider } from "@/lib/catalog/productVideoRules";
 import { pageGuard } from "../../guard";
 import { ChangeRequestCard } from "../ChangeRequestCard";
 import { categoryNames, loadChangeRows } from "../changeRows";

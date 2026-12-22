@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { isStaff, ROLE_INFO, STAFF_ROLES } from "@/lib/auth";
+import { db } from "@/lib/core/db";
+import { isStaff, ROLE_INFO, STAFF_ROLES } from "@/lib/auth/auth";
 import { pageGuard } from "../../guard";
 import { EditStaffForm, ResetPasswordForm } from "../StaffForms";
 import { setStaffActive, unlockStaff } from "../../../staffActions";
 import { adminResetTwoStep, adminSignOutEverywhere } from "../../../securityActions";
-import { recoveryCodesLeft } from "@/lib/staffSecurity";
+import { recoveryCodesLeft } from "@/lib/auth/staffSecurity";
 import { AttemptTable, SessionList } from "../SecurityLists";
 import { ConfirmButton } from "../SecurityForms";
 

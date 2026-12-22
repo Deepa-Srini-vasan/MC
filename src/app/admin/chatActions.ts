@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { canSend } from "@/lib/campaigns";
-import { createTicketThread, postStaffReply, setThreadStatus } from "@/lib/chat";
-import { normalisePhone } from "@/lib/auth";
-import { cleanBody } from "@/lib/chatRules";
-import { TICKET_CATEGORIES, TICKET_PRIORITIES, isCategory, isPriority, ticketRef } from "@/lib/ticketRules";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { canSend } from "@/lib/marketing/campaigns";
+import { createTicketThread, postStaffReply, setThreadStatus } from "@/lib/messaging/chat";
+import { normalisePhone } from "@/lib/auth/auth";
+import { cleanBody } from "@/lib/messaging/chatRules";
+import { TICKET_CATEGORIES, TICKET_PRIORITIES, isCategory, isPriority, ticketRef } from "@/lib/messaging/ticketRules";
 import crypto from "node:crypto";
 
 export type ChatResult = { error?: string; ok?: boolean; at?: number; message?: string } | undefined;

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { currentBusiness, quoteB2B } from "@/lib/b2b";
+import { currentBusiness, quoteB2B } from "@/lib/b2b/b2b";
 
 export async function POST(req: Request) {
   const b = await currentBusiness();

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { QUOTE_STATUS, TIERS, tierUnitPrice, isTier } from "@/lib/b2b";
-import { getSettings } from "@/lib/settings";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { QUOTE_STATUS, TIERS, tierUnitPrice, isTier } from "@/lib/b2b/b2b";
+import { getSettings } from "@/lib/core/settings";
 import { sendQuote } from "../../../../actions";
 import { pageGuard } from "../../../guard";
-import { canDecideB2B } from "@/lib/refundLimits";
+import { canDecideB2B } from "@/lib/orders/refundLimits";
 
 export default async function AdminQuoteDetail({ params }: { params: Promise<{ id: string }> }) {
   const me = await pageGuard("b2b");

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import { apiText, rich } from "@/components/cartText";
-import { OTP, cleanPhoneInput, maskPhone, mmss } from "@/lib/otpRules";
+import { OTP, cleanPhoneInput, maskPhone, mmss } from "@/lib/auth/otpRules";
 import { EmailLogin } from "./EmailLogin";
 
 const post = (url: string, body: unknown) =>

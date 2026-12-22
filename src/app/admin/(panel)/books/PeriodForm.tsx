@@ -1,5 +1,5 @@
-import { fyOf } from "@/lib/booksReports";
-import { istDay } from "@/lib/reports";
+import { fyOf } from "@/lib/finance/booksReports";
+import { istDay } from "@/lib/finance/reports";
 
 /** From / to picker with quick financial-year and month links (a plain GET form). */
 export function PeriodForm({ path, from, to, extra = {}, single }: { path: string; from: string; to: string; extra?: Record<string, string>; single?: boolean }) {

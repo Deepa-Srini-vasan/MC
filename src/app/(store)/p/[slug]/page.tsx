@@ -2,40 +2,40 @@ import Link from "next/link";
 import { milletLabel } from "@/components/catalogLabels";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
-import { productInclude, listProducts, stockOf, ratingOf, TAG_LABELS, visibleProductWhere, scheduleState } from "@/lib/catalog";
+import { db } from "@/lib/core/db";
+import { productInclude, listProducts, stockOf, ratingOf, TAG_LABELS, visibleProductWhere, scheduleState } from "@/lib/catalog/catalog";
 import { ProductImage } from "@/components/ProductImage";
 import { ProductCard } from "@/components/ProductCard";
 import { BuyBox } from "./BuyBox";
 import { ReviewForm } from "./ReviewForm";
-import { readSession, requireStaff } from "@/lib/auth";
-import { siteUrl, BRAND } from "@/lib/site";
+import { readSession, requireStaff } from "@/lib/auth/auth";
+import { siteUrl, BRAND } from "@/lib/core/site";
 import { JsonLd, breadcrumbLd, absUrl } from "@/components/JsonLd";
 import { TrackEvent } from "@/components/analytics/TrackEvent";
-import { getSettings } from "@/lib/settings";
-import { emiConfigFrom } from "@/lib/emi";
+import { getSettings } from "@/lib/core/settings";
+import { emiConfigFrom } from "@/lib/payments/emi";
 import { WishlistHeart } from "@/components/wishlist/WishlistHeart";
 import { RecentlyViewed, RecordView } from "@/components/recent/RecentlyViewed";
-import { activeOffers, badgeFor } from "@/lib/offers";
+import { activeOffers, badgeFor } from "@/lib/marketing/offers";
 import { Countdown } from "@/components/promo/Countdown";
-import { notifyInfoFor } from "@/lib/backInStock";
-import { currentTier, tierEarnPct } from "@/lib/loyaltyTiers";
+import { notifyInfoFor } from "@/lib/catalog/backInStock";
+import { currentTier, tierEarnPct } from "@/lib/marketing/loyaltyTiers";
 import { ProductExtras } from "@/components/product/ProductExtras";
-import { detailsFor } from "@/lib/attributes";
-import { socialProof, proofFor } from "@/lib/socialProof";
+import { detailsFor } from "@/lib/catalog/attributes";
+import { socialProof, proofFor } from "@/lib/catalog/socialProof";
 import { CompareToggle } from "@/components/compare/CompareToggle";
-import { localizeProduct, localizeCategories } from "@/lib/translate";
+import { localizeProduct, localizeCategories } from "@/lib/core/translate";
 import { getT, getLocale } from "@/i18n/server";
 import { localeAlternates, ogLocale } from "@/i18n/seo";
 import { formatDate } from "@/i18n/format";
-import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/storeContent";
+import { getStoreContent, getStoreLegal, LEGAL_ENTITY } from "@/lib/content/storeContent";
 import { HTML_LANG } from "@/i18n/config";
-import { recommendFor } from "@/lib/recommendations";
+import { recommendFor } from "@/lib/catalog/recommendations";
 import { FrequentlyBoughtTogether, type FbtItem } from "@/components/product/FrequentlyBoughtTogether";
 import { ProductVideos } from "@/components/product/ProductVideos";
-import { thumbUrl, embedUrl, type VideoProvider } from "@/lib/productVideoRules";
-import { TAG_ICONS } from "@/lib/categoryIcons";
-import { shownNutrition } from "@/lib/nutrition";
+import { thumbUrl, embedUrl, type VideoProvider } from "@/lib/catalog/productVideoRules";
+import { TAG_ICONS } from "@/lib/catalog/categoryIcons";
+import { shownNutrition } from "@/lib/catalog/nutrition";
 
 /** "of which sugars" → "ofWhichSugars" (key under product.nutrients). */
 const nutrientKey = (label: string) =>
@@ -93,7 +93,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (!p) notFound();
   const [related, session, settings, t, locale, legal, store] = await Promise.all([listProducts({ category: p.category.slug }), readSession(), getSettings(), getT(), getLocale(), getStoreLegal(), getStoreContent()]);
   const offerBadge = badgeFor(await activeOffers(), { productId: p.id, categoryId: p.categoryId, variantIds: p.variants.map((v) => v.id) });
-  // Only real label values; placeholders ("— g") are never shown (src/lib/nutrition.ts).
+  // Only real label values; placeholders ("— g") are never shown (src/lib/catalog/nutrition.ts).
   const nutrition = shownNutrition(p.nutrition);
   const tags = p.tags.split(",").filter(Boolean);
   const rating = ratingOf(p);

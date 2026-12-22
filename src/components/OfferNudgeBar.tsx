@@ -1,6 +1,6 @@
 "use client";
 
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 import { useT } from "@/i18n/client";
 import { rich } from "./cartText";
 

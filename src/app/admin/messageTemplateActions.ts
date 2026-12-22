@@ -1,14 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { canSend } from "@/lib/campaigns";
-import { MESSAGE_TEMPLATES } from "@/lib/messageTemplates";
-import { canSwitchOff, cleanOverride, fillWording, PARAM_EXAMPLE } from "@/lib/messageTemplateRules";
-import { clearOverrideCache, effectiveTemplate } from "@/lib/messageOverrides";
-import { notify } from "@/lib/notify";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { canSend } from "@/lib/marketing/campaigns";
+import { MESSAGE_TEMPLATES } from "@/lib/messaging/messageTemplates";
+import { canSwitchOff, cleanOverride, fillWording, PARAM_EXAMPLE } from "@/lib/messaging/messageTemplateRules";
+import { clearOverrideCache, effectiveTemplate } from "@/lib/messaging/messageOverrides";
+import { notify } from "@/lib/messaging/notify";
 
 type Result = { error?: string; ok?: string };
 

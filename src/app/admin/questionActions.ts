@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth";
-import { logActivity } from "@/lib/audit";
-import { notify } from "@/lib/notify";
-import { siteUrl } from "@/lib/site";
+import { db } from "@/lib/core/db";
+import { requireStaff } from "@/lib/auth/auth";
+import { logActivity } from "@/lib/core/audit";
+import { notify } from "@/lib/messaging/notify";
+import { siteUrl } from "@/lib/core/site";
 
 /** Result shape shown inline by ActionForm. */
 type Result = { error?: string; ok?: boolean; message?: string; at?: number } | undefined;

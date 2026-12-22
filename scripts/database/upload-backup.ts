@@ -7,8 +7,8 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { deleteObject, objectUrl, putObject, s3ConfigFromEnv } from "../../src/lib/storage/s3";
-import { sha256Hex, signRequest } from "../../src/lib/storage/sigv4";
+import { deleteObject, objectUrl, putObject, s3ConfigFromEnv } from "../../src/lib/core/storage/s3";
+import { sha256Hex, signRequest } from "../../src/lib/core/storage/sigv4";
 
 async function main() {
   const [file, daysArg] = process.argv.slice(2);

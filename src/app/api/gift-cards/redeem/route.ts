@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { readSession } from "@/lib/auth";
-import { clientIp, limitRequest } from "@/lib/rateLimit";
-import { redeemGiftCard } from "@/lib/giftCards";
-import { walletBalance } from "@/lib/wallet";
+import { db } from "@/lib/core/db";
+import { readSession } from "@/lib/auth/auth";
+import { clientIp, limitRequest } from "@/lib/core/rateLimit";
+import { redeemGiftCard } from "@/lib/payments/giftCards";
+import { walletBalance } from "@/lib/payments/wallet";
 
 /** Adds a gift card to the logged-in customer's wallet. Wrong codes lock redemption for 15 minutes after 5 tries. */
 export async function POST(req: Request) {

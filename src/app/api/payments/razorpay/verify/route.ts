@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { verifyCheckoutSignature } from "@/lib/payments";
-import { markPaid } from "@/lib/orders";
-import { recordCheckoutPayment } from "@/lib/razorpaySync";
-import { gatewayChargePaise } from "@/lib/codRisk";
+import { db } from "@/lib/core/db";
+import { verifyCheckoutSignature } from "@/lib/payments/payments";
+import { markPaid } from "@/lib/orders/orders";
+import { recordCheckoutPayment } from "@/lib/payments/razorpaySync";
+import { gatewayChargePaise } from "@/lib/orders/codRisk";
 
 export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));

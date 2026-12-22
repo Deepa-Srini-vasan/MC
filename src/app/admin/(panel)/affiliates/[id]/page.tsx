@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { pageGuard } from "../../guard";
-import { rupees } from "@/lib/money";
-import { canSend } from "@/lib/campaigns";
-import { partnerUrl, shareUrl } from "@/lib/affiliates";
-import { COMMISSION_LABEL, commissionTotals, type CommissionStatus } from "@/lib/affiliateRules";
+import { rupees } from "@/lib/core/money";
+import { canSend } from "@/lib/marketing/campaigns";
+import { partnerUrl, shareUrl } from "@/lib/marketing/affiliates";
+import { COMMISSION_LABEL, commissionTotals, type CommissionStatus } from "@/lib/marketing/affiliateRules";
 import { resetPartnerLink, voidCommission } from "../../../affiliateActions";
 import { AffiliateForm } from "../AffiliateForm";
 import { PayoutForm } from "./PayoutForm";

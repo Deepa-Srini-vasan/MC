@@ -1,6 +1,6 @@
-import { db } from "@/lib/db";
-import { allocateFefo } from "@/lib/orders";
-import { notify } from "@/lib/notify";
+import { db } from "@/lib/core/db";
+import { allocateFefo } from "@/lib/orders/orders";
+import { notify } from "@/lib/messaging/notify";
 import { NOT_SHIPPED_STATUSES } from "../ledger";
 
 /**

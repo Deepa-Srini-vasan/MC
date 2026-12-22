@@ -16,7 +16,7 @@ export function B2BTabs({ active, counts }: { active: "accounts" | "quotes" | "l
 }
 
 export async function b2bCounts() {
-  const { db } = await import("@/lib/db");
+  const { db } = await import("@/lib/core/db");
   const [pending, quotes, leads] = await Promise.all([
     db.businessAccount.count({ where: { status: "PENDING" } }),
     db.quote.count({ where: { status: "REQUESTED" } }),

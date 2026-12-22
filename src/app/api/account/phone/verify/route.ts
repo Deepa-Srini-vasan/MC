@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
-import { createSession, currentUser, normalisePhone } from "@/lib/auth";
-import { notify } from "@/lib/notify";
-import { limitRequestShared } from "@/lib/rateLimit";
-import { changePurpose, checkOtp, maskPhone } from "@/lib/otp";
+import { db } from "@/lib/core/db";
+import { createSession, currentUser, normalisePhone } from "@/lib/auth/auth";
+import { notify } from "@/lib/messaging/notify";
+import { limitRequestShared } from "@/lib/core/rateLimit";
+import { changePurpose, checkOtp, maskPhone } from "@/lib/auth/otp";
 
 /**
  * Change mobile number, step 2: the code from the new number. The account moves to the new number,

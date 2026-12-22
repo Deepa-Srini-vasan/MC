@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { usedSince } from "@/lib/packaging";
-import { daysOfCover, stockState } from "@/lib/packagingRules";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { usedSince } from "@/lib/orders/packaging";
+import { daysOfCover, stockState } from "@/lib/orders/packagingRules";
 import { adjustPackaging, receivePackaging, saveMaterial } from "../../packagingActions";
 import { pageGuard } from "../guard";
 import { InvForm } from "../inventory/InvForm";

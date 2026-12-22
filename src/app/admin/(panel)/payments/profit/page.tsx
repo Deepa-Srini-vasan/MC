@@ -1,5 +1,5 @@
-import { rupees } from "@/lib/money";
-import { parseRange } from "@/lib/reports";
+import { rupees } from "@/lib/core/money";
+import { parseRange } from "@/lib/finance/reports";
 import { pageGuard } from "../../guard";
 import { PayForm } from "../PayForm";
 import { fmtDay, PeriodFilter, Tabs, Tile } from "../ui";

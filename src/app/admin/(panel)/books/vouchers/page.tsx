@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { istDay } from "@/lib/reports";
-import { VOUCHER_TYPES, isVoucherType } from "@/lib/booksRules";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { istDay } from "@/lib/finance/reports";
+import { VOUCHER_TYPES, isVoucherType } from "@/lib/finance/booksRules";
 import { pageGuard } from "../../guard";
 import { BooksNav } from "../BooksNav";
 import { RowActions } from "../../RowActions";

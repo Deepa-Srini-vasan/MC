@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { rupees } from "@/lib/money";
+import { rupees } from "@/lib/core/money";
 import { pageGuard } from "../guard";
 import { TierBadge } from "@/components/TierBadge";
 import { CUSTOMER_FILTERS, CUSTOMER_SORTS, findCustomers, readCustomerQuery, type CustomerFilter } from "./query";

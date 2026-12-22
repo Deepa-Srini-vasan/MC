@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { currentUser, isStaff, ROLE_ACCESS } from "@/lib/auth";
+import { currentUser, isStaff, ROLE_ACCESS } from "@/lib/auth/auth";
 import { Suspense } from "react";
 import { AdminSidebar, type NavGroup } from "./AdminNav";
 import { AdminTour } from "./AdminTour";
@@ -13,7 +13,7 @@ import { adminAlerts } from "./alerts";
 import { Icon } from "./icons";
 import { ADMIN_ART, Art } from "./Art";
 import Image from "next/image";
-import { initialsOf } from "@/lib/profile";
+import { initialsOf } from "@/lib/auth/profile";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin" }, robots: { index: false } };
 export const dynamic = "force-dynamic";

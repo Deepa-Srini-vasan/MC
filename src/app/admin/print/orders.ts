@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 
 /** Reads ?ids=a,b,c (or repeated ?ids=a&ids=b, or ?id=a), keeping the order given. Max 100. */
 export function parseIds(sp: Record<string, string | string[] | undefined>) {

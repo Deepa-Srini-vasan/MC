@@ -1,7 +1,7 @@
-import { requireStaff } from "@/lib/auth";
-import { toCsv, inr } from "@/lib/csv";
-import { logActivity } from "@/lib/audit";
-import { DIET_PREFS } from "@/lib/profile";
+import { requireStaff } from "@/lib/auth/auth";
+import { toCsv, inr } from "@/lib/core/csv";
+import { logActivity } from "@/lib/core/audit";
+import { DIET_PREFS } from "@/lib/auth/profile";
 import { findCustomers, readCustomerQuery, CUSTOMER_FILTERS } from "@/app/admin/(panel)/customers/query";
 
 export const dynamic = "force-dynamic";

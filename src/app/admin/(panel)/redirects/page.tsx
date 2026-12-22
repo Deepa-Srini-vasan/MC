@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { pageGuard } from "../guard";
 import { ActionForm } from "../orders/ActionForm";
 import { deleteRedirect, saveRedirects } from "../../redirectActions";

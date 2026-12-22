@@ -2,7 +2,7 @@
 
 import { useServerForm } from "@/components/useServerForm";
 import { useT } from "@/i18n/client";
-import { PUBLIC_REQUEST_TYPES } from "@/lib/privacyRules";
+import { PUBLIC_REQUEST_TYPES } from "@/lib/core/privacyRules";
 import { submitPrivacyRequest } from "./actions";
 
 export function RequestForm() {

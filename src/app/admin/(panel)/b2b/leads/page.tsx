@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/lib/core/db";
 import { updateLead } from "../../../actions";
 import { pageGuard } from "../../guard";
 import { DeleteButton } from "../../DeleteButton";

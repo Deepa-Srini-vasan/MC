@@ -1,12 +1,12 @@
-import { db } from "@/lib/db";
-import { visibleProductWhere } from "@/lib/catalog";
-import { requireApprovedBusiness, creditPosition, tierUnitPrice, isTier, canOrder } from "@/lib/b2b";
-import { getSettings } from "@/lib/settings";
+import { db } from "@/lib/core/db";
+import { visibleProductWhere } from "@/lib/catalog/catalog";
+import { requireApprovedBusiness, creditPosition, tierUnitPrice, isTier, canOrder } from "@/lib/b2b/b2b";
+import { getSettings } from "@/lib/core/settings";
 import { QuickOrder, type SheetRow } from "./QuickOrder";
-import { reorderCases } from "@/lib/b2bStatement";
-import { slabsFrom } from "@/lib/b2bSlabs";
+import { reorderCases } from "@/lib/b2b/b2bStatement";
+import { slabsFrom } from "@/lib/b2b/b2bSlabs";
 import { getT } from "@/i18n/server";
-import { localizeProducts, localizeCategories } from "@/lib/translate";
+import { localizeProducts, localizeCategories } from "@/lib/core/translate";
 
 export async function generateMetadata() {
   const t = await getT();

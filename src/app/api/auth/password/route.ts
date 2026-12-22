@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { db } from "@/lib/db";
-import { createSession } from "@/lib/auth";
-import { limitRequestShared } from "@/lib/rateLimit";
-import { afterWrongPassword, normaliseEmail } from "@/lib/customerPasswordRules";
+import { db } from "@/lib/core/db";
+import { createSession } from "@/lib/auth/auth";
+import { limitRequestShared } from "@/lib/core/rateLimit";
+import { afterWrongPassword, normaliseEmail } from "@/lib/auth/customerPasswordRules";
 
 // Compared when the email has no login, so a wrong email takes as long as a wrong password.
 const DUMMY_HASH = "$2b$10$i5IF7q4m8rx7yMksNT.Wl.DEM4GnGItdqFQRRc3QbyMuxtxdhWcYW";

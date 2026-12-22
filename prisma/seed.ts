@@ -5,7 +5,7 @@
  */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { gstinCheckChar } from "../src/lib/gstin";
+import { gstinCheckChar } from "../src/lib/finance/gstin";
 import { PRODUCT_COPY } from "./productCopy";
 
 const db = new PrismaClient();

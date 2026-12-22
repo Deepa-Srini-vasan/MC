@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { rupees } from "@/lib/money";
-import { validateGstin } from "@/lib/gstin";
-import { GST_PORTAL_SEARCH, gstStatusLabel, lookupConfigured, nameMatches } from "@/lib/gstinLookup";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
-import { BUSINESS_STATUS_LABEL, TIERS, creditPosition, orderBalance } from "@/lib/b2b";
+import { db } from "@/lib/core/db";
+import { rupees } from "@/lib/core/money";
+import { validateGstin } from "@/lib/finance/gstin";
+import { GST_PORTAL_SEARCH, gstStatusLabel, lookupConfigured, nameMatches } from "@/lib/finance/gstinLookup";
+import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
+import { BUSINESS_STATUS_LABEL, TIERS, creditPosition, orderBalance } from "@/lib/b2b/b2b";
 import { recheckBusinessGstin, reviewBusiness, updateBusinessTerms } from "../../../actions";
 import { pageGuard } from "../../guard";
 import { DeleteButton } from "../../DeleteButton";
 import { deleteBusinessAccount } from "../../../deleteActions";
-import { canDecideB2B } from "@/lib/refundLimits";
+import { canDecideB2B } from "@/lib/orders/refundLimits";
 
 export default async function BusinessDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ gst?: string; gstmsg?: string }> }) {
   const me = await pageGuard("b2b");

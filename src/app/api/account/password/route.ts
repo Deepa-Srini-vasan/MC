@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
-import { limitRequestShared } from "@/lib/rateLimit";
-import { customerPasswordProblem, normaliseEmail } from "@/lib/customerPasswordRules";
+import { db } from "@/lib/core/db";
+import { currentUser } from "@/lib/auth/auth";
+import { limitRequestShared } from "@/lib/core/rateLimit";
+import { customerPasswordProblem, normaliseEmail } from "@/lib/auth/customerPasswordRules";
 
 /**
  * Turn on (or change) email + password login for the logged-in customer, or turn it off with { off: true }.
