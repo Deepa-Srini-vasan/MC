@@ -11,7 +11,7 @@ Tested in the browser as a real store admin would use it, signed in as the local
 
 ## 1. Bugs (something breaks)
 
-**Status (branch `fix-admin-bugs`):** B1, B2, B4 and B5 are fixed, and so is the COD confusion from F2/F10 (the settings page warns when COD is off, and phone orders say why COD isn't offered). Settings on/off and choice values are now menus. **B3 is not fixed:** it happens only in the production build (every load of New order), not in development, so it needs its own investigation.
+**Status (branch `fix-admin-bugs`):** B1, B2, B4 and B5 are fixed, and so is the COD confusion from F2/F10 (the settings page warns when COD is off, and phone orders say why COD isn't offered). Settings on/off and choice values are now menus. **B3:** could not be reproduced later. It never appeared in development or in a production build with React's detailed errors, and the page HTML always matched the server's exactly, so it was most likely a timing effect of the test browser, not an app fault. **Dates:** the server now runs in India time (`src/instrumentation.ts`), so admin pages, invoices and emails show India time even on a host set to UTC.
 
 | # | Where | What happens | Fix |
 |---|---|---|---|
