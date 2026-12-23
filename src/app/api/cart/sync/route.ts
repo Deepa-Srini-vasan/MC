@@ -13,8 +13,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const s = await readSession();
-  if (!s || s.role !== "CUSTOMER") return NextResponse.json({ ok: false }, { status: 401 });
+  // Guests' carts live only in their browser, so there is nothing to save. Not an error: the storefront calls this on every cart change.
+  if (!s || s.role !== "CUSTOMER") return NextResponse.json({ ok: true, saved: false });
   const body = await req.json().catch(() => ({}));
   await saveCart(s.uid, Array.isArray(body.lines) ? body.lines : []);
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, saved: true });
 }
