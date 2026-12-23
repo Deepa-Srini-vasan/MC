@@ -29,6 +29,9 @@ export function shownGateways(ordered: GatewayId[], letChoose: boolean): Gateway
   return letChoose ? ordered : ordered.slice(0, 1);
 }
 
+/** The gateway clearly refused a refund, so no money moved. Any other error means the outcome isn't known. */
+export class RefundRefused extends Error {}
+
 /* ---------------- Cashfree ---------------- */
 
 /** Cashfree amounts are rupees with 2 decimals. */
@@ -40,6 +43,12 @@ export function cashfreeOrderIdFor(orderNumber: string, nonce = crypto.randomByt
   return `${orderNumber.replace(/[^A-Za-z0-9_-]/g, "")}-cf${nonce}`.slice(0, 45);
 }
 export const CF_ORDER_ID_RE = /^[A-Za-z0-9_-]{1,45}$/;
+
+/**
+ * The store order number inside one of our Cashfree order ids, or null. Every visit to the pay page makes a new
+ * Cashfree order and only the latest is saved on the order, so a payment on an earlier one is found this way.
+ */
+export const orderNumberFromCf = (cashfreeOrderId: string) => /^(.+)-cf[0-9a-f]{6}$/.exec(cashfreeOrderId)?.[1] ?? null;
 
 /** Cashfree customer ids: letters, digits, - and _ only. */
 export const cfCustomerId = (userId: string) => userId.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 50) || "guest";

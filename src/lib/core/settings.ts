@@ -1,14 +1,18 @@
 import { db } from "@/lib/core/db";
 
+/**
+ * What a new store starts with; anything saved in Admin → Settings wins. The lines marked "client" are the client's
+ * answers in docs/client/client-questionnaire-2026-12-13.md.
+ */
 export const DEFAULT_SETTINGS = {
-  freeShippingAbovePaise: 199900,
+  freeShippingAbovePaise: 100000, // client: free shipping from ₹1,000 (6.1)
   // Smallest retail order (item value before discounts) that can be placed online; 0 = no minimum
-  minOrderPaise: 0,
+  minOrderPaise: 29900, // client: ₹299 minimum (6.7)
   // Guest checkout (prepaid only, no account needed): 1 = offered at checkout, 0 = customers must log in with OTP
-  guestCheckoutOn: 1,
+  guestCheckoutOn: 0, // client: no guest checkout (6.6)
   shippingFeePaise: 6000,
   codFeePaise: 4900,
-  codMaxOrderPaise: 300000,
+  codMaxOrderPaise: 0, // client: no cash on delivery (7.4–7.6); 0 = never offered
   shippingGstPct: 18,
   // Delivery fee by weight: the usual (or location) fee covers the first slab of this many grams; each further
   // slab or part adds shippingPerSlabPaise. 0 = flat fee whatever the weight (src/lib/shipping/shippingRuleMatch.ts weightedFee).
@@ -79,7 +83,7 @@ export const DEFAULT_SETTINGS = {
   // left than this; stock is allocated from batches that meet it first. 0 = no minimum. Client asked for 6 months
   // (questionnaire 9.10) but products say "best before 6 months from manufacture": confirm before setting 180.
   minShelfLifeDays: 0,
-  reviewRequestDays: 4,
+  reviewRequestDays: 5, // client: 5 days after delivery (10.1)
   reorderReminderDays: 30,
   productionSalesDays: 30,
   productionLeadDays: 3,
@@ -154,8 +158,12 @@ export const DEFAULT_SETTINGS = {
 
 export type StoreSettings = { -readonly [K in keyof typeof DEFAULT_SETTINGS]: number };
 
-export async function getSettings(): Promise<StoreSettings> {
-  const rows = await db.setting.findMany();
+/**
+ * Inside a transaction, pass its client: reading through `db` there needs a second connection, and when many checkouts run
+ * at once they all hold one connection while waiting for another, which freezes the site.
+ */
+export async function getSettings(client: Pick<typeof db, "setting"> = db): Promise<StoreSettings> {
+  const rows = await client.setting.findMany();
   const out = { ...DEFAULT_SETTINGS } as StoreSettings;
   for (const r of rows) {
     if (r.key in out) (out as Record<string, number>)[r.key] = Number(r.value);

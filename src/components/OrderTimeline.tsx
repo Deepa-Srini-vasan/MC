@@ -1,6 +1,7 @@
 import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
+import { customerNote } from "@/lib/orders/customerNotes";
 
 const HAPPY_PATH = ["CONFIRMED", "PACKED", "SHIPPED", "DELIVERED"];
 
@@ -8,10 +9,11 @@ export async function OrderTimeline({ status, events }: { status: string; events
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const label = (s: string) => t.dyn(`order.status.${s}`, undefined, ORDER_STATUS_LABEL[s] ?? s);
   if (!HAPPY_PATH.includes(status)) {
+    const note = customerNote(events.at(-1)?.note);
     return (
       <div className="rounded-lg bg-grain-50 px-4 py-3 text-sm">
         <b>{label(status)}</b>
-        {events.at(-1)?.note && <span className="text-ink-soft"> · {events.at(-1)!.note}</span>}
+        {note && <span className="text-ink-soft"> · {note}</span>}
       </div>
     );
   }

@@ -133,10 +133,12 @@ export async function applyOrderRules(orderId: string) {
  * Checkout's "you just placed a similar order" warning: the customer's own most recent similar order
  * in the last 10 minutes, or null.
  */
-export async function recentSimilarOrder(userId: string, shipPhone: string, shipPincode: string, lines: DupLine[]) {
+export async function recentSimilarOrder(userId: string, shipPhone: string, shipPincode: string, lines: DupLine[], onlyIds?: string[]) {
   const now = new Date();
   const probe: DupOrder = { id: "", number: "", userId, shipPhone, shipPincode, status: "NEW", createdAt: now, lines };
-  const hit = findDuplicate(probe, await recentSameBuyer({ userId, shipPhone, shipPincode, createdAt: now }, CHECKOUT_WARN_MS), CHECKOUT_WARN_MS);
+  // onlyIds: a guest typed the number without proving it's theirs, so only orders this same browser placed count.
+  const recent = (await recentSameBuyer({ userId, shipPhone, shipPincode, createdAt: now }, CHECKOUT_WARN_MS)).filter((o) => !onlyIds || onlyIds.includes(o.id));
+  const hit = findDuplicate(probe, recent, CHECKOUT_WARN_MS);
   // Only the customer's own orders are named back to them.
   return hit && hit.userId === userId ? { number: hit.number, minutes: Math.max(1, Math.round((now.getTime() - hit.createdAt.getTime()) / 60_000)) } : null;
 }

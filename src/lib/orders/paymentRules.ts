@@ -18,16 +18,3 @@ export function initialPayment(method: PaymentMethod, o: { totalPaise: number; p
   if (method === "ONLINE" && o.totalPaise === 0) return { status: "CONFIRMED", paymentStatus: "PAID" };
   return INITIAL[method];
 }
-
-/**
- * Gateway money that arrives after the order was cancelled as unpaid (an old payment tab): what to store so staff
- * see it is owed back. Covers online orders and the advance on partial-COD orders. null = not such a payment.
- */
-export function latePayment(o: { status: string; paymentMethod: string; paymentStatus: string; codAdvancePaise: number; codAdvancePaid: boolean }, paymentRef: string) {
-  if (o.status !== "CANCELLED" || !["FAILED", "PENDING"].includes(o.paymentStatus)) return null;
-  if (o.paymentMethod === "ONLINE") return { paymentStatus: "REFUND_PENDING", paymentRef };
-  if (o.paymentMethod === "COD" && o.codAdvancePaise > 0 && !o.codAdvancePaid) {
-    return { paymentStatus: "REFUND_PENDING", codAdvancePaid: true, codAdvanceRef: paymentRef, amountPaidPaise: { increment: o.codAdvancePaise } };
-  }
-  return null;
-}

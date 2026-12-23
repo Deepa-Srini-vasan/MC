@@ -290,7 +290,7 @@ export async function issueCreditNote(tx: Prisma.TransactionClient, i: IssueInpu
   const order = await tx.order.findUnique({ where: { id: i.orderId }, include: { items: true, creditNotes: { select: { totalPaise: true, lines: true } } } });
   if (!order) throw new CreditNoteError("Order not found");
   if (!hasInvoice(order)) throw new CreditNoteError("This order has no tax invoice (it was never confirmed, or was cancelled before payment), so there is nothing to credit");
-  const settings = await getSettings();
+  const settings = await getSettings(tx);
   const inv = orderTaxLines(order, settings.shippingGstPct);
   const previous = order.creditNotes.flatMap((c) => parseCreditLines(c.lines));
   const calc = computeCreditLines(inv, previous, {

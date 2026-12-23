@@ -1,3 +1,4 @@
+import { getStoreContent, LEGAL_ENTITY } from "@/lib/content/storeContent";
 import { db } from "@/lib/core/db";
 
 /** Reads ?ids=a,b,c (or repeated ?ids=a&ids=b, or ?id=a), keeping the order given. Max 100. */
@@ -19,4 +20,9 @@ export async function ordersForPrint(ids: string[]) {
   return ids.map((id) => byId.get(id)).filter((o): o is (typeof rows)[number] => !!o);
 }
 
-export const FROM_ADDRESS = { name: "MM Nutri Foodzee Pvt Ltd", lines: ["Tiruchengode, Namakkal", "Tamil Nadu, India"], brand: "Nutri Foodzee" };
+export const BRAND = "Nutri Foodzee";
+
+/** Sender on labels and packing slips: the address saved in Admin → Store info & banner. */
+export async function fromAddress() {
+  return { name: LEGAL_ENTITY, address: (await getStoreContent()).address };
+}

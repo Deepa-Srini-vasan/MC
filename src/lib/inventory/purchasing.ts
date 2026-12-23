@@ -1,3 +1,4 @@
+import { nextInSequence } from "@/lib/core/sequence";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/core/db";
 import { homeState } from "@/lib/finance/tax";
@@ -126,10 +127,7 @@ export const startOfTodayIst = () => istDate(todayIst())!;
 
 /** PO-10001, PO-10002… Runs inside the caller's transaction so two drafts never share a number. */
 export async function nextPoNumber(tx: Tx) {
-  const row = await tx.setting.findUnique({ where: { key: "poSeq" } });
-  const n = (row ? Number(row.value) : 10000) + 1;
-  await tx.setting.upsert({ where: { key: "poSeq" }, update: { value: String(n) }, create: { key: "poSeq", value: String(n) } });
-  return `PO-${n}`;
+  return `PO-${await nextInSequence(tx, "poSeq", 10000)}`;
 }
 
 /* ---------------- Amount in words (Indian system) ---------------- */

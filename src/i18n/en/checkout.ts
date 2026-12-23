@@ -22,7 +22,7 @@ const checkout = {
     title: "Mobile number",
     verified: "Verified as {phone}. Your order updates come to this number.",
     pitchBold: "Order without creating a password.",
-    pitch: "Just confirm your mobile with a one-time code. It keeps cash on delivery safe and lets you track your order. Your cart stays exactly as it is.",
+    pitch: "Just confirm your mobile with a one-time code. It lets you track your order. Your cart stays exactly as it is.",
   },
   guest: {
     or: "or",

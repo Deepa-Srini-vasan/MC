@@ -1,3 +1,4 @@
+import { nextInSequence } from "@/lib/core/sequence";
 import { itemNetAmounts } from "@/lib/finance/tax";
 import { emitOrderEvent } from "@/lib/messaging/webhooks";
 import type { Prisma } from "@prisma/client";
@@ -275,18 +276,12 @@ export function suggestNoPickup(reason: string, refundPaise: number) {
 
 /** RET-10001, RET-10002… Runs inside the caller's transaction so two requests never share a number. */
 export async function nextReturnNumber(tx: Tx) {
-  const row = await tx.setting.findUnique({ where: { key: "returnSeq" } });
-  const n = (row ? Number(row.value) : 10000) + 1;
-  await tx.setting.upsert({ where: { key: "returnSeq" }, update: { value: String(n) }, create: { key: "returnSeq", value: String(n) } });
-  return `RET-${n}`;
+  return `RET-${await nextInSequence(tx, "returnSeq", 10000)}`;
 }
 
 /** Same sequence as src/lib/orders/orders.ts nextOrderNumber (kept in step through the shared "orderSeq" setting). */
 async function nextOrderNumber(tx: Tx) {
-  const row = await tx.setting.findUnique({ where: { key: "orderSeq" } });
-  const n = (row ? Number(row.value) : 100000) + 1;
-  await tx.setting.upsert({ where: { key: "orderSeq" }, update: { value: String(n) }, create: { key: "orderSeq", value: String(n) } });
-  return `NFZ-${n}`;
+  return `NFZ-${await nextInSequence(tx, "orderSeq", 100000)}`;
 }
 
 /* ---------------- Creating a request ---------------- */

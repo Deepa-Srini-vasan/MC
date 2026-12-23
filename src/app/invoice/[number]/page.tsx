@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { readSession } from "@/lib/auth/auth";
+import { viewerFor } from "@/lib/auth/auth";
 import { invoiceOrderFor } from "@/lib/orders/invoiceOrder";
 import { rupees } from "@/lib/core/money";
 import { orderTaxLines } from "@/lib/finance/tax";
@@ -19,7 +19,7 @@ const r2 = (p: number) => rupees(p, { decimals: true });
 
 export default async function InvoicePage({ params }: { params: Promise<{ number: string }> }) {
   const { number } = await params;
-  const s = await readSession();
+  const s = await viewerFor("orders");
   if (!s) notFound();
   const order = await invoiceOrderFor(number, s);
   if (!order) notFound();

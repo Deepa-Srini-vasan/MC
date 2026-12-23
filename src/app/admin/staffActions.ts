@@ -147,12 +147,12 @@ export async function updateMyAccount(_prev: Result, fd: FormData): Promise<Resu
     if (pwErr) return { error: pwErr };
     if (next !== confirm) return { error: "The new passwords don't match" };
     if (await bcrypt.compare(next, me.password)) return { error: "Choose a password different from the current one" };
+    const sid = (await readSession())?.sid; // before the change, which ends sign-ins made until now
     await db.user.update({
       where: { id: me.id },
       data: { name, ...profile, password: await bcrypt.hash(next, 10), mustChangePassword: false, passwordChangedAt: new Date() },
     });
     // Other devices are signed out by the password change; keep this one signed in.
-    const sid = (await readSession())?.sid;
     await revokeAllSessions(me.id, sid);
     await createSession(me.id, me.role, { sid });
     revalidatePath("/admin");

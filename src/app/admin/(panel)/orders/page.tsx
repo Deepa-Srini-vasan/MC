@@ -6,7 +6,7 @@ import { pageGuard } from "../guard";
 import { canWorkOrders } from "@/lib/orders/refundLimits";
 import { bulkMarkConfirmed, bulkMarkPacked } from "../../orderActions";
 import { bulkAddTag } from "../../orderTagActions";
-import { parseFilters, baseWhere, ordersWhere, ordersOrderBy, filterQuery, PAYMENT_METHOD_LABEL, CHANNEL_LABEL, SOURCE_LABEL, SORT_LABEL } from "./filters";
+import { parseFilters, baseWhere, ordersWhere, ordersOrderBy, filterQuery, PAYMENT_METHOD_LABEL, PAY_STATE_LABEL, CHANNEL_LABEL, SOURCE_LABEL, SORT_LABEL } from "./filters";
 import { SelectAll } from "./SelectAll";
 import { TagPills, PriorityMark } from "./TagPills";
 import { paymentStatusLabel } from "@/lib/orders/paymentStatus";
@@ -39,7 +39,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
   });
   const countOf = Object.fromEntries(counts.map((c) => [c.status, c._count._all]));
   const allCount = counts.reduce((s, c) => s + c._count._all, 0);
-  const hasFilters = !!(f.q || f.from || f.to || f.pm || f.channel || f.source || f.tag || f.sort);
+  const hasFilters = !!(f.q || f.from || f.to || f.pm || f.pay || f.channel || f.source || f.tag || f.sort);
 
   const chip = (s?: string) => `pill border px-3 py-1 ${f.status === s ? "border-leaf-700 bg-leaf-700 text-white" : "border-line bg-white"}`;
   const href = (extra: Record<string, string | number | undefined>) => {
@@ -80,6 +80,13 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
           <select id="opm" name="pm" defaultValue={f.pm ?? ""} className="input">
             <option value="">All methods</option>
             {Object.entries(PAYMENT_METHOD_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="opay" className="label">Refunds</label>
+          <select id="opay" name="pay" defaultValue={f.pay ?? ""} className="input">
+            <option value="">All orders</option>
+            {Object.entries(PAY_STATE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </div>
         <div>

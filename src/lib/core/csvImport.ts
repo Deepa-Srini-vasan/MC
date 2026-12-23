@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { MAIN_WAREHOUSE_ID } from "@/lib/inventory/warehouseRules";
+import { ensureMainWarehouse } from "@/lib/inventory/warehouses";
 import { INDIAN_STATES } from "@/lib/core/indianStates";
 
 /**
@@ -1044,6 +1045,7 @@ async function planStock(client: Client, parsed: ParsedCsv, opts: ImportOptions)
             await tx.batch.update({ where: { id: existing.id }, data: { qtyOnHand: { increment: qty }, qtyReceived: { increment: qty }, ...(cost && existing.costPaise == null ? { costPaise: cost } : {}) } });
             await tx.stockMovement.create({ data: { batchId: existing.id, qty, reason: "RECEIVE", actor: opts.actor, note: `${note} · added to existing batch` } });
           } else {
+            await ensureMainWarehouse(tx); // a new store may not have it yet
             const b = await tx.batch.create({ data: { variantId: v.id, batchNo, mfgDate: mfg!, expiryDate: exp!, qtyReceived: qty, qtyOnHand: qty, costPaise: cost ?? null } });
             await tx.stockMovement.create({ data: { batchId: b.id, qty, reason: "RECEIVE", actor: opts.actor, note: cost ? `${note} · cost ₹${(cost / 100).toFixed(2)} per unit` : note } });
           }

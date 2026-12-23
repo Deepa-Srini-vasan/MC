@@ -4,7 +4,7 @@ import { db } from "@/lib/core/db";
 import { ROLE_ACCESS } from "@/lib/auth/auth";
 import { pageGuard } from "../../(panel)/guard";
 import { PrintButton } from "../PrintButton";
-import { FROM_ADDRESS } from "../orders";
+import { BRAND } from "../orders";
 import { rupees } from "@/lib/core/money";
 import { codToCollect } from "@/lib/shipping/localDelivery";
 import { dayLabel, isYmd, istParts, timeRange } from "@/lib/shipping/localSlots";
@@ -43,7 +43,7 @@ export default async function RunSheet({ searchParams }: { searchParams: Promise
           <article key={rid || "none"} className={gi < groups.size - 1 ? "mb-10 print:break-after-page" : ""}>
             <header className="mb-3 flex flex-wrap items-end justify-between gap-2 border-b-2 border-ink pb-2">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Run sheet · {FROM_ADDRESS.brand}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Run sheet · {BRAND}</p>
                 <h1 className="text-xl font-bold">{dayLabel(date)} · {nameOf(rid || null)}</h1>
               </div>
               <p className="tnum text-right">{list.length} stop{list.length === 1 ? "" : "s"}<br /><b>COD to collect {rupees(cod, { decimals: true })}</b></p>

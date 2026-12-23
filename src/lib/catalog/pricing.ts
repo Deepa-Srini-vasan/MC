@@ -356,9 +356,11 @@ export async function quoteCart(
   discountPaise += boxDiscountPaise;
 
   // Store wallet: the customer's balance (shown at checkout) and whether to use it on this order.
-  const walletBal = opts.userId ? await walletBalance(opts.userId) : 0;
+  // Never for a guest: userId is then the account of a mobile number they typed, which may be someone else's.
+  const ownerId = opts.guest ? null : opts.userId;
+  const walletBal = ownerId ? await walletBalance(ownerId) : 0;
   const walletAvail = opts.useWallet ? walletBal : 0;
-  const balance = opts.userId ? await pointsBalance(opts.userId) : 0;
+  const balance = ownerId ? await pointsBalance(ownerId) : 0;
   const discountBeforePrepaid = discountPaise;
 
   /** Everything from the pay-online discount to the total, for one payment method. */

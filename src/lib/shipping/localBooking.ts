@@ -85,7 +85,7 @@ export class SlotError extends Error {
  */
 export async function bookSlotTx(tx: Tx, sel: { date: string; slotId: string }, opts: { now?: Date; excludeOrderId?: string; staff?: boolean } = {}) {
   const now = opts.now ?? new Date();
-  const s = await getSettings();
+  const s = await getSettings(tx);
   const locked = await tx.deliverySlot.updateMany({ where: { id: sel.slotId }, data: { bookSeq: { increment: 1 } } });
   if (locked.count !== 1) throw new SlotError("UNKNOWN");
   const t = await tx.deliverySlot.findUnique({ where: { id: sel.slotId } });

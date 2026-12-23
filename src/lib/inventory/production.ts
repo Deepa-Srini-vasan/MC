@@ -1,3 +1,4 @@
+import { nextInSequence } from "@/lib/core/sequence";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/core/db";
 import { getSettings } from "@/lib/core/settings";
@@ -71,8 +72,5 @@ export async function loadPlan(now = new Date()) {
 
 /** PR-0001, PR-0002, … (a counter in Settings, like purchase orders). */
 export async function nextRunNumber(tx: Prisma.TransactionClient) {
-  const row = await tx.setting.findUnique({ where: { key: "productionSeq" } });
-  const n = (row ? Number(row.value) : 0) + 1;
-  await tx.setting.upsert({ where: { key: "productionSeq" }, update: { value: String(n) }, create: { key: "productionSeq", value: String(n) } });
-  return `PR-${String(n).padStart(4, "0")}`;
+  return `PR-${String(await nextInSequence(tx, "productionSeq", 0)).padStart(4, "0")}`;
 }

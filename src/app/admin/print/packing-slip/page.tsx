@@ -3,7 +3,7 @@ import Link from "next/link";
 import { pageGuard } from "../../(panel)/guard";
 import { PrintButton } from "../PrintButton";
 import { Barcode } from "@/components/Barcode";
-import { FROM_ADDRESS, ordersForPrint, parseIds } from "../orders";
+import { BRAND, fromAddress, ordersForPrint, parseIds } from "../orders";
 import { rupees } from "@/lib/core/money";
 import { codBalancePaise } from "@/lib/orders/codRisk";
 import { orderBoxNames } from "@/lib/catalog/bundles";
@@ -14,7 +14,7 @@ export const metadata = { title: "Packing slips" };
 export default async function PackingSlips({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await pageGuard("orders");
   const ids = parseIds(await searchParams);
-  const orders = ids.length ? await ordersForPrint(ids) : [];
+  const [orders, from] = await Promise.all([ids.length ? ordersForPrint(ids) : [], fromAddress()]);
   // Build-your-own boxes: their packs are picked together under "Box: <name>".
   const boxNames = await Promise.all(orders.map((o) => orderBoxNames(o)));
 
@@ -35,7 +35,7 @@ export default async function PackingSlips({ searchParams }: { searchParams: Pro
           <article key={o.id} className={`grid gap-4 ${idx < orders.length - 1 ? "mb-10 border-b-2 border-dashed border-line pb-10 print:mb-0 print:border-0 print:pb-0 print:break-after-page" : ""}`}>
             <header className="flex flex-wrap justify-between gap-4 border-b-2 border-ink pb-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Packing slip · {FROM_ADDRESS.brand}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Packing slip · {BRAND}</p>
                 <h1 className="text-2xl font-bold">{o.number}</h1>
                 <p>Ordered {o.createdAt.toLocaleDateString("en-IN")}{o.business ? ` · ${o.business.businessName}` : ""}</p>
               </div>
@@ -74,8 +74,8 @@ export default async function PackingSlips({ searchParams }: { searchParams: Pro
               </div>
               <div className="sm:text-right print:text-right">
                 <p className="text-xs font-semibold uppercase text-ink-soft">From</p>
-                <p className="font-semibold">{FROM_ADDRESS.name}</p>
-                {FROM_ADDRESS.lines.map((l) => <p key={l}>{l}</p>)}
+                <p className="font-semibold">{from.name}</p>
+                <p>{from.address}</p>
               </div>
             </section>
             <table className="w-full border-collapse text-sm">

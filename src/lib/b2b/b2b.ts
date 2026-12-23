@@ -1,3 +1,4 @@
+import { nextInSequence } from "@/lib/core/sequence";
 import type { BusinessAccount } from "@prisma/client";
 import { slabsFrom, slabPctFor, nextSlab, slabUnitPaise, type Slab } from "@/lib/b2b/b2bSlabs";
 import { db } from "@/lib/core/db";
@@ -167,10 +168,7 @@ export async function quoteB2B(
 
 /** Next quote number, e.g. Q-10001. */
 export async function nextQuoteNumber() {
-  const row = await db.setting.findUnique({ where: { key: "quoteSeq" } });
-  const n = (row ? Number(row.value) : 10000) + 1;
-  await db.setting.upsert({ where: { key: "quoteSeq" }, update: { value: String(n) }, create: { key: "quoteSeq", value: String(n) } });
-  return `Q-${n}`;
+  return `Q-${await db.$transaction((tx) => nextInSequence(tx, "quoteSeq", 10000))}`;
 }
 
 export const QUOTE_STATUS: Record<string, string> = {

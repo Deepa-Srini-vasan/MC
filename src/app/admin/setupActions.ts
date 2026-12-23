@@ -5,7 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/core/db";
 import { requireStaff, normalisePhone } from "@/lib/auth/auth";
 import { logActivity } from "@/lib/core/audit";
-import { BANNER_COLORS, CONTENT_KEYS, contentKey, getStoreContent, isSafeLink, GA4_ID_RE, PIXEL_ID_RE, type StoreContent, GRIEVANCE_KEYS, grievanceKey, getGrievanceOfficer, type GrievanceOfficer, LEGAL_KEYS, legalKey, type StoreLegal, FSSAI_RE, IFSC_RE, BANK_ACCOUNT_RE } from "@/lib/content/storeContent";
+import { BANNER_COLORS, CONTENT_KEYS, contentKey, getStoreContent, isSafeLink, GA4_ID_RE, PIXEL_ID_RE, type StoreContent, GRIEVANCE_KEYS, grievanceKey, getGrievanceOfficer, type GrievanceOfficer, LEGAL_DEFAULTS, LEGAL_KEYS, legalKey, type StoreLegal, FSSAI_RE, IFSC_RE, BANK_ACCOUNT_RE } from "@/lib/content/storeContent";
 import { validateGstin } from "@/lib/finance/gstin";
 import { ORDER_ALERT_KEYS, getOrderAlertSettings, sendNewOrderAlert } from "@/lib/orders/orderAlerts";
 import { parseAlertRecipients } from "@/lib/orders/orderAlertRules";
@@ -268,7 +268,7 @@ export async function saveStoreLegal(_prev: FormResult, fd: FormData): Promise<F
   const bankParts = [v.bankAccount, v.bankIfsc, v.bankName].filter(Boolean).length;
   if (bankParts > 0 && bankParts < 3) return { error: "Fill in the account number, IFSC and bank name together, or leave all three blank." };
   const stored = new Map((await db.setting.findMany({ where: { key: { startsWith: "content.legal." } } })).map((r) => [r.key, r.value]));
-  const changed = LEGAL_KEYS.filter((k) => (stored.get(legalKey(k)) ?? "") !== v[k]);
+  const changed = LEGAL_KEYS.filter((k) => (stored.get(legalKey(k)) ?? LEGAL_DEFAULTS[k]) !== v[k]);
   if (!changed.length) return { ok: "No changes to save." };
   await db.$transaction(LEGAL_KEYS.map((k) => db.setting.upsert({ where: { key: legalKey(k) }, update: { value: v[k] }, create: { key: legalKey(k), value: v[k] } })));
   await logActivity(u.phone, "content", "updated legal & bank details", { target: "Store info & banner", detail: `Changed: ${changed.join(", ")}` });

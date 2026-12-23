@@ -42,13 +42,19 @@ export async function readSession(): Promise<{ uid: string; role: Role; iat: num
     const { payload } = await jwtVerify(token, secret());
     // A deleted customer account (privacy request) is signed out everywhere, even with an old token, and so are
     // sign-ins from before "Log out of all devices" or a mobile number change.
-    if (String(payload.role) === "CUSTOMER" && !(await customerTokenOk(String(payload.uid), Number(payload.iat ?? 0)))) return null;
-    return {
-      uid: String(payload.uid),
-      role: String(payload.role) as Role,
-      iat: Number(payload.iat ?? 0),
-      ...(typeof payload.sid === "string" ? { sid: payload.sid } : {}),
-    };
+    const [uid, iat] = [String(payload.uid), Number(payload.iat ?? 0)];
+    const sid = typeof payload.sid === "string" ? payload.sid : undefined;
+    let role = String(payload.role) as Role;
+    if (role === "CUSTOMER") {
+      if (!(await customerTokenOk(uid, iat))) return null;
+    } else {
+      // Staff: switched off, signed out by an admin or from before a password change = signed out here too.
+      // The role is today's one, not the one from when they signed in.
+      const now = await staffTokenRole(uid, iat, sid);
+      if (!now) return null;
+      role = now;
+    }
+    return { uid, role, iat, ...(sid ? { sid } : {}) };
   } catch {
     return null;
   }
@@ -62,6 +68,25 @@ const customerTokenOk = cache(async (uid: string, iat: number) => {
   return !u.sessionsValidFrom || iat * 1000 >= u.sessionsValidFrom.getTime() - 1000;
 });
 
+/** Whether a staff sign-in from `iat` (session `sid`, if it has one) still counts for this staff account. */
+export function staffSignInOk(
+  user: { id: string; staffActive: boolean; passwordChangedAt: Date | null }, iat: number, session: { userId: string; revokedAt: Date | null } | null | undefined,
+) {
+  if (!user.staffActive) return false;
+  if (user.passwordChangedAt && iat * 1000 < user.passwordChangedAt.getTime() - 1000) return false;
+  // undefined = an older staff token without a session id; null = its session row is gone.
+  return session === undefined || (!!session && session.userId === user.id && !session.revokedAt);
+}
+
+/** The current role behind a staff token, or null when the token no longer counts (cached per request). */
+const staffTokenRole = cache(async (uid: string, iat: number, sid?: string): Promise<Role | null> => {
+  const [u, ss] = await Promise.all([
+    db.user.findUnique({ where: { id: uid }, select: { id: true, role: true, staffActive: true, passwordChangedAt: true } }),
+    sid ? db.staffSession.findUnique({ where: { id: sid }, select: { userId: true, revokedAt: true } }) : undefined,
+  ]);
+  return u && isStaff(u.role) && staffSignInOk(u, iat, ss) ? (u.role as Role) : null;
+});
+
 export async function currentUser() {
   const s = await readSession();
   if (!s) return null;
@@ -71,13 +96,11 @@ export async function currentUser() {
   if (user.role === "CUSTOMER" && (user.blocked || user.deletedAt)) return null;
   // Staff: deactivated accounts, and sessions from before a password change, are signed out.
   if (isStaff(user.role)) {
-    if (!user.staffActive) return null;
-    if (user.passwordChangedAt && s.iat * 1000 < user.passwordChangedAt.getTime() - 1000) return null;
     // Tokens tied to a StaffSession row are signed out when that session is revoked.
     // (Older staff tokens without a session id, and all customer tokens, skip this.)
-    if (s.sid) {
-      const ss = await db.staffSession.findUnique({ where: { id: s.sid } });
-      if (!ss || ss.userId !== user.id || ss.revokedAt) return null;
+    const ss = s.sid ? await db.staffSession.findUnique({ where: { id: s.sid } }) : undefined;
+    if (!staffSignInOk(user, s.iat, ss)) return null;
+    if (ss) {
       if (Date.now() - ss.lastSeenAt.getTime() > 5 * 60_000) {
         await db.staffSession.update({ where: { id: ss.id }, data: { lastSeenAt: new Date() } }).catch(() => {});
       }
@@ -142,6 +165,17 @@ export async function requireStaff(area: string) {
   // When the store requires two-step login, only My account (where it's set up) works until enrolled.
   if (area !== "account" && (await needsTwoStepSetup(user))) return null;
   return user;
+}
+
+export type Viewer = { uid: string; staff: boolean };
+
+/**
+ * Who is looking at a private page or file that belongs to a customer: `staff` is true only for staff whose
+ * role may open this area. Everyone else (riders included) can only be shown what is their own.
+ */
+export async function viewerFor(area: string): Promise<Viewer | null> {
+  const user = await currentUser();
+  return user ? { uid: user.id, staff: !!(await requireStaff(area)) } : null;
 }
 
 export const MIN_PASSWORD = 10;
