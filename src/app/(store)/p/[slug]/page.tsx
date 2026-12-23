@@ -176,7 +176,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <div className="grid gap-10 md:grid-cols-2">
         <div className="grid content-start gap-3">
           <ProductImage name={p.name} color={p.imageColor} imageUrl={p.imageUrl} label={p.milletType ?? undefined} />
-          <p className="text-center text-xs text-ink-faint">{t("product.page.photoNote")}</p>
+          {!p.imageUrl && <p className="text-center text-xs text-ink-faint">{t("product.page.photoNote")}</p>}
           <ProductVideos videos={videos.map((v) => ({ id: v.id, title: v.title, provider: v.provider, ref: v.ref }))} color={p.imageColor} />
         </div>
 
