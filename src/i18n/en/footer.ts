@@ -48,6 +48,7 @@ const footer = {
   },
   copyright: "© {year} MM Nutri Foodzee Pvt Ltd. All prices include GST.",
   origin: "Country of origin: India",
+  credit: "Lovingly crafted by {company}",
   cookies: {
     title: "A little note about cookies",
     body: "We use essential cookies to keep your cart and sign-in working. With your OK, we’d also use analytics cookies (Google Analytics, Meta Pixel) to see which pages and products are popular. No names, numbers or addresses are shared.",
