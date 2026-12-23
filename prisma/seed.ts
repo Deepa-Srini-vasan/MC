@@ -4,8 +4,10 @@
  * replace them with the values printed on each pack before going live.
  */
 import { PrismaClient } from "@prisma/client";
+import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { gstinCheckChar } from "../src/lib/finance/gstin";
+import { canLoadSampleData, SAMPLE_ADMIN_PHONE } from "../src/lib/auth/passwordRules";
 import { MAIN_WAREHOUSE_ID } from "../src/lib/inventory/warehouseRules";
 import { PRODUCT_COPY } from "./productCopy";
 
@@ -82,6 +84,9 @@ const products: P[] = [
 ];
 
 async function main() {
+  if (!process.env.SEED_CATALOGUE_ONLY && !canLoadSampleData(process.env.DATABASE_URL)) {
+    throw new Error("Sample data deletes everything first, so it only loads into a local SQLite file. For a real store use scripts/setup/load-catalogue.ts");
+  }
   await db.$transaction([
     db.reviewPhoto.deleteMany(), db.cartSnapshot.deleteMany(), db.businessMember.deleteMany(), db.loyaltyEntry.deleteMany(), db.b2BPayment.deleteMany(), db.batchAllocation.deleteMany(), db.orderEvent.deleteMany(), db.orderItem.deleteMany(), db.order.deleteMany(), db.subscriptionItem.deleteMany(), db.subscription.deleteMany(),
     db.quoteItem.deleteMany(), db.quote.deleteMany(), db.businessAccount.deleteMany(), db.lead.deleteMany(), db.tierPrice.deleteMany(),
@@ -167,12 +172,13 @@ async function main() {
   // Live stores (scripts/setup/load-catalogue.ts) stop here: no sample staff login or test customers.
   if (process.env.SEED_CATALOGUE_ONLY) return console.log(`Loaded ${categories.length} categories, ${products.length} products and 2 coupons`);
 
-  // Staff login for local development only. Change before any shared deployment.
-  const hash = await bcrypt.hash("admin12345", 10);
+  // Staff login for local development only: a new random password each time, printed once below.
+  const staffPassword = process.env.SEED_ADMIN_PASSWORD || `dev-${randomBytes(6).toString("hex")}-7`;
+  const hash = await bcrypt.hash(staffPassword, 10);
   await db.user.upsert({
-    where: { phone: "9000000001" },
+    where: { phone: SAMPLE_ADMIN_PHONE },
     update: { role: "ADMIN", password: hash },
-    create: { phone: "9000000001", name: "Store Admin", role: "ADMIN", password: hash },
+    create: { phone: SAMPLE_ADMIN_PHONE, name: "Store Admin", role: "ADMIN", password: hash },
   });
 
   // ---- B2B sample data (test businesses; GSTINs are made up but pass the check digit) ----
@@ -203,7 +209,7 @@ async function main() {
     data: { type: "CORPORATE_GIFTING", name: "Ravi (test)", phone: "9000000103", company: "Example Tech Pvt Ltd", city: "Chennai", state: "Tamil Nadu", message: "Diwali hampers for 300 employees" },
   });
 
-  console.log(`Seeded ${categories.length} categories, ${products.length} products, 2 coupons, staff login 9000000001 / admin12345, test B2B buyer 9000000101 (approved distributor), applicant 9000000102`);
+  console.log(`Seeded ${categories.length} categories, ${products.length} products, 2 coupons, staff login ${SAMPLE_ADMIN_PHONE} / ${staffPassword} (local only, write it down), test B2B buyer 9000000101 (approved distributor), applicant 9000000102`);
 }
 
 main().finally(() => db.$disconnect());

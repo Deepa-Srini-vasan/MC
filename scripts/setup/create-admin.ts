@@ -6,13 +6,16 @@
  */
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
+import { firstAdminProblem } from "../../src/lib/auth/passwordRules";
 
 async function main() {
   const [phoneArg, ...nameParts] = process.argv.slice(2);
   const phone = (phoneArg ?? "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
   const password = process.env.ADMIN_PASSWORD ?? "";
   if (!/^[6-9]\d{9}$/.test(phone)) throw new Error('usage: ADMIN_PASSWORD=... npx tsx scripts/setup/create-admin.ts <10-digit mobile> "Name"');
-  if (password.length < 10) throw new Error("Set ADMIN_PASSWORD (at least 10 characters) in the environment, not on the command line arguments");
+  if (!password) throw new Error("Set ADMIN_PASSWORD in the environment, not on the command line arguments");
+  const problem = firstAdminProblem(phone, password);
+  if (problem) throw new Error(problem);
   const name = nameParts.join(" ").trim() || "Store Admin";
   const db = new PrismaClient();
   const hash = await bcrypt.hash(password, 10);

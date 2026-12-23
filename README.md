@@ -20,7 +20,7 @@ npm run dev          # http://localhost:3000
 ```
 
 - **Store:** http://localhost:3000
-- **Admin:** http://localhost:3000/admin. The development staff login is `9000000001` with password `admin12345`, created by the seed script. Change it before sharing any deployment.
+- **Admin:** http://localhost:3000/admin. The local staff login is `9000000001`. `npm run db:reset` prints a new random password for it at the end; set `SEED_ADMIN_PASSWORD` first to choose your own. Real stores never get this account.
 - **Test B2B buyer:** log in on the store with `9000000101` (approved distributor, ₹2,00,000 credit, 30 days) and open `/b2b`. `9000000102` is a pending application to approve in Admin → Business (B2B).
 - **Customer login** uses a mobile OTP. In development no SMS is sent and the code is shown on screen.
 - **Payments:** with no Razorpay keys in `.env`, a test payment screen lets you simulate success or failure. Add Razorpay **test** keys to use the real checkout.

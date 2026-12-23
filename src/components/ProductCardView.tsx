@@ -50,7 +50,7 @@ export function ProductCardView({ c, showStock = false, children }: { c: PublicC
         <Link href={`/p/${c.slug}`} className="block" tabIndex={-1} aria-hidden>
           <ProductImage name={c.name} color={c.imageColor} imageUrl={c.imageUrl} label={c.milletType ?? undefined} bare className="!rounded-none !object-contain transition duration-300 ease-out group-hover:scale-[1.03]" />
         </Link>
-        {off > 0 && <span className={`${badge} left-2.5 top-2.5 max-w-[calc(100%-4.5rem)] bg-[#b3261e]`}>{t("common.off", { pct: off })}</span>}
+        {off > 0 && <span className={`${badge} left-2.5 top-2.5 max-w-[calc(100%-4rem)] bg-[#b3261e] max-sm:px-2 max-sm:text-[10px] max-sm:tracking-normal`}>{t("common.off", { pct: off })}</span>}
         {c.offer && (
           <span className={`${badge} bottom-2.5 left-2.5 max-w-[64%] bg-leaf-700`} title={c.offer.label}>
             {offerText(t, c.offer.text)}<span className="sr-only">: {c.offer.label}</span>

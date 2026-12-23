@@ -178,14 +178,7 @@ export async function viewerFor(area: string): Promise<Viewer | null> {
   return user ? { uid: user.id, staff: !!(await requireStaff(area)) } : null;
 }
 
-export const MIN_PASSWORD = 10;
-/** Returns an error message, or null if the password is acceptable. */
-export function checkPassword(pw: string) {
-  if (pw.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters`;
-  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return "Use letters and at least one number";
-  if (/^(.)\1+$/.test(pw) || /password|admin123|12345678/i.test(pw)) return "That password is too easy to guess";
-  return null;
-}
+export { checkPassword, MIN_PASSWORD } from "./passwordRules";
 
 /** Normalise Indian mobile numbers to 10 digits. Returns null if invalid. */
 export function normalisePhone(input: string) {
