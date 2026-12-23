@@ -34,7 +34,14 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: t("home.meta.title"), template: "%s | Nutri Foodzee" },
     description: t("home.meta.description"),
     // Installable app: manifest is src/app/manifest.ts; icons from scripts/art/make-app-icons.mjs.
-    icons: { apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }] },
+    // Setting `icons` here switches off the automatic tag for src/app/icon.png, so the tab icons are named too.
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+        { url: "/icon.png", sizes: "64x64", type: "image/png" },
+      ],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    },
     appleWebApp: { capable: true, title: "Nutri Foodzee", statusBarStyle: "default" },
   };
 }
