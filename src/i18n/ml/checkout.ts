@@ -158,6 +158,7 @@ const checkout: NS<"checkout"> = {
     youSave: "ഈ ഓർഡറിൽ നിങ്ങൾ {amount} ലാഭിക്കുന്നു",
     placing: "ഓർഡർ നൽകുന്നു…",
     placeWallet: "ഓർഡർ നൽകുക · വാലറ്റിൽ നിന്ന് അടച്ചു",
+    placeFree: "ഓർഡർ നൽകുക · ഒന്നും അടയ്ക്കേണ്ടതില്ല",
     payAdvance: "{amount} അടച്ച് ഓർഡർ നൽകുക",
     placeCod: "ഓർഡർ നൽകുക · {amount}",
     pay: "{amount} അടയ്ക്കുക",

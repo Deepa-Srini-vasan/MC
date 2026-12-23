@@ -8,6 +8,7 @@ import { useQuote } from "@/components/useQuote";
 import { OtpLogin } from "@/components/OtpLogin";
 import { OfferNudgeBar } from "@/components/OfferNudgeBar";
 import { CartUpsell } from "@/components/CartUpsell";
+import { UpdateCartButton } from "@/components/UpdateCartButton";
 import { rupees } from "@/lib/core/money";
 import { track, toRupees } from "@/lib/marketing/analytics";
 import { fillFromPlace, placeLabel, type PincodePlace } from "@/components/address/pincodePlace";
@@ -87,7 +88,7 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
   const [slot, setSlot] = useState("");
   const [slotsNonce, setSlotsNonce] = useState(0);
 
-  const { quote, loading } = useQuote(lines, ready, {
+  const { quote, loading, failed, retry } = useQuote(lines, ready, {
     couponCode: coupon || undefined,
     paymentMethod: method,
     pincode: addr.pincode.length === 6 ? addr.pincode : undefined,
@@ -101,7 +102,7 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
   });
 
   const addressComplete = !!user && /^[1-9]\d{5}$/.test(addr.pincode) && addr.line1.trim().length >= 5;
-  const codKey = JSON.stringify([lines, coupon, usePoints, addr.pincode, addr.state, addr.line1, addr.line2, addr.phone, wantsWrap, useWallet]);
+  const codKey = JSON.stringify([lines, coupon, usePoints, addr.pincode, addr.state, addr.line1, addr.line2, addr.phone, wantsWrap, useWallet, express]);
   useEffect(() => {
     setCodCheck(null);
     if (!ready || !addressComplete || lines.length === 0) return;
@@ -111,7 +112,7 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          lines, couponCode: coupon || null, redeemPoints: usePoints ? 1_000_000 : 0, giftWrap: wantsWrap, useWallet,
+          lines, couponCode: coupon || null, redeemPoints: usePoints ? 1_000_000 : 0, giftWrap: wantsWrap, useWallet, express,
           address: { phone: addr.phone, line1: addr.line1, line2: addr.line2 || null, pincode: addr.pincode, state: addr.state || undefined },
         }),
       })
@@ -202,6 +203,15 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
   }, [quote]);
 
   if (!ready || (loading && !quote)) return <p className="text-ink-soft">{t("checkout.loadingCart")}</p>;
+  // No price yet because the request failed: say so, rather than "your cart is empty".
+  if (!quote && failed) {
+    return (
+      <div className="card grid justify-items-center gap-3 p-10 text-center" role="alert">
+        <p className="font-semibold">{t("common.networkError")}</p>
+        <button type="button" className="btn-primary" onClick={retry}>{t("common.retry")}</button>
+      </div>
+    );
+  }
   if (!quote || quote.lines.length === 0) {
     return (
       <div className="card grid justify-items-center gap-3 p-10 text-center">
@@ -215,6 +225,8 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
   const walletUsed = useWallet ? quote.wallet?.usedPaise ?? 0 : 0;
   const walletAll = useWallet && !!quote.wallet?.coversAll;
   const payable = quote.totalPaise - walletUsed;
+  // Discounts cover the whole order: nothing to pay by any method.
+  const nothingToPay = quote.totalPaise === 0;
   const emiMonthly = emi ? emiFrom(payable, emi) : null;
   const financeNote = [emiMonthly ? t("checkout.payment.emiFrom", { amount: rupees(emiMonthly) }) : "", emi?.payLater ? t("checkout.payment.payLater") : ""].filter(Boolean).join(" · ");
   // Item value still needed to reach the store's minimum order (Admin → Settings); 0 when met.
@@ -229,6 +241,12 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
   // What a COD shopper saves by paying online: the COD fee plus any online-payment discount.
   const codSavings = method === "COD" ? quote.codFeePaise + (quote.prepaidOfferPaise ?? 0) : 0;
 
+  const removeCode = () => {
+    setCoupon("");
+    setCouponInput("");
+    // Forget a partner link's code too, so it isn't filled in again next time.
+    if (linkCode) document.cookie = "mc_code=; Max-Age=0; Path=/; SameSite=Lax";
+  };
   const pickAddress = (id: string) => {
     setSelected(id);
     setAddr(id === "new" ? { ...EMPTY, name, phone: user?.phone ?? "" } : addresses.find((a) => a.id === id)!);
@@ -283,9 +301,14 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
       }
       if (j.code === "COD_OTP_REQUIRED" && typeof j.phone === "string") {
         setCodOtp({ phone: j.phone, sent: false, code: "" });
+        confirmSimilar.current = goAhead; // already said "place another": don't ask again after the code
         return;
       }
-      if (["otp_wrong", "otp_expired", "otp_too_many_wrong"].includes(j.code) && codOtp) setCodOtp({ ...codOtp, code: "" });
+      if (["otp_wrong", "otp_expired", "otp_too_many_wrong"].includes(j.code) && codOtp) {
+        // An expired or used-up code can't be typed again: offer to send a new one.
+        setCodOtp({ ...codOtp, code: "", sent: j.code === "otp_wrong" });
+        confirmSimilar.current = goAhead;
+      }
       if (j.code === "COD_UNAVAILABLE") {
         setCodCheck((c) => ({ ...(c ?? { advancePaise: 0, balancePaise: 0, totalPaise: quote?.totalPaise ?? 0, prepaidSavingsPaise: 0 }), available: false, advanceRequired: false, message: j.error }));
         setMethod("ONLINE");
@@ -294,7 +317,7 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
       }
       if (j.code === "ADVANCE_REQUIRED" && quote) {
         // The order total changed since the last check: show the advance option and let the customer confirm.
-        setCodCheck((c) => ({ ...(c ?? { prepaidSavingsPaise: 0, message: null }), available: true, advanceRequired: true, advancePaise: j.advancePaise, balancePaise: quote.totalPaise - j.advancePaise, totalPaise: quote.totalPaise }));
+        setCodCheck((c) => ({ ...(c ?? { prepaidSavingsPaise: 0, message: null }), available: true, advanceRequired: true, advancePaise: j.advancePaise, balancePaise: Math.max(0, payable - j.advancePaise), totalPaise: quote.totalPaise }));
       }
       if (["slot_full", "slot_closed", "slots_changed", "slot_required"].includes(j.code)) {
         // Reload the slots (and the price: the quote follows the pincode) and let the customer pick again.
@@ -572,6 +595,7 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
         <CartUpsell placement="checkout" />
         {quote.offerNudges?.[0] && <OfferNudgeBar nudge={quote.offerNudges[0]} className="rounded-lg bg-grain-50 px-3 py-2" />}
         {quote.problems.map((p) => <p key={p} className="rounded-lg bg-grain-50 px-3 py-2 text-xs text-grain-700">{quoteText(t, p)}</p>)}
+        <UpdateCartButton quote={quote} busy={loading || failed || busy} />
         <form onSubmit={(e) => { e.preventDefault(); setCoupon(couponInput.trim().toUpperCase()); }} className="flex gap-2 border-t border-line pt-4">
           <label htmlFor="cp" className="sr-only">{t("checkout.summary.couponLabel")}</label>
           <input id="cp" className="input min-w-0 uppercase" placeholder={t("checkout.summary.couponPlaceholder")} value={couponInput} onChange={(e) => setCouponInput(e.target.value)} />
@@ -579,11 +603,7 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
         </form>
         {coupon && quote.referral && (
           <p className="flex justify-between gap-2 text-xs text-leaf-700"><span className="min-w-0"><b>{quote.referral.code}</b>: {quoteText(t, quote.referral.description)}</span>
-            <button className="shrink-0 underline" onClick={() => {
-              setCoupon(""); setCouponInput("");
-              // Forget a partner link's code too, so it isn't filled in again next time.
-              if (linkCode) document.cookie = "mc_code=; Max-Age=0; Path=/; SameSite=Lax";
-            }}>{t("checkout.summary.remove")}</button></p>
+            <button type="button" className="shrink-0 underline" onClick={removeCode}>{t("checkout.summary.remove")}</button></p>
         )}
         {user && quote.points.balance > 0 && (
           <label className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${usePoints ? "border-leaf-700 bg-leaf-50" : "border-line"}`}>
@@ -614,9 +634,13 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
         )}
         {coupon && quote.coupon && (
           <p className="flex justify-between gap-2 text-xs text-leaf-700"><span className="min-w-0">{rich(t("checkout.summary.couponApplied"), { code: <b>{quote.coupon.code}</b>, description: quote.coupon.description })}</span>
-            <button className="shrink-0 underline" onClick={() => { setCoupon(""); setCouponInput(""); }}>{t("checkout.summary.remove")}</button></p>
+            <button type="button" className="shrink-0 underline" onClick={removeCode}>{t("checkout.summary.remove")}</button></p>
         )}
-        {coupon && quote.couponError && <p className="text-xs text-red-700">{quoteText(t, quote.couponError)}</p>}
+        {/* A code that doesn't work stops the order, so it must be removable too. */}
+        {coupon && quote.couponError && (
+          <p className="flex justify-between gap-2 text-xs text-red-700" role="alert"><span className="min-w-0">{quoteText(t, quote.couponError)}</span>
+            <button type="button" className="shrink-0 underline" onClick={removeCode}>{t("checkout.summary.remove")}</button></p>
+        )}
         {quote.offerNote && <p className="text-xs text-grain-700" role="status">{quoteText(t, quote.offerNote)}</p>}
         <dl className="grid gap-2 border-t border-line pt-4 text-sm">
           <Row k={t("checkout.summary.subtotal")} v={rupees(quote.subtotalPaise)} />
@@ -646,6 +670,11 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
             <p className="text-xs font-semibold text-leaf-700">{t("checkout.summary.youSave", { amount: rupees(quote.mrpTotalPaise - quote.subtotalPaise + quote.discountPaise) })}</p>
           )}
         </dl>
+        {failed && !loading && (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
+            {t("common.networkError")} <button type="button" className="font-semibold underline" onClick={retry}>{t("common.retry")}</button>
+          </p>
+        )}
         {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{error}</p>}
         {codOtp && method === "COD" && (
           <div className="grid gap-2 rounded-lg border border-grain-300 bg-grain-50 px-3 py-3 text-sm" role="alert">
@@ -698,8 +727,8 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
         )}
         {belowMin > 0 && <p className="rounded-lg bg-grain-50 px-3 py-2 text-sm" role="status">{t("checkout.summary.minOrder", { min: rupees(quote.minOrderPaise), more: rupees(belowMin) })}</p>}
         {user || asGuest ? (
-          <button form="checkout" className="btn-primary w-full py-3 text-center text-base" disabled={busy || quote.problems.length > 0 || belowMin > 0}>
-            {busy ? t("checkout.summary.placing") : walletAll ? t("checkout.summary.placeWallet") : method === "COD" ? (advance ? t("checkout.summary.payAdvance", { amount: rupees(advance.now) }) : t("checkout.summary.placeCod", { amount: rupees(payable) })) : t("checkout.summary.pay", { amount: rupees(payable) })}
+          <button form="checkout" className="btn-primary w-full py-3 text-center text-base" disabled={busy || loading || failed || quote.problems.length > 0 || belowMin > 0}>
+            {busy ? t("checkout.summary.placing") : nothingToPay ? t("checkout.summary.placeFree") : walletAll ? t("checkout.summary.placeWallet") : method === "COD" ? (advance ? t("checkout.summary.payAdvance", { amount: rupees(advance.now) }) : t("checkout.summary.placeCod", { amount: rupees(payable) })) : t("checkout.summary.pay", { amount: rupees(payable) })}
           </button>
         ) : (
           <p className="text-center text-sm text-ink-soft">{t("checkout.summary.confirmMobile")}</p>
