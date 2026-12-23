@@ -156,6 +156,7 @@ const checkout = {
     youSave: "You save {amount} on this order",
     placing: "Placing order…",
     placeWallet: "Place order · paid from wallet",
+    placeFree: "Place order · nothing to pay",
     payAdvance: "Pay {amount} & place order",
     placeCod: "Place order · {amount}",
     pay: "Pay {amount}",

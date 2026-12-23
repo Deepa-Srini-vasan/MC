@@ -189,7 +189,7 @@ export async function quoteCart(
   const variants = await db.variant.findMany({
     // Not-yet-published / unpublished products are treated like hidden ones.
     where: { id: { in: variantIds }, isActive: true, product: visibleProductWhere(now) },
-    include: { product: true, batches: { where: { expiryDate: { gt: now }, qtyOnHand: { gt: 0 } } } },
+    include: { product: true, batches: { where: { expiryDate: { gt: now }, qtyOnHand: { gt: 0 }, recalledAt: null } } },
   });
   const variantById = new Map(variants.map((v) => [v.id, v]));
 
