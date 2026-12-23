@@ -482,25 +482,6 @@ html[data-locale="ta"] .theme-organic .btn { overflow-wrap: anywhere; text-align
   mix-blend-mode: soft-light;
 }
 
-/* Site footer art (SiteFooter): the whole picture, its sky see-through. Wide screens: the footer is at least
-   the picture's shape (2172×724) and the picture fills it. Narrower screens, where the links stack into a
-   tall column: the whole picture keeps its shape as a banner across the top, the links start below it
-   (SiteFooter pads by the picture's height, 33.4vw) and its purple carries on behind them. The gradient
-   under the picture starts below the wave (26% of the picture's height = 8.7vw), so the sky stays clear. */
-.footer-art {
-  background:
-    url("/world/footer.webp") top / 100% auto no-repeat,
-    linear-gradient(transparent 9vw, #2d0a44 9vw);
-}
-@media (min-width: 1024px) {
-  .footer-art {
-    min-height: 33.34vw;
-    background:
-      url("/world/footer.webp") top / 100% 100% no-repeat,
-      linear-gradient(transparent 9vw, #2d0a44 9vw);
-  }
-}
-
 /* ---------- Client artwork replacing small drawings (see src/lib/content/siteArt.ts) ----------
    <html data-art="..."> lists the pictures that exist; only then is the file loaded and the drawing hidden. */
 .art { display: none; background: center / contain no-repeat; }
