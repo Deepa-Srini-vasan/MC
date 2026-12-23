@@ -7,7 +7,7 @@ import { readSession } from "@/lib/auth/auth";
 import { guestOrderIds } from "@/lib/orders/guestOrders";
 import { rupees } from "@/lib/core/money";
 import { ORDER_STATUS_LABEL } from "@/lib/orders/orders";
-import { OrderTimeline } from "@/components/OrderTimeline";
+import { LiveTracking } from "@/components/LiveTracking";
 import { ShipmentTimeline } from "@/components/ShipmentTimeline";
 import { ReorderButton } from "./ReorderButton";
 import { ReturnList } from "./ReturnList";
@@ -16,10 +16,8 @@ import { parseOffersApplied } from "@/lib/marketing/offers";
 import { orderBoxNames } from "@/lib/catalog/bundles";
 import { TrackEvent } from "@/components/analytics/TrackEvent";
 import { getT, getLocale } from "@/i18n/server";
-import { formatDate, formatDateTime } from "@/i18n/format";
-import { expectedDelivery } from "@/lib/shipping/deliveryEstimate";
-import { checkPincode } from "@/lib/shipping/shipping";
-import { shippingRuleFor } from "@/lib/shipping/shippingRules";
+import { formatDateTime } from "@/i18n/format";
+import { orderEta } from "@/lib/shipping/orderEta";
 import { rich } from "../../account/rich";
 import { getSettings } from "@/lib/core/settings";
 import { addressChangeBlock, cancelBlock } from "@/lib/orders/orderSelfServiceRules";
@@ -76,7 +74,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
   // Analytics purchase event: placed orders from the last week, sent once per order per browser (see TrackEvent onceKey).
   // "Expected by" from the pincode's delivery days (courier orders still on the way).
-  const eta = expectedDelivery(order, order.deliveryMode === "LOCAL" ? null : order.express ? (await expressDaysFor(order.shipPincode, order.shipState)) : (await checkPincode(order.shipPincode)).etaDays);
+  const eta = await orderEta(order);
   const countPurchase = ["COD_CONFIRM", "CONFIRMED", "PACKED", "SHIPPED", "DELIVERED"].includes(order.status) && Date.now() - +order.createdAt < 7 * 24 * 3_600_000;
 
   return (
@@ -113,8 +111,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       </div>
 
       <section className="card grid gap-4 p-5">
-        {eta && <p className="rounded-lg bg-leaf-50 px-4 py-2.5 text-sm font-semibold text-leaf-800">{t("order.page.expectedBy", { date: formatDate(eta, locale) })}</p>}
-        <OrderTimeline status={order.status} events={order.events} />
+        <LiveTracking order={order} eta={eta} />
         <ShipmentTimeline courier={order.courier} awb={order.awb} trackingUrl={order.trackingUrl} events={order.shipmentEvents} />
         <LocalDeliveryNote order={order} showCode />
         {order.status === "PENDING_PAYMENT" && <Link href={`/pay/${order.number}`} className="btn-primary justify-self-start">{t("order.page.completePayment")}</Link>}
@@ -223,9 +220,4 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       </div>
     </div>
   );
-}
-
-/** Express delivery days from the address's shipping rule (null when the rule no longer says). */
-async function expressDaysFor(pincode: string, state: string) {
-  return (await shippingRuleFor(pincode, state))?.expressEtaDays ?? null;
 }
