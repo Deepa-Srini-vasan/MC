@@ -18,7 +18,7 @@ export async function trackOrder(fd: FormData) {
     ? await db.order.findFirst({ where: { number, OR: [{ shipPhone: phone }, { user: { phone } }] }, select: { id: true } })
     : null;
   const jar = await cookies();
-  if (order) jar.set(TRACK_COOKIE, order.id, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60, path: "/track" });
+  if (order) jar.set(TRACK_COOKIE, order.id, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60, path: "/" }); // "/" so /ta/track and the other languages get it too
   else jar.delete(TRACK_COOKIE);
   redirect(`/track?number=${encodeURIComponent(number)}${order ? "" : "&miss=1"}`);
 }
