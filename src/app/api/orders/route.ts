@@ -139,7 +139,8 @@ export async function POST(req: Request) {
   // Wallet money is a payment, not a discount. When it covers everything the order is prepaid from the wallet.
   const walletPaise = quote.wallet?.usedPaise ?? 0;
   const payablePaise = quote.totalPaise - walletPaise;
-  const method = quote.wallet?.coversAll ? "WALLET" : d.paymentMethod;
+  // Discounts cover everything (no wallet needed): nothing to collect, so it is a prepaid order (createOrder confirms it at once).
+  const method = quote.wallet?.coversAll ? "WALLET" : quote.totalPaise === 0 ? "ONLINE" : d.paymentMethod;
   if (method === "COD" && !pin.codAllowed) return NextResponse.json({ error: "Cash on delivery is not available for this pincode", code: "cod_unavailable_pincode" }, { status: 400 });
   if (quote.lines.length === 0) return NextResponse.json({ error: "Your cart is empty", code: "cart_empty" }, { status: 400 });
   if (quote.subtotalPaise < quote.minOrderPaise)
@@ -162,6 +163,18 @@ export async function POST(req: Request) {
   }
   const codAdvancePaise = risk?.advanceRequired ? risk.advancePaise : 0;
 
+  // A near-identical order from this customer in the last 10 minutes (double tap, back button, "did it go through?"):
+  // ask before placing a second one (and before the COD code below, which works only once). Staff still see a "Possible duplicate" flag if they go ahead.
+  if (!d.confirmSimilar) {
+    const similar = await recentSimilarOrder(uid, shipPhone, d.address.pincode, quote.lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), isGuest ? await guestOrderIds() : undefined);
+    if (similar) {
+      return NextResponse.json({
+        error: `You placed a similar order ${similar.number} ${similar.minutes} min ago. Place another?`,
+        code: "similar_order", number: similar.number, minutes: similar.minutes,
+      }, { status: 409 });
+    }
+  }
+
   // High-value COD: confirm the delivery number with a one-time code (skipped when it is the account's own
   // number, already confirmed at login). Cuts fake and prank COD orders that come back unpaid.
   if (method === "COD") {
@@ -171,18 +184,6 @@ export async function POST(req: Request) {
       if (!d.codOtp) return NextResponse.json({ error: `Please confirm the delivery number ${maskPhone(shipPhone)} with the code we send to it.`, code: "COD_OTP_REQUIRED", phone: maskPhone(shipPhone) }, { status: 409 });
       const ok = await checkOtp(shipPhone, COD_OTP_PURPOSE, d.codOtp);
       if (!ok.ok) return NextResponse.json({ error: ok.error, code: ok.code }, { status: ok.status });
-    }
-  }
-
-  // A near-identical order from this customer in the last 10 minutes (double tap, back button, "did it go through?"):
-  // ask before placing a second one. Staff still see a "Possible duplicate" flag if they go ahead.
-  if (!d.confirmSimilar) {
-    const similar = await recentSimilarOrder(uid, shipPhone, d.address.pincode, quote.lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), isGuest ? await guestOrderIds() : undefined);
-    if (similar) {
-      return NextResponse.json({
-        error: `You placed a similar order ${similar.number} ${similar.minutes} min ago. Place another?`,
-        code: "similar_order", number: similar.number, minutes: similar.minutes,
-      }, { status: 409 });
     }
   }
 

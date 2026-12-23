@@ -19,6 +19,7 @@ import { warehouseRankFor } from "@/lib/inventory/warehouses";
 import { usePackagingForOrder } from "@/lib/orders/packaging";
 import { sendNewOrderAlert } from "@/lib/orders/orderAlerts";
 import { getSettings } from "@/lib/core/settings";
+import { initialPayment, type PaymentMethod } from "@/lib/orders/paymentRules";
 import { creditPosition, orderBalance } from "@/lib/b2b/b2b";
 import { preferFullShelfLife, shortDatedBatches, shortShelfLifeMessage, type ShortBatch } from "@/lib/catalog/shelfLifeRules";
 
@@ -113,8 +114,7 @@ export type ShipTo = {
   name: string; phone: string; line1: string; line2?: string | null; city: string; state: string; pincode: string; gstin?: string | null;
 };
 
-/** WALLET: paid in full from the customer's store wallet at checkout (prepaid, confirmed at once). */
-export type PaymentMethod = "ONLINE" | "COD" | "CREDIT" | "BANK_TRANSFER" | "WALLET" | "ADVANCE";
+export type { PaymentMethod };
 
 export type B2BOrderOptions = {
   businessId: string;
@@ -124,15 +124,6 @@ export type B2BOrderOptions = {
   quoteId?: string | null;
   /** Part-advance orders (paymentMethod ADVANCE): the advance to receive before confirming. */
   advancePaise?: number;
-};
-
-const INITIAL: Record<PaymentMethod, { status: string; paymentStatus: string }> = {
-  ONLINE: { status: "PENDING_PAYMENT", paymentStatus: "PENDING" },
-  BANK_TRANSFER: { status: "PENDING_PAYMENT", paymentStatus: "PENDING" },
-  COD: { status: "COD_CONFIRM", paymentStatus: "COD_DUE" },
-  CREDIT: { status: "CONFIRMED", paymentStatus: "CREDIT_DUE" },
-  WALLET: { status: "CONFIRMED", paymentStatus: "PAID" },
-  ADVANCE: { status: "PENDING_PAYMENT", paymentStatus: "ADVANCE_DUE" },
 };
 
 export async function createOrder(
@@ -200,7 +191,7 @@ export async function createOrder(
     // Slot first: it locks the slot row, so the capacity check holds until this order is saved.
     const slot = extra.local ? await bookSlotTx(tx, extra.local) : null;
     const number = await nextOrderNumber(tx);
-    const { status, paymentStatus } = partialCod ? { status: "PENDING_PAYMENT", paymentStatus: "ADVANCE_DUE" } : INITIAL[paymentMethod];
+    const { status, paymentStatus } = initialPayment(paymentMethod, { totalPaise: quote.totalPaise, partialCod });
     const dueDate = paymentMethod === "CREDIT" && b2b?.creditDays ? new Date(Date.now() + b2b.creditDays * 86400000) : null;
     const created = await tx.order.create({
       data: {
@@ -255,6 +246,7 @@ export async function createOrder(
             actor: extra.actor ?? "customer",
             note: (extra.note ?? (b2b ? `Bulk order placed${b2b.poNumber ? ` · PO ${b2b.poNumber}` : ""}` : partialCod ? `Order placed · COD with ₹${(extra.codAdvancePaise! / 100).toFixed(2)} advance due online` : "Order placed"))
               + (paymentMethod === "WALLET" ? " · paid in full from the store wallet" : walletPaise > 0 ? ` · ₹${(walletPaise / 100).toFixed(2)} paid from the store wallet` : "")
+              + (paymentMethod === "ONLINE" && quote.totalPaise === 0 ? " · nothing to pay" : "")
               + (slot ? ` · local delivery ${slotLabel(slot.slotDate, slot.slotStartMin, slot.slotEndMin)}` : "")
               + (extra.express && quote.express && !slot ? " · express delivery" : ""),
           },
@@ -413,7 +405,7 @@ export async function changeOrderStatus(
     if (!paymentStatus && to === "DELIVERED" && order.paymentMethod === "COD") paymentStatus = "PAID";
     if (!paymentStatus && to === "REFUNDED") paymentStatus = "REFUNDED";
     if (!paymentStatus && to === "CANCELLED" && order.paymentStatus === "PENDING") paymentStatus = "FAILED";
-    if (!paymentStatus && to === "CANCELLED" && order.paymentStatus === "PAID") paymentStatus = "REFUND_PENDING";
+    if (!paymentStatus && to === "CANCELLED" && order.paymentStatus === "PAID") paymentStatus = order.totalPaise > 0 ? "REFUND_PENDING" : "NOT_DUE";
     if (!paymentStatus && to === "CANCELLED" && ["COD_DUE", "CREDIT_DUE"].includes(order.paymentStatus)) paymentStatus = "NOT_DUE";
     if (!paymentStatus && to === "CANCELLED" && order.paymentStatus === "PART_PAID") paymentStatus = "REFUND_PENDING";
     // Store wallet: an order cancelled before anything else was paid gets its wallet money back at once

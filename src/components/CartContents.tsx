@@ -10,6 +10,7 @@ import { ProductImage } from "./ProductImage";
 import { QtyStepper } from "./QtyStepper";
 import { OfferNudgeBar } from "./OfferNudgeBar";
 import { CartUpsell } from "./CartUpsell";
+import { UpdateCartButton } from "./UpdateCartButton";
 import { CartBoxGroup, groupQuoteLines } from "./boxes/CartBoxGroup";
 import { useT } from "@/i18n/client";
 import { msgText, quoteText, rich } from "./cartText";
@@ -34,7 +35,7 @@ function useSizes(productIds: string[]) {
  */
 export function CartContents({ layout, active, onNavigate }: { layout: "drawer" | "page"; active: boolean; onNavigate?: () => void }) {
   const { lines, ready, setQty, changeSize, notice, removeBox, clear } = useCart();
-  const { quote, loading } = useQuote(lines, ready && active);
+  const { quote, loading, failed, retry } = useQuote(lines, ready && active);
   const t = useT();
   const nav = () => onNavigate?.();
   const { loose, groups } = groupQuoteLines(quote?.lines ?? [], quote?.boxes);
@@ -129,9 +130,19 @@ export function CartContents({ layout, active, onNavigate }: { layout: "drawer" 
       {!page && <li className="py-4 empty:hidden"><CartUpsell placement="drawer" onNavigate={nav} /></li>}
     </ul>
   );
-  const problems = quote?.problems.map((p) => (
-    <p key={p} className={`${px ? "mx-5" : ""} mb-2 rounded-lg bg-grain-50 px-3 py-2 text-xs text-grain-700`}>{quoteText(t, p)}</p>
-  ));
+  const problems = (
+    <>
+      {failed && !loading && (
+        <p className={`${px ? "mx-5" : ""} mb-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800`} role="alert">
+          {t("common.networkError")} <button type="button" className="font-semibold underline" onClick={retry}>{t("common.retry")}</button>
+        </p>
+      )}
+      {quote?.problems.map((p) => (
+        <p key={p} className={`${px ? "mx-5" : ""} mb-2 rounded-lg bg-grain-50 px-3 py-2 text-xs text-grain-700`}>{quoteText(t, p)}</p>
+      ))}
+      {quote && quote.problems.length > 0 && <div className={`${px ? "mx-5" : ""} mb-2`}><UpdateCartButton quote={quote} busy={loading || failed} /></div>}
+    </>
+  );
   const summary = (
     <div className={`grid gap-3 ${page ? "card p-5" : "border-t border-line px-5 py-4"}`}>
       {page && <h2 className="text-lg font-bold">{t("cart.summary")}</h2>}

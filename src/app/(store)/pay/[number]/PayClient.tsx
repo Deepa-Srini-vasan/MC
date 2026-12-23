@@ -71,8 +71,8 @@ export function PayClient({ number, mode, amountLabel, gateways = [], fallbacks 
       prefill: { name: o.name, contact: o.contact, email: o.email },
       theme: { color: "#2f5422" },
       handler: async (resp: Record<string, string>) => {
-        const v = await fetch("/api/payments/razorpay/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(resp) });
-        if (v.ok) router.push(`/order/${number}`);
+        const v = await fetch("/api/payments/razorpay/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(resp) }).catch(() => null);
+        if (v?.ok) router.push(`/order/${number}`);
         else setError(t("checkout.pay.notConfirmed"));
       },
       modal: { ondismiss: () => setBusy(false) },

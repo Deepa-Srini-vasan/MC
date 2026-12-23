@@ -1,21 +1,27 @@
-import { test, after } from "node:test";
+import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { db } from "@/lib/core/db";
-import { contentKey, getStoreContent, getStoreLegal, FSSAI_RE, LEGAL_DEFAULTS, legalKey } from "./storeContent";
+import { execSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
-const KEYS = [contentKey("phone"), contentKey("email"), legalKey("fssai")];
-// The rows this test changes are put back exactly as they were.
-const saved = db.setting.findMany({ where: { key: { in: KEYS } } });
+/** Uses a throwaway SQLite database, never the store's own one. */
+const dir = mkdtempSync(path.join(tmpdir(), "nfz-details-"));
+process.env.DATABASE_URL = `file:${path.join(dir, "test.db").replace(/\\/g, "/")}`;
+let db: typeof import("@/lib/core/db")["db"];
+
+before(async () => {
+  execSync("npx prisma db push --skip-generate", { stdio: "pipe", env: process.env });
+  db = (await import("@/lib/core/db")).db;
+});
 after(async () => {
-  const rows = await saved;
-  await db.setting.deleteMany({ where: { key: { in: KEYS } } });
-  for (const r of rows) await db.setting.create({ data: r });
-  await db.$disconnect();
+  await db?.$disconnect();
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 });
 
 test("the client's store details show until staff change them, and a cleared detail stays hidden", async () => {
-  await saved;
-  await db.setting.deleteMany({ where: { key: { in: KEYS } } });
+  const { contentKey, getStoreContent, getStoreLegal, FSSAI_RE, LEGAL_DEFAULTS, legalKey } = await import("./storeContent");
+  const KEYS = [contentKey("phone"), contentKey("email"), legalKey("fssai")];
   let c = await getStoreContent();
   assert.equal(c.phone, "+91 97905 77015");
   assert.equal(c.email, "innovativefoodstore@gmail.com");

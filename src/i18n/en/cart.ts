@@ -18,6 +18,7 @@ const cart = {
   size: "Pack size",
   pageTitle: "Your cart",
   continue: "Continue shopping",
+  updateCart: "Update my cart",
   remove: "Remove",
   summary: "Order summary",
   qty: {

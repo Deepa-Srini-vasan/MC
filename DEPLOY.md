@@ -173,6 +173,19 @@ Email is not sent yet: sales-team emails (B2B leads, quotes) are only stored in 
 - **Schema:** edit `prisma/schema.prisma`, then `npm run db:mysql:generate`. `npm run build:mysql` is the MySQL build.
 - **Restore a backup:** `zcat db-….sql.gz | mysql -u USER -p DATABASE`.
 
+## 3b. Automatic deploys from GitHub (aaPanel server)
+
+The live store at `/www/nutrifoodzee` follows the `main` branch. Merge a pull request and it goes live by itself in
+about 10 minutes: the server runs the tests, backs up the database, builds, starts the new version and checks it. If any
+step fails, the version that was running stays.
+
+- Set up once, as root: `bash scripts/setup/deploy-from-github.sh --install`
+- What happened: `/www/nutrifoodzee/deploy.log`
+- Pause / go on: `touch /www/nutrifoodzee/deploy.paused` / `rm /www/nutrifoodzee/deploy.paused`
+- Try a failed version again: `bash /www/nutrifoodzee/deploy-from-github.sh --retry`
+- Never edit files in `/www/nutrifoodzee/src` on the server: the next deploy replaces them. Settings (`.env`) and uploads stay.
+- Anyone who can change `main` can run code on the server, so protect the branch and use two-step login on GitHub.
+
 ## 4. Scheduled jobs (cron)
 
 Each job is a `POST` with the header `x-cron-secret: <CRON_SECRET>`. All are safe to run more often than listed.

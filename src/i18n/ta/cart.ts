@@ -20,6 +20,7 @@ const cart: NS<"cart"> = {
   size: "பேக் அளவு",
   pageTitle: "உங்கள் கார்ட்",
   continue: "தொடர்ந்து வாங்க",
+  updateCart: "என் கார்ட்டைப் புதுப்பி",
   remove: "நீக்கு",
   summary: "ஆர்டர் சுருக்கம்",
   qty: {

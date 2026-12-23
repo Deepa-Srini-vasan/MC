@@ -158,6 +158,7 @@ const checkout: NS<"checkout"> = {
     youSave: "இந்த ஆர்டரில் {amount} சேமிக்கிறீர்கள்",
     placing: "ஆர்டர் செய்கிறோம்…",
     placeWallet: "ஆர்டர் செய் · வாலட்டிலிருந்து",
+    placeFree: "ஆர்டர் செய் · எதுவும் செலுத்த வேண்டாம்",
     payAdvance: "{amount} செலுத்தி ஆர்டர் செய்",
     placeCod: "ஆர்டர் செய் · {amount}",
     pay: "{amount} செலுத்து",

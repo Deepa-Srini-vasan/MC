@@ -14,6 +14,7 @@ const schema = z.object({
   redeemPoints: z.number().int().min(0).max(1_000_000).optional(),
   giftWrap: z.boolean().optional(),
   useWallet: z.boolean().optional(),
+  express: z.boolean().optional(),
   address: z.object({
     phone: z.string().max(20).optional(),
     line1: z.string().max(160),
@@ -38,10 +39,12 @@ export async function POST(req: Request) {
   const d = parsed.data;
 
   const pin = await checkPincode(d.address.pincode);
+  const local = await localModeFor(d.address.pincode);
   const quote = await quoteCart(d.lines, {
     couponCode: d.couponCode, paymentMethod: "COD", codAllowedForPincode: pin.codAllowed,
     userId: session.uid, redeemPoints: d.redeemPoints ?? 0, prepaidDiscount: true, giftWrap: !!d.giftWrap, useWallet: !!d.useWallet,
-    localDelivery: await localModeFor(d.address.pincode),
+    // Priced exactly like /api/orders (express fee included), so the advance shown is the advance charged.
+    localDelivery: local, express: !local && !!d.express,
     destination: { pincode: d.address.pincode, state: d.address.state ?? null },
   });
   // Cash to collect: the total less any store wallet money used.
