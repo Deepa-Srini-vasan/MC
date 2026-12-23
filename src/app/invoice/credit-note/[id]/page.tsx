@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/core/db";
-import { readSession, isStaff } from "@/lib/auth/auth";
+import { viewerFor } from "@/lib/auth/auth";
+import { ordersVisibleTo } from "@/lib/orders/invoiceOrder";
 import { rupees } from "@/lib/core/money";
 import { isIntraState } from "@/lib/finance/tax";
 import { GST_STATE_CODES } from "@/lib/finance/gstin";
@@ -18,14 +19,11 @@ const STATE_CODE = Object.fromEntries(Object.entries(GST_STATE_CODES).map(([code
 
 export default async function CreditNotePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const s = await readSession();
+  const s = await viewerFor("orders");
   if (!s) notFound();
-  // Same access as the invoice: staff, the customer who ordered, or their business's team members.
-  const member = isStaff(s.role) ? null : await db.businessMember.findUnique({ where: { userId: s.uid } });
-  const owned = isStaff(s.role) ? null : await db.businessAccount.findUnique({ where: { userId: s.uid } });
-  const businessId = owned?.id ?? member?.businessId;
+  // Same access as the invoice: staff who handle orders, the customer who ordered, or their business's team members.
   const cn = await db.creditNote.findFirst({
-    where: { id, ...(isStaff(s.role) ? {} : { order: { OR: [{ userId: s.uid }, ...(businessId ? [{ businessId }] : [])] } }) },
+    where: { id, order: await ordersVisibleTo(s) },
     include: { order: { include: { business: true } } },
   });
   if (!cn) notFound();

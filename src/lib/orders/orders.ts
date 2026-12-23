@@ -1,9 +1,10 @@
+import { nextInSequence } from "@/lib/core/sequence";
 import { emitOrderEvent } from "@/lib/messaging/webhooks";
 import { autopayLive, paymentToken } from "@/lib/payments/razorpayRecurring";
 import { sendPurchaseToMeta } from "@/lib/marketing/metaCapi";
-import type { Prisma } from "@prisma/client";
+import type { Order, Prisma } from "@prisma/client";
 import { db } from "@/lib/core/db";
-import { notifyOrderStatus } from "@/lib/messaging/notify";
+import { notify, notifyOrderStatus } from "@/lib/messaging/notify";
 import { loyaltyOnStatus, pointsBalance } from "@/lib/marketing/loyalty";
 import type { Quote } from "@/lib/catalog/pricing";
 import { parseOffersApplied } from "@/lib/marketing/offers";
@@ -26,7 +27,7 @@ type Tx = Prisma.TransactionClient;
 
 /** Batches packed for an order with less than the store's minimum shelf life left, or null when none (or no minimum). */
 export async function shortDatedForOrder(tx: Tx | typeof db, orderId: string): Promise<{ minDays: number; batches: ShortBatch[] } | null> {
-  const minDays = (await getSettings()).minShelfLifeDays;
+  const minDays = (await getSettings(tx)).minShelfLifeDays;
   if (!(minDays > 0)) return null;
   const allocs = await tx.batchAllocation.findMany({ where: { orderItem: { orderId } }, select: { batch: { select: { batchNo: true, expiryDate: true } }, orderItem: { select: { sku: true } } } });
   const batches = shortDatedBatches(allocs.map((a) => ({ batchNo: a.batch.batchNo, expiryDate: a.batch.expiryDate, sku: a.orderItem.sku })), new Date(), minDays);
@@ -68,10 +69,7 @@ export class StatusMoveError extends Error {}
 const RELEASES_STOCK = new Set(["CANCELLED"]);
 
 export async function nextOrderNumber(tx: Tx) {
-  const row = await tx.setting.findUnique({ where: { key: "orderSeq" } });
-  const n = (row ? Number(row.value) : 100000) + 1;
-  await tx.setting.upsert({ where: { key: "orderSeq" }, update: { value: String(n) }, create: { key: "orderSeq", value: String(n) } });
-  return `NFZ-${n}`;
+  return `NFZ-${await nextInSequence(tx, "orderSeq", 100000)}`;
 }
 
 /**
@@ -95,7 +93,7 @@ export async function allocateFefo(tx: Tx, orderItemId: string, variantId: strin
       order,
     ),
     now,
-    (await getSettings()).minShelfLifeDays,
+    (await getSettings(tx)).minShelfLifeDays,
   );
   let need = qty;
   for (const b of batches) {
@@ -479,31 +477,63 @@ export async function changeOrderStatus(
   return updated;
 }
 
-/** Called when the payment gateway confirms payment. Safe to call more than once. */
-export async function markPaid(orderId: string, paymentRef: string) {
-  const order = await db.order.findUnique({ where: { id: orderId } });
-  if (!order || order.paymentStatus === "PAID") return order;
-  if (order.status === "CANCELLED" && order.paymentMethod === "ONLINE" && ["FAILED", "PENDING"].includes(order.paymentStatus)) {
-    // Paid after the order had already expired (an old checkout tab): the money arrived, so it is owed back.
-    // Mark it for refund (Orders → refund) and alert staff, instead of silently keeping it.
-    const r = await db.order.updateMany({
-      where: { id: orderId, status: "CANCELLED", paymentStatus: { in: ["FAILED", "PENDING"] } },
-      data: { paymentStatus: "REFUND_PENDING", paymentRef },
+/**
+ * A payment that arrived after the order was cancelled or had expired (an old checkout tab): the money is owed
+ * back. Marks the order for refund (Orders → refund) and alerts staff, instead of silently keeping it. Covers
+ * full online payments and partial-COD advances. False when it doesn't apply or another payment got there first.
+ */
+async function owePaymentBack(order: Order, paymentRef: string): Promise<boolean> {
+  const advance = order.paymentMethod === "COD" && order.codAdvancePaise > 0;
+  if (!advance && order.paymentMethod !== "ONLINE") return false;
+  const done = await db.$transaction(async (tx) => {
+    // Wallet money used on the order already went back when it was cancelled, so only the online part is still owed.
+    const back = advance ? null : await tx.walletEntry.aggregate({ where: { orderId: order.id, type: "SPEND_REVERSAL", amountPaise: { gt: 0 } }, _sum: { amountPaise: true } });
+    const r = await tx.order.updateMany({
+      where: advance
+        ? { id: order.id, status: "CANCELLED", codAdvancePaid: false, paymentStatus: { in: ["FAILED", "ADVANCE_DUE", "NOT_DUE"] } }
+        : { id: order.id, status: "CANCELLED", paymentStatus: { in: ["FAILED", "PENDING"] } },
+      data: advance
+        ? { paymentStatus: "REFUND_PENDING", codAdvancePaid: true, codAdvanceRef: paymentRef, amountPaidPaise: { increment: order.codAdvancePaise } }
+        : { paymentStatus: "REFUND_PENDING", paymentRef, refundedPaise: { increment: back?._sum.amountPaise ?? 0 } },
     });
-    if (r.count === 1) {
-      await db.orderEvent.create({ data: { orderId, status: "CANCELLED", actor: "system", note: `Payment ${paymentRef} arrived after the order was cancelled: refund it` } });
-      void sendNewOrderAlert(orderId);
-    }
+    if (r.count !== 1) return false;
+    await tx.orderEvent.create({ data: { orderId: order.id, status: "CANCELLED", actor: "system", note: `${advance ? "Advance payment" : "Payment"} ${paymentRef} arrived after the order was cancelled: refund it` } });
+    return true;
+  });
+  if (done) void sendNewOrderAlert(order.id);
+  return done;
+}
+
+/**
+ * Money arrived that the order wasn't waiting for: paid twice (two tabs, two gateways), or paid after staff had
+ * already confirmed it by hand. Written to the order history once per payment, and emailed to the sales team.
+ */
+async function noteUnexpectedPayment(order: Order, paymentRef: string) {
+  if (await db.orderEvent.findFirst({ where: { orderId: order.id, note: { contains: paymentRef } }, select: { id: true } })) return;
+  const note = `Extra payment ${paymentRef} received, but this order wasn't waiting for one. Check it in the payment gateway's dashboard and refund it there if it isn't owed`;
+  await db.orderEvent.create({ data: { orderId: order.id, status: order.status, actor: "system", note } });
+  await notify("EMAIL", "sales-team", "payment_unexpected", `Order ${order.number}: ${note}.`).catch((e) => console.error("unexpected payment alert failed", e));
+}
+
+/** Called when the payment gateway confirms payment. Safe to call more than once. */
+export async function markPaid(orderId: string, paymentRef: string): Promise<Order | null> {
+  const order = await db.order.findUnique({ where: { id: orderId } });
+  if (!order) return order;
+  const known = order.paymentRef === paymentRef || order.codAdvanceRef === paymentRef;
+  if (known && order.status !== "PENDING_PAYMENT") return order; // this payment is already on the order
+  if (order.status === "CANCELLED" && (await owePaymentBack(order, paymentRef))) return db.order.findUnique({ where: { id: orderId } });
+  if (order.status !== "PENDING_PAYMENT" || order.paymentStatus === "PAID") {
+    if (!known) await noteUnexpectedPayment(order, paymentRef);
     return db.order.findUnique({ where: { id: orderId } });
   }
-  if (order.status !== "PENDING_PAYMENT") return order;
   if (order.paymentMethod === "COD" && order.paymentStatus === "ADVANCE_DUE") return markAdvancePaid(order.id, paymentRef);
   let confirmed;
   try {
     confirmed = await changeOrderStatus(orderId, "CONFIRMED", "system", { paymentStatus: "PAID", paymentRef, note: "Payment received", onlyFrom: ["PENDING_PAYMENT"] });
   } catch (e) {
     // The gateway webhook and the browser's verify call can arrive together: the second one finds it already done.
-    if (e instanceof StatusMoveError || (e instanceof Error && e.message.startsWith("Cannot move order"))) return db.order.findUnique({ where: { id: orderId } });
+    // It can also have expired in between: look again, so the payment is marked for refund (never PENDING_PAYMENT now).
+    if (e instanceof StatusMoveError || (e instanceof Error && e.message.startsWith("Cannot move order"))) return markPaid(orderId, paymentRef);
     throw e;
   }
   // Server-side Purchase for Meta ads (only with the customer's analytics consent; never throws).
@@ -540,7 +570,11 @@ async function markAdvancePaid(orderId: string, paymentRef: string) {
     // amountPaidPaise already holds any store wallet money used; the advance is added to it.
     data: { codAdvancePaid: true, codAdvanceRef: paymentRef, amountPaidPaise: { increment: order.codAdvancePaise } },
   });
-  if (claimed.count !== 1) return db.order.findUnique({ where: { id: orderId } });
+  if (claimed.count !== 1) {
+    // Someone else moved the order first: the same payment confirmed twice, or the order expired in between.
+    const now = await db.order.findUnique({ where: { id: orderId } });
+    return now && now.status !== "PENDING_PAYMENT" && now.codAdvanceRef !== paymentRef ? markPaid(orderId, paymentRef) : now;
+  }
   const balance = Math.max(0, order.totalPaise - order.amountPaidPaise - order.codAdvancePaise);
   return changeOrderStatus(orderId, "CONFIRMED", "system", {
     paymentStatus: "COD_DUE",

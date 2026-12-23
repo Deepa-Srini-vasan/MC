@@ -11,7 +11,7 @@ Production is switched on by environment variables (settings you give the server
 | Need | Why | Suggested |
 |---|---|---|
 | A Linux server or app host that runs Node.js 20 or 22 | Runs the website | A small VM (2 GB RAM) behind Nginx/Caddy, or Render / Railway / Fly.io |
-| PostgreSQL 14 or newer | The database | Managed: Neon, Supabase, AWS RDS, DigitalOcean |
+| PostgreSQL 14 or newer, or MySQL 8.0.13 or newer (section 3a) | The database | Managed: Neon, Supabase, AWS RDS, DigitalOcean |
 | A private file bucket | Customer photos, product photos, staff avatars | Cloudflare R2, AWS S3 (Mumbai `ap-south-1`) or DigitalOcean Spaces |
 | Domain + HTTPS | `https://milletsclub.in` | Your DNS provider; Caddy or the host gives free HTTPS |
 | Razorpay account (live keys) | Online payments | Razorpay Dashboard |
@@ -35,7 +35,7 @@ Put these in the host's "Environment" screen or in a `.env` file next to the app
 
 | Variable | Required | What it does | Example |
 |---|---|---|---|
-| `DATABASE_URL` | Required | Database address. Production must be PostgreSQL. | `postgresql://mc:•••@db.host:5432/millets?schema=public&connection_limit=10` |
+| `DATABASE_URL` | Required | Database address. Production must be PostgreSQL or MySQL. | `postgresql://mc:•••@db.host:5432/millets?schema=public&connection_limit=10` |
 | `SITE_URL` | Required | Public address, used in links in messages, sitemap and SEO tags. No trailing slash. | `https://milletsclub.in` |
 | `SESSION_SECRET` | Required | Signs login cookies and OTP hashes. 32+ random characters. Changing it signs everyone out. | `openssl rand -base64 48` |
 | `TOTP_ENC_KEY` | Required | Encrypts staff two-step login secrets. 32 random bytes, base64. Never change it after staff set up two-step login. | `openssl rand -base64 32` |
@@ -158,6 +158,20 @@ Email is not sent yet: sales-team emails (B2B leads, quotes) are only stored in 
 > **Updates from the admin:** on a Linux VPS, run the store under the update launcher instead of
 > `node server.js`; the owner then installs new versions from Admin → Software updates, with automatic
 > backup and rollback. Setup and the release steps: [docs/launch/software-updates.md](docs/launch/software-updates.md).
+
+## 3a. MySQL on an aaPanel server (nutrifoodzee.wsplcloud.com)
+
+1. aaPanel → Databases → Add DB: make a database and user (utf8mb4, access from localhost only).
+2. Put the code in `/www/nutrifoodzee/src` (never inside the site's public folder).
+3. As root: `bash /www/nutrifoodzee/src/scripts/setup/server-install.sh`. It asks for the database login and the first admin's
+   login, then builds the site, starts it as the `nutrifoodzee` service, connects the domain, and sets up the jobs in section 4
+   and a nightly backup in `/www/nutrifoodzee/backups`.
+
+- **Update:** replace the code in `src` (keep `.env`) and run the same command. If the new version doesn't start, the old one comes back.
+- **Live keys:** add them to `/www/nutrifoodzee/src/.env`, then `systemctl restart nutrifoodzee`. Logs: `journalctl -u nutrifoodzee -n 100`.
+- **Hidden from search engines until launch:** delete `/www/server/panel/vhost/nginx/extension/nutrifoodzee.wsplcloud.com/nutrifoodzee-noindex.conf`, then `/www/server/nginx/sbin/nginx -t && /www/server/nginx/sbin/nginx -s reload`.
+- **Schema:** edit `prisma/schema.prisma`, then `npm run db:mysql:generate`. `npm run build:mysql` is the MySQL build.
+- **Restore a backup:** `zcat db-….sql.gz | mysql -u USER -p DATABASE`.
 
 ## 4. Scheduled jobs (cron)
 

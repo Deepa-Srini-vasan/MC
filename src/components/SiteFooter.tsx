@@ -4,6 +4,7 @@ import { getGrievanceOfficer, getStoreContent, getStoreLegal, hasGrievanceOffice
 import { CookieSettingsLink } from "./analytics/Analytics";
 import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
 import { getT } from "@/i18n/server";
+import { rich } from "@/app/(store)/account/rich";
 import { NewsletterForm } from "./NewsletterForm";
 import { db } from "@/lib/core/db";
 import { liveCategoryWhere } from "@/lib/catalog/catalog";
@@ -106,6 +107,20 @@ export async function SiteFooter() {
           <span>{t("footer.copyright", { year: new Date().getFullYear() })}</span>
           <span>{t("footer.origin")}</span>
         </div>
+        {/* Who built the site */}
+        <p className="wrap flex w-full items-center justify-center gap-2 border-t border-white/10 pb-24 pt-4 text-center sm:pb-4 text-xs text-white/70">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/icons/badge-heart.webp" alt="" loading="lazy" className="h-6 w-6 shrink-0 object-contain" />
+          <span>
+            {rich(t("footer.credit"), {
+              company: (
+                <a href="https://wsplhosting.com" target="_blank" rel="noopener" className="font-semibold text-grain-300 underline decoration-grain-300/40 underline-offset-4 hover:text-white hover:decoration-white">
+                  Wspl Hosting Solution OPC Private Limited<span className="sr-only">{t("header.newTab")}</span>
+                </a>
+              ),
+            })}
+          </span>
+        </p>
       </div>
       </div>
     </footer>

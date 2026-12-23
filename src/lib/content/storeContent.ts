@@ -30,12 +30,13 @@ export type StoreContent = {
   metaPixelId: string; // Meta Pixel id (digits); "" for none
 };
 
-// Defaults are what the storefront showed before these became editable.
+// What a new store shows until someone saves Admin → Store info & banner. The contact details are the client's answers in
+// docs/client/client-questionnaire-2026-12-13.md (1.3, 1.7, 1.10, 8.1). They gave no pincode or support hours.
 export const CONTENT_DEFAULTS: StoreContent = {
-  phone: "",
-  whatsapp: "",
-  email: "",
-  address: "Tiruchengode, Namakkal, Tamil Nadu",
+  phone: "+91 97905 77015",
+  whatsapp: "9790577015",
+  email: "innovativefoodstore@gmail.com",
+  address: "Y-387, SIDCO Industrial Estate, Opp. Andipalayam, Tiruchengode, Namakkal, Tamil Nadu",
   hours: "",
   bannerOn: false,
   bannerText: "",
@@ -76,12 +77,14 @@ export const getStoreContent = cache(async (): Promise<StoreContent> => {
     const v = map.get(k)?.trim();
     return v ? v : (CONTENT_DEFAULTS[k] as string);
   };
+  // Contact details staff cleared and saved stay hidden: a saved blank wins over the default.
+  const contact = (k: "phone" | "whatsapp" | "email") => map.get(k)?.trim() ?? CONTENT_DEFAULTS[k];
   const color = map.get("bannerColor") ?? "";
   const link = text("bannerLink");
   return {
-    phone: text("phone"),
-    whatsapp: text("whatsapp"),
-    email: text("email"),
+    phone: contact("phone"),
+    whatsapp: contact("whatsapp"),
+    email: contact("email"),
     address: text("address"),
     hours: text("hours"),
     bannerOn: map.get("bannerOn") === "1",
@@ -188,6 +191,11 @@ export type StoreLegal = {
 };
 export const LEGAL_KEYS = ["gstin", "fssai", "bankAccountName", "bankAccount", "bankIfsc", "bankName"] as const satisfies readonly (keyof StoreLegal)[];
 export const legalKey = (k: keyof StoreLegal) => `content.legal.${k}`;
+/**
+ * Used until Admin → Legal & bank details is saved. FSSAI is the client's answer 1.5. The GSTIN they gave (1.4) is left out on
+ * purpose: its PAN looks like a proprietor's, not the Pvt Ltd named on invoices. Add it in Admin once the client confirms.
+ */
+export const LEGAL_DEFAULTS: StoreLegal = { gstin: "", fssai: "12423014000335", bankAccountName: "", bankAccount: "", bankIfsc: "", bankName: "" };
 export const LEGAL_ENTITY = "MM Nutri Foodzee Pvt Ltd";
 
 export const FSSAI_RE = /^\d{14}$/;
@@ -197,7 +205,7 @@ export const BANK_ACCOUNT_RE = /^\d{9,18}$/;
 export const getStoreLegal = cache(async (): Promise<StoreLegal> => {
   const rows = await contentRows();
   const map = new Map(rows.map((r) => [r.key, r.value.trim()]));
-  const v = Object.fromEntries(LEGAL_KEYS.map((k) => [k, map.get(legalKey(k)) ?? ""])) as StoreLegal;
+  const v = Object.fromEntries(LEGAL_KEYS.map((k) => [k, map.get(legalKey(k)) ?? LEGAL_DEFAULTS[k]])) as StoreLegal;
   if (!v.gstin) v.gstin = process.env.STORE_GSTIN?.trim().toUpperCase() || "";
   if (!v.bankAccountName && v.bankAccount) v.bankAccountName = LEGAL_ENTITY;
   return v;

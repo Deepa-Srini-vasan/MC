@@ -5,15 +5,26 @@ import { PrismaClient } from "@prisma/client";
  * reloads don't open new connections). After changing prisma/schema.prisma, run
  * `npx prisma db push` and restart the dev server so it loads the new client.
  *
- * Production runs on PostgreSQL using prisma/schema.postgres.prisma (generated from
- * schema.prisma by `npm run db:pg:generate`), see DEPLOY.md.
+ * Production runs on MySQL (prisma/mysql/schema.prisma, `npm run db:mysql:generate`) or PostgreSQL
+ * (prisma/schema.postgres.prisma, `npm run db:pg:generate`), both generated from schema.prisma. See DEPLOY.md.
  */
+const url = process.env.DATABASE_URL ?? "";
+/** True when DATABASE_URL points at MySQL or MariaDB. */
+export const isMysql = /^mysql:/i.test(url);
+
 const g = globalThis as unknown as { prisma?: PrismaClient };
-export const db = g.prisma ?? new PrismaClient();
+/**
+ * MySQL's default (REPEATABLE READ) lets a transaction that waited for a row lock go on reading the values from before the
+ * wait. Our locks (orders, refunds, wallet, stock, number counters) rely on seeing the latest ones, as PostgreSQL shows them.
+ */
+export const db = g.prisma ?? new PrismaClient({
+  // Checkouts queue briefly for the order-number and stock locks; wait for a turn instead of failing after 2 seconds.
+  transactionOptions: { maxWait: 10_000, timeout: 20_000, ...(isMysql ? { isolationLevel: "ReadCommitted" as never } : {}) },
+});
 if (process.env.NODE_ENV !== "production") g.prisma = db;
 
 /** True when DATABASE_URL points at PostgreSQL (production); false for local SQLite. */
-export const isPostgres = /^postgres(ql)?:/i.test(process.env.DATABASE_URL ?? "");
+export const isPostgres = /^postgres(ql)?:/i.test(url);
 
 /**
  * Case-insensitive text match for search boxes. SQLite's LIKE already ignores case (and

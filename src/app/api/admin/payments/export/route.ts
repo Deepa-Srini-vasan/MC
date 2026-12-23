@@ -16,7 +16,7 @@ export async function GET(req: Request) {
 
   if (sp.kind === "payments") {
     const list = await db.gatewayPayment.findMany({
-      where: { capturedAt: when },
+      where: { capturedAt: when, kind: { not: "LOCK" } }, // LOCK = a refund still being sent or checked
       include: { order: { select: { number: true, totalPaise: true } }, settlement: { select: { settlementId: true, settledAt: true, utr: true } } },
       orderBy: { capturedAt: "asc" },
     });

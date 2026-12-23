@@ -34,6 +34,7 @@ export default async function CheckoutPage() {
         linkCode={linkCode}
         emi={emiConfigFrom(settings)}
         guestCheckout={settings.guestCheckoutOn > 0}
+        codOffered={settings.codMaxOrderPaise > 0}
       />
     </div>
   );

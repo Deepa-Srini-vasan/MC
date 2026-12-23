@@ -16,12 +16,17 @@ export const PAYMENT_METHOD_LABEL: Record<string, string> = {
 export const CHANNEL_LABEL: Record<string, string> = { RETAIL: "Retail", B2B: "Business (B2B)" };
 export const SOURCE_LABEL: Record<string, string> = { WEB: "Website", PHONE: "Phone", WHATSAPP: "WhatsApp", STORE: "Store / walk-in" };
 
+/** Payment states worth listing on their own. */
+export const PAY_STATE_LABEL: Record<string, string> = { REFUND_PENDING: "Refund pending" };
+
 export type OrderFilters = {
   status?: string;
   q?: string;
   from?: string;
   to?: string;
   pm?: string;
+  /** One of PAY_STATE_LABEL */
+  pay?: string;
   channel?: string;
   source?: string;
   /** OrderTag id */
@@ -39,6 +44,7 @@ const pick = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
 export function parseFilters(sp: Record<string, string | string[] | undefined>): OrderFilters {
   const status = pick(sp.status);
   const pm = pick(sp.pm);
+  const pay = pick(sp.pay);
   const channel = pick(sp.channel);
   const source = pick(sp.source);
   const from = pick(sp.from);
@@ -51,6 +57,7 @@ export function parseFilters(sp: Record<string, string | string[] | undefined>):
     from: from && DAY_RE.test(from) && !isNaN(Date.parse(from)) ? from : undefined,
     to: to && DAY_RE.test(to) && !isNaN(Date.parse(to)) ? to : undefined,
     pm: pm && pm in PAYMENT_METHOD_LABEL ? pm : undefined,
+    pay: pay && pay in PAY_STATE_LABEL ? pay : undefined,
     channel: channel && channel in CHANNEL_LABEL ? channel : undefined,
     source: source && source in SOURCE_LABEL ? source : undefined,
     tag: tag && /^[a-z0-9]{8,40}$/i.test(tag) ? tag : undefined,
@@ -70,6 +77,7 @@ export function baseWhere(f: OrderFilters): Prisma.OrderWhereInput {
     };
   }
   if (f.pm) where.paymentMethod = f.pm;
+  if (f.pay) where.paymentStatus = f.pay;
   if (f.channel) where.channel = f.channel;
   if (f.source) where.source = f.source;
   if (f.tag) where.tags = { some: { tagId: f.tag } };

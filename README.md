@@ -14,6 +14,7 @@ Requires Node.js 20 or newer.
 
 ```bash
 npm install
+cp .env.example .env # local settings (PowerShell and cmd: copy .env.example .env)
 npm run db:reset     # creates the local database and loads sample products
 npm run dev          # http://localhost:3000
 ```

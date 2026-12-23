@@ -1,12 +1,12 @@
 import { db } from "@/lib/core/db";
-import { readSession, isStaff } from "@/lib/auth/auth";
+import { requireStaff } from "@/lib/auth/auth";
 import { readImage, mimeFor, FILE_NAME_RE } from "@/lib/content/uploads";
 import { COVER_PATH, publishedWhere } from "@/lib/content/articles";
 
 /**
  * Serves recipe / blog cover photos uploaded in Admin → Recipes & blog. Only files that an
  * article actually points at are served: to everyone when that article is published, otherwise
- * only to signed-in staff (drafts). Review photos and avatars can't be read through here.
+ * only to staff who manage articles (drafts). Review photos and avatars can't be read through here.
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
@@ -16,8 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ name: s
   const published = await db.article.findFirst({ where: { ...where, ...publishedWhere() }, select: { id: true } });
   if (!published) {
     const draft = await db.article.findFirst({ where, select: { id: true } });
-    const s = draft ? await readSession() : null;
-    if (!s || !isStaff(s.role)) return notFound();
+    if (!draft || !(await requireStaff("products"))) return notFound();
   }
   const data = await readImage(name);
   if (!data) return notFound();

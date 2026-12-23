@@ -3,7 +3,7 @@ import { db } from "@/lib/core/db";
 import { markPaid } from "@/lib/orders/orders";
 import { gatewayChargePaise } from "@/lib/orders/codRisk";
 import { siteUrl } from "@/lib/core/site";
-import { CF_ORDER_ID_RE, cashfreeOrderIdFor, cfAmount, cfCustomerId, cfPhone, successfulCfPayment } from "@/lib/payments/gatewayRules";
+import { RefundRefused, CF_ORDER_ID_RE, cashfreeOrderIdFor, cfAmount, cfCustomerId, cfPhone, orderNumberFromCf, successfulCfPayment } from "@/lib/payments/gatewayRules";
 
 /**
  * Cashfree Payment Gateway (Orders API, version 2023-08-01). Keys in .env: CASHFREE_APP_ID,
@@ -16,6 +16,12 @@ import { CF_ORDER_ID_RE, cashfreeOrderIdFor, cfAmount, cfCustomerId, cfPhone, su
 const API_VERSION = "2023-08-01";
 export const cashfreeMode = () => (process.env.CASHFREE_ENV === "production" ? "production" : "sandbox");
 const base = () => (cashfreeMode() === "production" ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg");
+
+class CfError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
 
 async function cf<T>(path: string, init: { method?: string; body?: unknown; timeoutMs?: number } = {}): Promise<T> {
   const res = await fetch(`${base()}${path}`, {
@@ -33,7 +39,7 @@ async function cf<T>(path: string, init: { method?: string; body?: unknown; time
   });
   if (!res.ok) {
     const msg = await res.json().then((j: { message?: string }) => j.message).catch(() => "");
-    throw new Error(`Cashfree ${init.method ?? "GET"} ${path.split("?")[0]} failed: ${res.status}${msg ? ` ${msg}` : ""}`);
+    throw new CfError(`Cashfree ${init.method ?? "GET"} ${path.split("?")[0]} failed: ${res.status}${msg ? ` ${msg}` : ""}`, res.status);
   }
   return (await res.json()) as T;
 }
@@ -67,17 +73,36 @@ export async function createCashfreeSession(order: Order, email?: string | null)
   return { sessionId: created.payment_session_id, amount, orderId, mode: cashfreeMode() };
 }
 
+const cfRefundId = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 40);
+type CfRefund = { cf_refund_id?: string | number; refund_id?: string; refund_status?: string };
+const cfRefundResult = (r: CfRefund, refundId: string) => ({ refundId: `cf_rfnd_${r.cf_refund_id ?? r.refund_id ?? refundId}`, status: r.refund_status ?? "PENDING" });
+
+/** A refund by our own refund id, or null when Cashfree has none. Throws when Cashfree can't be asked. */
+export async function findCashfreeRefund(cashfreeOrderId: string, refundId: string) {
+  try {
+    const r = await cf<CfRefund>(`/orders/${encodeURIComponent(cashfreeOrderId)}/refunds/${encodeURIComponent(cfRefundId(refundId))}`);
+    return r.refund_status === "CANCELLED" ? null : cfRefundResult(r, refundId);
+  } catch (e) {
+    if (e instanceof CfError && e.status === 404) return null;
+    throw e;
+  }
+}
+
 /**
  * Refund (Cashfree Refunds API). refund_id must be unique per Cashfree order, so a repeated call with the
- * same id is refused by Cashfree instead of refunding twice.
+ * same id is refused by Cashfree instead of refunding twice. Throws RefundRefused only when it surely wasn't made.
  */
 export async function cashfreeRefund(cashfreeOrderId: string, amountPaise: number, refundId: string, note: string) {
-  const r = await cf<{ cf_refund_id?: string | number; refund_id?: string; refund_status?: string }>(`/orders/${encodeURIComponent(cashfreeOrderId)}/refunds`, {
+  const r = await cf<CfRefund>(`/orders/${encodeURIComponent(cashfreeOrderId)}/refunds`, {
     method: "POST",
-    body: { refund_amount: cfAmount(amountPaise), refund_id: refundId.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 40), refund_note: note.slice(0, 100), refund_speed: "STANDARD" },
+    body: { refund_amount: cfAmount(amountPaise), refund_id: cfRefundId(refundId), refund_note: note.slice(0, 100), refund_speed: "STANDARD" },
     timeoutMs: 15_000,
+  }).catch((e) => {
+    // A plain 4xx is a refusal, except "too slow" and "this refund id already exists" (an earlier try got through).
+    if (e instanceof CfError && e.status >= 400 && e.status < 500 && ![408, 409].includes(e.status) && !/exist|duplicate|already/i.test(e.message)) throw new RefundRefused(e.message);
+    throw e;
   });
-  return { refundId: `cf_rfnd_${r.cf_refund_id ?? r.refund_id ?? refundId}`, status: r.refund_status ?? "PENDING" };
+  return cfRefundResult(r, refundId);
 }
 
 export type CfConfirm = { ok: true; number: string; already?: boolean } | { ok: false; number?: string; reason: "unknown" | "unpaid" | "error" };
@@ -85,19 +110,28 @@ export type CfConfirm = { ok: true; number: string; already?: boolean } | { ok: 
 /**
  * Asks Cashfree whether our Cashfree order was paid (for exactly the amount due) and, if so, marks the store
  * order paid and keeps a payment record. Safe to call more than once (return page and webhook both do).
+ * Also finds payments made on an earlier Cashfree order (a second tab) and ones that arrive after the order
+ * expired: markPaid then marks the order for refund.
  */
 export async function confirmCashfreeOrder(cashfreeOrderId: string): Promise<CfConfirm> {
   if (!CF_ORDER_ID_RE.test(cashfreeOrderId)) return { ok: false, reason: "unknown" };
-  const order = await db.order.findFirst({ where: { cashfreeOrderId } });
+  const number = orderNumberFromCf(cashfreeOrderId);
+  const order = (await db.order.findFirst({ where: { cashfreeOrderId } })) ?? (number ? await db.order.findUnique({ where: { number } }) : null);
   if (!order) return { ok: false, reason: "unknown" };
-  if (order.paymentStatus === "PAID" || order.status !== "PENDING_PAYMENT") return { ok: true, number: order.number, already: true };
+  const waiting = order.status === "PENDING_PAYMENT" && order.paymentStatus !== "PAID";
+  const paidRef = order.paymentMethod === "COD" ? order.codAdvanceRef : order.paymentRef;
+  if (!waiting && order.cashfreeOrderId === cashfreeOrderId && paidRef?.startsWith("cf_")) return { ok: true, number: order.number, already: true };
   try {
     const payments = await cf<CfPayment[]>(`/orders/${encodeURIComponent(cashfreeOrderId)}/payments`);
     const due = gatewayChargePaise(order);
     const paid = successfulCfPayment(payments, due);
-    if (!paid) return { ok: false, number: order.number, reason: "unpaid" };
+    if (!paid) return waiting ? { ok: false, number: order.number, reason: "unpaid" } : { ok: true, number: order.number, already: true };
     const ref = `cf_${paid.paymentId}`;
-    await markPaid(order.id, ref);
+    const after = await markPaid(order.id, ref);
+    // Refunds need the Cashfree order that was really paid, which may be an earlier one.
+    if (after && (after.paymentRef === ref || after.codAdvanceRef === ref) && after.cashfreeOrderId !== cashfreeOrderId) {
+      await db.order.update({ where: { id: order.id }, data: { cashfreeOrderId } });
+    }
     await db.gatewayPayment.upsert({
       where: { paymentId: ref },
       // Cashfree's fee isn't fetched; settlements and fee reports stay in the Cashfree dashboard.

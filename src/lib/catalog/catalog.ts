@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { attributeFilterWhere } from "@/lib/catalog/attributes";
-import { db, ci } from "@/lib/core/db";
+import { db, isMysql, ci } from "@/lib/core/db";
 import type { PublicCard } from "@/lib/content/cards";
 import { didYouMean, expandQuery } from "@/lib/catalog/milletSynonyms";
 import { offerBadgesFor } from "@/lib/marketing/offers";
@@ -252,13 +252,15 @@ export function maxDiscountPct(variants: { pricePaise: number; mrpPaise: number 
 
 async function unitsSold(productIds: string[]) {
   if (!productIds.length) return new Map<string, number>();
+  // Names are quoted with backticks on MySQL and double quotes elsewhere.
+  const n = (name: string) => Prisma.raw(isMysql ? `\`${name}\`` : `"${name}"`);
   const rows = await db.$queryRaw<{ productId: string; units: bigint | number }[]>`
-    SELECT v."productId" AS "productId", SUM(oi."qty") AS "units"
-    FROM "OrderItem" oi
-    JOIN "Variant" v ON v."id" = oi."variantId"
-    JOIN "Order" o ON o."id" = oi."orderId"
-    WHERE o."status" NOT IN ('CANCELLED', 'PENDING_PAYMENT') AND v."productId" IN (${Prisma.join(productIds)})
-    GROUP BY v."productId"`;
+    SELECT v.${n("productId")} AS ${n("productId")}, SUM(oi.${n("qty")}) AS ${n("units")}
+    FROM ${n("OrderItem")} oi
+    JOIN ${n("Variant")} v ON v.${n("id")} = oi.${n("variantId")}
+    JOIN ${n("Order")} o ON o.${n("id")} = oi.${n("orderId")}
+    WHERE o.${n("status")} NOT IN ('CANCELLED', 'PENDING_PAYMENT') AND v.${n("productId")} IN (${Prisma.join(productIds)})
+    GROUP BY v.${n("productId")}`;
   return new Map(rows.map((r) => [r.productId, Number(r.units)]));
 }
 

@@ -6,6 +6,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { gstinCheckChar } from "../src/lib/finance/gstin";
+import { MAIN_WAREHOUSE_ID } from "../src/lib/inventory/warehouseRules";
 import { PRODUCT_COPY } from "./productCopy";
 
 const db = new PrismaClient();
@@ -88,6 +89,9 @@ async function main() {
     db.coupon.deleteMany(), db.serviceable.deleteMany(), db.setting.deleteMany(), db.notification.deleteMany(), db.otpCode.deleteMany(),
   ]);
 
+  // Every batch below sits in the main warehouse, so it has to exist first (same row as ensureMainWarehouse).
+  await db.warehouse.upsert({ where: { id: MAIN_WAREHOUSE_ID }, update: {}, create: { id: MAIN_WAREHOUSE_ID, code: "MAIN", name: "Main warehouse", sortOrder: 0 } });
+
   const catIds: Record<string, string> = {};
   for (const [i, c] of categories.entries()) {
     catIds[c.slug] = (await db.category.create({ data: { ...c, sortOrder: i } })).id;
@@ -159,6 +163,9 @@ async function main() {
       { pincodePrefix: "744", zone: "NATIONAL", codAllowed: false, etaDays: 10 }, // Andaman – prepaid only
     ],
   });
+
+  // Live stores (scripts/setup/load-catalogue.ts) stop here: no sample staff login or test customers.
+  if (process.env.SEED_CATALOGUE_ONLY) return console.log(`Loaded ${categories.length} categories, ${products.length} products and 2 coupons`);
 
   // Staff login for local development only. Change before any shared deployment.
   const hash = await bcrypt.hash("admin12345", 10);

@@ -37,12 +37,14 @@ type Props = {
   emi?: EmiConfig;
   /** Admin → Settings "Guest checkout": when false, only OTP login is offered. */
   guestCheckout?: boolean;
+  /** False when the store has cash on delivery switched off for every order: the option isn't shown at all. */
+  codOffered?: boolean;
 };
 
 const EMPTY: Addr = { name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "" };
 const GIFT_MESSAGE_MAX = 200;
 
-export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, emi, guestCheckout = true }: Props) {
+export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, emi, guestCheckout = true, codOffered = true }: Props) {
   const router = useRouter();
   const t = useT();
   const { lines, ready, clear } = useCart();
@@ -513,7 +515,7 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
               )}
               <PayOption checked={method === "ONLINE"} onChange={() => setMethod("ONLINE")} title={t("checkout.payment.online")}
                 sub={`${(quote.prepaidOfferPaise ?? 0) > 0 ? t("checkout.payment.onlineSubOffer", { amount: rupees(quote.prepaidOfferPaise ?? 0) }) : t("checkout.payment.onlineSub")}${financeNote ? ` · ${financeNote}` : ""}`} />
-              <PayOption
+              {codOffered && <PayOption
                 checked={method === "COD"}
                 onChange={() => { setMethod("COD"); setCodNotice(null); }}
                 disabled={codOff}
@@ -527,7 +529,7 @@ export function CheckoutClient({ user, addresses, states, giftWrap, linkCode, em
                     : advance
                       ? t("checkout.payment.codAdvanceSub", { now: rupees(advance.now), later: rupees(advance.later) })
                       : t("checkout.payment.codSub")}
-              />
+              />}
               {method === "COD" && advance && (
                 <p className="rounded-lg bg-leaf-50 px-3 py-2 text-sm text-ink-soft" role="status">
                   {msgText(t, codCheck?.message)} {t("checkout.payment.advanceNote")}

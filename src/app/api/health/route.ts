@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db, isPostgres } from "@/lib/core/db";
+import { db, isMysql, isPostgres } from "@/lib/core/db";
 import { storageMode } from "@/lib/core/storage";
 import { messagingMode } from "@/lib/messaging/notify";
 import pkg from "../../../../package.json";
@@ -23,7 +23,7 @@ export async function GET() {
     ok: dbOk,
     version: process.env.APP_VERSION || pkg.version,
     time: new Date().toISOString(),
-    database: { ok: dbOk, kind: isPostgres ? "postgresql" : "sqlite", ms: Date.now() - started },
+    database: { ok: dbOk, kind: isPostgres ? "postgresql" : isMysql ? "mysql" : "sqlite", ms: Date.now() - started },
     storage: storageMode(),
     messaging: messagingMode(),
   };

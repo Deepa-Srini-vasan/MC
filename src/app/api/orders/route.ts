@@ -15,7 +15,7 @@ import { limitRequest } from "@/lib/core/rateLimit";
 import { orderAttributionFromCookie } from "@/lib/marketing/utmCookie";
 import { localModeFor, SlotError } from "@/lib/shipping/localBooking";
 import { recentSimilarOrder } from "@/lib/orders/orderTags";
-import { rememberGuestOrder } from "@/lib/orders/guestOrders";
+import { guestOrderIds, rememberGuestOrder } from "@/lib/orders/guestOrders";
 
 const schema = z.object({
   lines: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(50), bundleId: z.string().max(40).optional().nullable(), bundleKey: z.string().max(40).optional().nullable() })).min(1).max(50),
@@ -177,7 +177,7 @@ export async function POST(req: Request) {
   // A near-identical order from this customer in the last 10 minutes (double tap, back button, "did it go through?"):
   // ask before placing a second one. Staff still see a "Possible duplicate" flag if they go ahead.
   if (!d.confirmSimilar) {
-    const similar = await recentSimilarOrder(uid, shipPhone, d.address.pincode, quote.lines.map((l) => ({ variantId: l.variantId, qty: l.qty })));
+    const similar = await recentSimilarOrder(uid, shipPhone, d.address.pincode, quote.lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), isGuest ? await guestOrderIds() : undefined);
     if (similar) {
       return NextResponse.json({
         error: `You placed a similar order ${similar.number} ${similar.minutes} min ago. Place another?`,
@@ -187,7 +187,8 @@ export async function POST(req: Request) {
   }
 
   // Name is optional at checkout. Never overwrite a saved name with the delivery name (on gifts that's the recipient).
-  const me = await db.user.findUnique({ where: { id: uid }, select: { name: true } });
+  // Nor use a guest's typed number to look up that account's name (it would be printed on the gift card).
+  const me = session ? await db.user.findUnique({ where: { id: uid }, select: { name: true } }) : null;
   const customerName = (d.name && d.name.length >= 2 ? d.name : null) ?? me?.name ?? (d.gift ? null : d.address.name);
   // A guest never changes an existing account's name, email or saved addresses (the number isn't verified).
   if (session) await db.user.update({ where: { id: uid }, data: { ...(customerName && customerName !== me?.name ? { name: customerName } : {}), ...(d.email ? { email: d.email } : {}) } });
