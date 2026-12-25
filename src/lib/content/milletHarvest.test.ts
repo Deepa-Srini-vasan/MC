@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  CELL, CROPS, DAY_SECONDS, FIELDS, MILL, ORDER_SLOTS, UPGRADES, WORLD_H, WORLD_W,
+  CELL, CROPS, DAY_SECONDS, FIELDS, MILL, ORDER_SLOTS, SOLIDS, UPGRADES, WORLD_H, WORLD_W,
   basketCount, buyField, buyUpgrade, dayGoal, loadSave, makeOrder, newGame, newSave, nextPrice, ownedCrops,
   patchCentre, priceOf, refreshOrders, regrowth, rollPrices, sell, starsFor, startDay, stat, step, titleOf,
   type Game,
@@ -206,4 +206,16 @@ test("balance: a steady player earns at least two stars on day 1 with the starti
     trips++;
   }
   assert.ok(starsFor(1, g.dayCoins) >= 2, `day 1 coins ${g.dayCoins}, goal ${dayGoal(1)}`);
+});
+
+test("the harvester drives around buildings and never hides behind them", () => {
+  for (const s of SOLIDS) for (const from of [-30, 0, 30]) {
+    const g = newGame(newSave(), () => 0.5);
+    g.x = s.x + from; g.y = 330;
+    for (let k = 0; k < 400; k++) {
+      step(g, { x: 0, y: -1 }, 0.02);
+      assert.ok(Math.hypot(g.x - s.x, g.y - s.y) >= s.r - 1, `${s.id}: drove into it`);
+      if (s.y < 130) assert.ok(!(g.y < s.y && Math.abs(g.x - s.x) < s.r - 1), `${s.id}: went behind it`);
+    }
+  }
 });
