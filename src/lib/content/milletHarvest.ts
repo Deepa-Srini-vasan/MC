@@ -37,6 +37,13 @@ export const FIELDS: Field[] = [
 ];
 /** Drive in here to unload the basket. */
 export const MILL = { x: 530, y: 150, w: 140, h: 140 };
+/** Buildings the harvester has to drive around (round, r = how close its middle can get). The mill comes first. */
+export const SOLIDS = [
+  { id: "mill", x: 600, y: 104, r: 64 },
+  { id: "silo", x: 706, y: 84, r: 42 },
+  { id: "house", x: 440, y: 72, r: 58 },
+  { id: "well", x: 768, y: 176, r: 32 },
+] as const;
 export const START = { x: 600, y: 360 };
 
 export type UpgradeId = "basket" | "speed" | "cutter";
@@ -247,6 +254,11 @@ export function step(g: Game, dir: { x: number; y: number } | null, dt: number):
     const v = stat(g.save, "speed") * Math.min(1, len) * (Math.abs(diff) > 1.2 ? 0.45 : 1);
     g.x = Math.min(WORLD_W - 20, Math.max(20, g.x + Math.cos(g.angle) * v * dt));
     g.y = Math.min(WORLD_H - 20, Math.max(20, g.y + Math.sin(g.angle) * v * dt));
+    for (const s of SOLIDS) {
+      // Nothing can drive in behind the buildings on the north side, where the player could not see it.
+      const dx = g.x - s.x, dy = s.y < 130 ? Math.max(0, g.y - s.y) : g.y - s.y, d = Math.hypot(dx, dy);
+      if (d < s.r) { g.x = s.x + (d ? dx / d : 0) * s.r; g.y = s.y + (d ? dy / d : 1) * s.r; }
+    }
   }
 
   const cap = stat(g.save, "basket");

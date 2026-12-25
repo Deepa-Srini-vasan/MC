@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import type { TKey } from "@/i18n/types";
+import type { FarmScene } from "@/lib/farm3d/scene";
 import {
   CELL, CROPS, CROP_IDS, DAY_SECONDS, FIELDS, MILL, SAVE_KEY, TITLE_AT, UPGRADES, WORLD_H, WORLD_W,
   basketCount, buyField, buyUpgrade, cutterAt, dayGoal, loadSave, newGame, newSave, nextPrice, ownedCrops, priceOf,
@@ -35,6 +36,9 @@ export function HarvestRun({ pics }: { pics: string[] }) {
 
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const canvas3d = useRef<HTMLCanvasElement>(null);
+  /** The 3D farm; "wait" while it loads, null when this device can't show 3D (the flat drawing is used then). */
+  const scene = useRef<FarmScene | "wait" | null>("wait");
   const ground = useRef<HTMLCanvasElement | null>(null);
   const game = useRef<Game | null>(null);
   const keys = useRef(new Set<string>());
@@ -78,6 +82,21 @@ export function HarvestRun({ pics }: { pics: string[] }) {
     }
   }, [picList]);
 
+  // Load the 3D farm once its canvas is on the page.
+  const ready = !!(save && hud);
+  useEffect(() => {
+    const cv = canvas3d.current;
+    if (!ready || !cv) return;
+    let gone = false, made: FarmScene | null = null;
+    const flat = () => { scene.current = null; cv.style.display = "none"; };
+    const lost = (e: Event) => { e.preventDefault(); if (!gone) flat(); };
+    cv.addEventListener("webglcontextlost", lost);
+    import("@/lib/farm3d/scene")
+      .then((m) => { if (!gone) { made = new m.FarmScene(cv, document.createElement("canvas")); scene.current = made; } })
+      .catch((e) => { if (!gone) { console.warn("3D farm not available:", e); flat(); } });
+    return () => { gone = true; cv.removeEventListener("webglcontextlost", lost); made?.dispose(); scene.current = "wait"; };
+  }, [ready]);
+
   const begin = () => {
     if (startedRef.current) return;
     startedRef.current = true;
@@ -111,13 +130,14 @@ export function HarvestRun({ pics }: { pics: string[] }) {
         const before = { x: g.x, y: g.y };
         const e = step(g, direction(g), d);
         full = e.full;
-        effects(g, e.cut, before);
+        const farm = scene.current;
+        if (farm && farm !== "wait") { if (e.cut.length) farm.cut(g, e.cut); if (e.sale) farm.sold(e.sale.coins); } else effects(g, e.cut, before);
         if (e.sale) {
           const s = e.sale;
           setSave(g.save);
           persist(g.save);
           floats.current.push({ x: MILL.x + MILL.w / 2, y: MILL.y + 20, text: `+${s.coins}`, life: 1.6 });
-          for (let k = 0; k < 18; k++) spark(MILL.x + MILL.w / 2, MILL.y + MILL.h / 2, "#ffd75e", 140);
+          if (!scene.current) for (let k = 0; k < 18; k++) spark(MILL.x + MILL.w / 2, MILL.y + MILL.h / 2, "#ffd75e", 140);
           setToast(s.orders.length ? t("game.orderDone", { n: s.orders.reduce((a, o) => a + o.reward, 0) }) : t("game.sold", { n: s.coins }));
         }
         if (e.dayOver) {
@@ -134,7 +154,10 @@ export function HarvestRun({ pics }: { pics: string[] }) {
         hudAt = now;
         setHud({ basket: { ...g.basket }, cap: stat(g.save, "basket"), coins: g.save.coins, dayTime: g.dayTime, dayCoins: g.dayCoins, orders: g.orders, prices: g.prices, day: g.save.day });
       }
-      draw(cv, g, now / 1000);
+      const farm = scene.current;
+      if (farm === "wait") { /* the 3D farm is still loading */ }
+      else if (farm) { farm.render(g, now / 1000, real, startedRef.current); labels(cv, g, farm); }
+      else draw(cv, g, now / 1000);
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -150,8 +173,9 @@ export function HarvestRun({ pics }: { pics: string[] }) {
     if (x || y) { const l = Math.hypot(x, y); return { x: x / l, y: y / l }; }
     const p = pointer.current;
     if (!p) return null;
-    const v = view.current;
-    const wx = v.camX + p.x / v.scale, wy = v.camY + p.y / v.scale;
+    const v = view.current, farm = scene.current;
+    const at = farm && farm !== "wait" ? farm.toGround(p.x, p.y) : { x: v.camX + p.x / v.scale, y: v.camY + p.y / v.scale };
+    const wx = at.x, wy = at.y;
     const dx = wx - g.x, dy = wy - g.y, d = Math.hypot(dx, dy);
     if (d < 8) return null;
     const pull = Math.min(1, d / 60);
@@ -228,6 +252,82 @@ export function HarvestRun({ pics }: { pics: string[] }) {
       for (let r = 0; r <= f.rows; r++) { x.beginPath(); x.moveTo(f.x, f.y + r * CELL); x.lineTo(f.x + w, f.y + r * CELL); x.stroke(); }
     }
     return c;
+  }
+
+  /** Names, prices, "+coins", the mill arrow and the mini map, drawn flat over the 3D farm. */
+  function labels(cv: HTMLCanvasElement, g: Game, farm: FarmScene) {
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.max(W, H) * 0.78);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, "rgba(30,24,8,.26)");
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+    const at = (x: number, y: number, up: number) => farm.toScreen(x, up, y);
+    for (const f of FIELDS) {
+      const w = f.cols * CELL, h = f.rows * CELL;
+      if (g.save.owned.includes(f.id)) {
+        const p = at(f.x + w / 2, f.y - 6, 40);
+        pill(ctx, cropName(f.crop), p.x, p.y, 12, "rgba(46,60,20,.72)");
+      } else {
+        const p = at(f.x + w / 2, f.y + h + 14, 52);
+        pill(ctx, t("game.fieldOf", { crop: cropName(f.crop) }), p.x, p.y - 24, 13, "rgba(46,32,16,.8)");
+        pill(ctx, t("game.fieldPrice", { n: f.price }), p.x, p.y, 12, "#b4513a");
+      }
+    }
+    const load = basketCount(g.basket), mill = at(MILL.x + MILL.w / 2, MILL.y + MILL.h, 0);
+    if (load) pill(ctx, t("game.sellHere"), mill.x, mill.y + 14, 13, "#3d6b22");
+    for (const f of floats.current) {
+      const p = at(MILL.x + MILL.w / 2, MILL.y + MILL.h / 2, 60 + (1.6 - f.life) * 45);
+      ctx.globalAlpha = Math.min(1, f.life);
+      ctx.font = "900 30px system-ui, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+      ctx.lineWidth = 6; ctx.strokeStyle = "#5a3a10"; ctx.strokeText(f.text, p.x, p.y);
+      ctx.fillStyle = "#ffd75e"; ctx.fillText(f.text, p.x, p.y);
+      ctx.globalAlpha = 1;
+    }
+    if (load >= stat(g.save, "basket")) millArrow(ctx, mill.x, mill.y - 40, W, H);
+    const s = Math.min(150, W * 0.3) / WORLD_W, ox = W - WORLD_W * s - 10, oy = H - WORLD_H * s - 10;
+    miniMap(ctx, g, ox, oy, s);
+    // What the camera sees.
+    ctx.save();
+    ctx.beginPath(); ctx.rect(ox, oy, WORLD_W * s, WORLD_H * s); ctx.clip();
+    ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    [[0, 0], [W, 0], [W, H], [0, H]].forEach(([px, py]) => { const q = farm.toGround(px, py); ctx.lineTo(ox + q.x * s, oy + q.y * s); });
+    ctx.closePath(); ctx.stroke();
+    ctx.restore();
+    mapDot(ctx, ox + g.x * s, oy + g.y * s);
+  }
+
+  /** Points to the mill from the edge of the view when it is out of sight. */
+  function millArrow(ctx: CanvasRenderingContext2D, mx: number, my: number, W: number, H: number) {
+    if (mx >= 0 && mx <= W && my >= 0 && my <= H) return;
+    const cx = W / 2, cy = H / 2, a = Math.atan2(my - cy, mx - cx);
+    const ax = Math.min(W - 30, Math.max(30, cx + Math.cos(a) * (W / 2 - 30)));
+    const ay = Math.min(H - 30, Math.max(30, cy + Math.sin(a) * (H / 2 - 30)));
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
+    ctx.fillStyle = "#ffd75e"; ctx.strokeStyle = "#5a3a10"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -12); ctx.lineTo(-4, 0); ctx.lineTo(-10, 12); ctx.closePath();
+    ctx.stroke(); ctx.fill(); ctx.restore();
+  }
+  function miniMap(ctx: CanvasRenderingContext2D, g: Game, ox: number, oy: number, s: number) {
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.beginPath(); ctx.roundRect(ox - 4, oy - 4, WORLD_W * s + 8, WORLD_H * s + 8, 8); ctx.fill();
+    ctx.fillStyle = "#9cc964"; ctx.fillRect(ox, oy, WORLD_W * s, WORLD_H * s);
+    for (const f of FIELDS) {
+      ctx.fillStyle = g.save.owned.includes(f.id) ? CROP_TINT[f.crop] : "rgba(80,60,40,.45)";
+      ctx.fillRect(ox + f.x * s, oy + f.y * s, f.cols * CELL * s, f.rows * CELL * s);
+    }
+    ctx.fillStyle = "#b4513a"; ctx.fillRect(ox + MILL.x * s, oy + MILL.y * s, MILL.w * s, MILL.h * s);
+  }
+  function mapDot(ctx: CanvasRenderingContext2D, x: number, y: number) {
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#d9542c"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 
   function draw(cv: HTMLCanvasElement, g: Game, clock: number) {
@@ -352,30 +452,13 @@ export function HarvestRun({ pics }: { pics: string[] }) {
     ctx.fillRect(0, 0, cssW, cssH);
     // Arrow to the mill when the basket is full and the mill is off screen.
     const mx = (MILL.x + MILL.w / 2 - camX) * scale, my = (MILL.y + MILL.h / 2 - camY) * scale;
-    if (basketCount(g.basket) >= cap && (mx < 0 || mx > cssW || my < 0 || my > cssH)) {
-      const cx = cssW / 2, cy = cssH / 2, a = Math.atan2(my - cy, mx - cx);
-      const ax = Math.min(cssW - 30, Math.max(30, cx + Math.cos(a) * (cssW / 2 - 30)));
-      const ay = Math.min(cssH - 30, Math.max(30, cy + Math.sin(a) * (cssH / 2 - 30)));
-      ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
-      ctx.fillStyle = "#ffd75e"; ctx.strokeStyle = "#5a3a10"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -12); ctx.lineTo(-4, 0); ctx.lineTo(-10, 12); ctx.closePath();
-      ctx.stroke(); ctx.fill(); ctx.restore();
-    }
+    if (basketCount(g.basket) >= cap) millArrow(ctx, mx, my, cssW, cssH);
     // Mini map.
-    const mmW = Math.min(150, cssW * 0.3), mmS = mmW / WORLD_W, mmH = WORLD_H * mmS;
-    const ox = cssW - mmW - 10, oy = cssH - mmH - 10;
-    ctx.fillStyle = "rgba(255,255,255,.85)";
-    ctx.beginPath(); ctx.roundRect(ox - 4, oy - 4, mmW + 8, mmH + 8, 8); ctx.fill();
-    ctx.fillStyle = "#9cc964"; ctx.fillRect(ox, oy, mmW, mmH);
-    for (const f of FIELDS) {
-      ctx.fillStyle = g.save.owned.includes(f.id) ? CROP_TINT[f.crop] : "rgba(80,60,40,.45)";
-      ctx.fillRect(ox + f.x * mmS, oy + f.y * mmS, f.cols * CELL * mmS, f.rows * CELL * mmS);
-    }
-    ctx.fillStyle = "#b4513a"; ctx.fillRect(ox + MILL.x * mmS, oy + MILL.y * mmS, MILL.w * mmS, MILL.h * mmS);
+    const mmS = Math.min(150, cssW * 0.3) / WORLD_W, ox = cssW - WORLD_W * mmS - 10, oy = cssH - WORLD_H * mmS - 10;
+    miniMap(ctx, g, ox, oy, mmS);
     ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 1;
     ctx.strokeRect(ox + camX * mmS, oy + camY * mmS, Math.min(WORLD_W, viewW) * mmS, Math.min(WORLD_H, viewH) * mmS);
-    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#d9542c"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(ox + g.x * mmS, oy + g.y * mmS, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    mapDot(ctx, ox + g.x * mmS, oy + g.y * mmS);
   }
 
   /** A simple stand-in harvester (until harvester.webp is added): body, wheels, spinning reel, basket fill. */
@@ -451,6 +534,7 @@ export function HarvestRun({ pics }: { pics: string[] }) {
     const s = newSave();
     game.current = newGame(s);
     tracks.current = [];
+    if (scene.current && scene.current !== "wait") scene.current.clearTracks();
     setSummary(null);
     setSave(s);
     persist(s);
@@ -510,9 +594,10 @@ export function HarvestRun({ pics }: { pics: string[] }) {
           onBlur={() => keys.current.clear()}
           className="relative overflow-hidden rounded-2xl outline-none ring-leaf-600 focus-visible:ring-4"
         >
+          <canvas ref={canvas3d} aria-hidden className="absolute inset-0 h-full w-full bg-[#8fbd5c]" />
           <canvas
             ref={canvas}
-            className="block h-[min(64vh,560px)] min-h-[360px] w-full touch-none select-none bg-[#8fbd5c]"
+            className="relative block h-[min(68vh,620px)] min-h-[400px] w-full touch-none select-none"
             onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ } wrap.current?.focus({ preventScroll: true }); begin(); pointAt(e); }}
             onPointerMove={(e) => { if (pointer.current) pointAt(e); }}
             onPointerUp={() => { pointer.current = null; }}
@@ -559,7 +644,7 @@ export function HarvestRun({ pics }: { pics: string[] }) {
           )}
 
           {!started && !summary && (
-            <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/30 p-4">
+            <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/15 p-4">
               <div className="grid max-w-sm gap-2 rounded-3xl bg-white/95 px-6 py-5 text-center shadow-xl">
                 <p className="font-display text-xl font-bold text-leaf-800">{t("game.day", { n: hud.day })}</p>
                 <p className="text-sm font-semibold text-ink">{t("game.goalIntro", { n: goal, s: DAY_SECONDS })}</p>
