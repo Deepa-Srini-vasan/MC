@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { pageGuard } from "../../(panel)/guard";
 import { PrintButton } from "../PrintButton";
+import { ItemPhoto } from "../../(panel)/orders/ItemPhoto";
 import { Barcode } from "@/components/Barcode";
 import { BRAND, fromAddress, ordersForPrint, parseIds } from "../orders";
 import { rupees } from "@/lib/core/money";
@@ -101,7 +102,7 @@ export default async function PackingSlips({ searchParams }: { searchParams: Pro
                   <tr className={`border-b border-line align-top ${i.bundleKey ? "[&>td:nth-child(3)]:pl-4" : ""}`}>
                     <td className="py-2"><span className="inline-block h-4 w-4 border border-ink" aria-hidden /></td>
                     <td className="py-2 font-mono text-xs">{i.sku}</td>
-                    <td className="py-2">{i.isFreeGift && <b className="mr-1 border border-ink px-1 text-xs">FREE GIFT</b>}{i.productName}<span className="block text-xs text-ink-soft">{i.variantLabel}</span></td>
+                    <td className="flex items-start gap-2 py-2"><ItemPhoto photo={{ name: i.productName, ...i.variant.product }} className="h-10 w-10" /><span>{i.isFreeGift && <b className="mr-1 border border-ink px-1 text-xs">FREE GIFT</b>}{i.productName}<span className="block text-xs text-ink-soft">{i.variantLabel}</span></span></td>
                     <td className="py-2 text-xs">
                       {i.allocations.map((a) => (
                         <span key={a.id} className="block"><span className="font-mono">{a.batch.batchNo}</span> × {a.qty} <span className="text-ink-soft">(exp {a.batch.expiryDate.toLocaleDateString("en-IN")})</span></span>

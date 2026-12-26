@@ -22,6 +22,8 @@ const header: NS<"header"> = {
   buildBox: "बॉक्स बनाएँ",
   recipes: "रेसिपी",
   recipesStories: "रेसिपी और कहानियाँ",
+  game: "गेम",
+  storyBook: "कहानी की किताब",
   trackOrder: "ऑर्डर ट्रैक करें",
   giftCards: "गिफ़्ट कार्ड",
   forBusiness: "व्यापार के लिए",

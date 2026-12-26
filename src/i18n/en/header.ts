@@ -20,6 +20,8 @@ const header = {
   buildBox: "Build a box",
   recipes: "Recipes",
   recipesStories: "Recipes & stories",
+  game: "Game",
+  storyBook: "Story book",
   trackOrder: "Track order",
   giftCards: "Gift cards",
   forBusiness: "For business",

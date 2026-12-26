@@ -6,8 +6,9 @@ import { pageGuard } from "../guard";
 import { canWorkOrders } from "@/lib/orders/refundLimits";
 import { bulkMarkConfirmed, bulkMarkPacked } from "../../orderActions";
 import { bulkAddTag } from "../../orderTagActions";
-import { parseFilters, baseWhere, ordersWhere, ordersOrderBy, filterQuery, PAYMENT_METHOD_LABEL, PAY_STATE_LABEL, CHANNEL_LABEL, SOURCE_LABEL, SORT_LABEL } from "./filters";
+import { parseFilters, baseWhere, ordersWhere, ordersOrderBy, filterQuery, PAYMENT_METHOD_LABEL, PAY_STATE_LABEL, CHANNEL_LABEL, SOURCE_LABEL, SORT_LABEL, currentSort, nextSort, type SortColumn } from "./filters";
 import { SelectAll } from "./SelectAll";
+import { ItemPhotos } from "./ItemPhoto";
 import { TagPills, PriorityMark } from "./TagPills";
 import { paymentStatusLabel } from "@/lib/orders/paymentStatus";
 
@@ -35,7 +36,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
     orderBy: ordersOrderBy(f),
     skip: (page - 1) * PER_PAGE,
     take: PER_PAGE,
-    include: { _count: { select: { items: true } }, tags: { orderBy: { createdAt: "asc" }, select: { tag: { select: { id: true, name: true, color: true } } } } },
+    include: { items: { select: { productName: true, qty: true, variant: { select: { product: { select: { imageUrl: true, imageColor: true } } } } } }, tags: { orderBy: { createdAt: "asc" }, select: { tag: { select: { id: true, name: true, color: true } } } } },
   });
   const countOf = Object.fromEntries(counts.map((c) => [c.status, c._count._all]));
   const allCount = counts.reduce((s, c) => s + c._count._all, 0);
@@ -45,6 +46,19 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
   const href = (extra: Record<string, string | number | undefined>) => {
     const q = filterQuery(f, extra);
     return q ? `/admin/orders?${q}` : "/admin/orders";
+  };
+  const sorted = currentSort(f);
+  const th = (column: SortColumn, label: string, className = "") => {
+    const on = sorted?.column === column;
+    const next = nextSort(f, column);
+    return (
+      <th className={className} aria-sort={on ? (sorted.dir === "asc" ? "ascending" : "descending") : undefined}>
+        <Link href={href({ sort: next })} scroll={false} title={`Sort: ${next ? SORT_LABEL[next] : "Newest first"}`} className={`group/sort inline-flex items-center gap-1 whitespace-nowrap py-3 hover:text-leaf-700 ${on ? "text-leaf-800" : ""}`}>
+          {label}
+          <span aria-hidden className={on ? "" : "opacity-35 group-hover/sort:opacity-100"}>{on ? (sorted.dir === "asc" ? "▲" : "▼") : "↕"}</span>
+        </Link>
+      </th>
+    );
   };
   const back = filterQuery(f, { page: page > 1 ? page : undefined });
 
@@ -136,6 +150,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
         <span className="text-ink-soft">With selected:</span>
         {work && <button formAction={bulkMarkConfirmed} className="btn-ghost px-3 py-1.5">Mark Confirmed</button>}
         {work && <button formAction={bulkMarkPacked} className="btn-ghost px-3 py-1.5">Mark Packed</button>}
+        <button formAction="/admin/print/order-sheet" formMethod="get" formTarget="_blank" className="btn-primary px-3 py-1.5" title="Choose what to print: every order detail, a table of orders, paper size and more. With nothing ticked, prints all orders in this list.">Print orders…</button>
         <button formAction="/admin/print/pick-list" formMethod="get" formTarget="_blank" className="btn-ghost px-3 py-1.5">Print pick list</button>
         <button formAction="/admin/print/packing-slip" formMethod="get" formTarget="_blank" className="btn-ghost px-3 py-1.5">Print packing slips</button>
         <button formAction="/admin/print/invoices" formMethod="get" formTarget="_blank" className="btn-ghost px-3 py-1.5">Print invoices (PDF)</button>
@@ -154,11 +169,11 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
       </form>
 
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[860px] text-sm">
+        <table className="w-full min-w-[980px] text-sm">
           <thead className="border-b border-line text-left text-xs uppercase text-ink-soft">
             <tr>
               <th className="w-10 pl-4"><SelectAll form="bulk" /></th>
-              <th className="px-2 py-3">Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Payment</th><th>Source</th><th>Status</th><th className="px-4 text-right">Total</th><th className="row-actions pr-4">Actions</th>
+              {th("number", "Order", "px-2")}{th("date", "Date")}{th("customer", "Customer")}{th("items", "Items")}{th("payment", "Payment")}{th("source", "Source")}{th("status", "Status")}{th("total", "Total", "px-4 text-right")}<th className="row-actions pr-4">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -172,19 +187,20 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
                   {o.priority > 0 && <span className="ml-1"><PriorityMark priority={o.priority} /></span>}
                   <TagPills tags={o.tags.map((t) => t.tag)} className="mt-1 flex max-w-[220px]" />
                 </td>
-                <td className="whitespace-nowrap">{o.createdAt.toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</td>
+                <td className="whitespace-nowrap">{o.createdAt.toLocaleDateString("en-IN", { dateStyle: "short" })}<span className="block text-xs text-ink-faint">{o.createdAt.toLocaleTimeString("en-IN", { timeStyle: "short" })}</span></td>
                 <td>{o.shipName}<span className="block text-xs text-ink-faint">{o.shipCity}, {o.shipPincode}</span></td>
-                <td className="tnum">{o._count.items}</td>
+                <td className="min-w-[172px] py-2 pr-3"><ItemPhotos photos={o.items.map((i) => ({ name: i.productName, qty: i.qty, ...i.variant.product }))} /><span className="tnum mt-0.5 block text-xs text-ink-faint">{o.items.length} item{o.items.length === 1 ? "" : "s"}</span></td>
                 <td>{o.paymentMethod === "COD" ? "COD" : o.paymentMethod === "ONLINE" ? "Online" : PAYMENT_METHOD_LABEL[o.paymentMethod] ?? o.paymentMethod}<span className="block text-xs text-ink-faint">{paymentStatusLabel(o.paymentStatus)}</span></td>
                 <td className="text-xs">{SOURCE_LABEL[o.source] ?? o.source}</td>
-                <td><span className="pill bg-leaf-100 text-leaf-800">{ORDER_STATUS_LABEL[o.status]}</span></td>
+                <td><span className="pill max-w-[120px] !whitespace-normal bg-leaf-100 leading-tight text-leaf-800">{ORDER_STATUS_LABEL[o.status]}</span></td>
                 <td className="tnum px-4 text-right font-semibold">{rupees(o.totalPaise)}</td>
                 <td className="row-actions pr-4"><div className="flex items-center justify-end gap-1.5">
                   <Link href={`/admin/orders/${o.id}`} className="btn-ghost h-8 whitespace-nowrap !px-3 text-xs" aria-label={`View ${o.number}`}>View</Link>
                   {/* A popover sits above the page, so the table's scroll box can't cut it off. */}
                   <button type="button" popoverTarget={`print-${o.id}`} className="btn-ghost h-8 whitespace-nowrap !px-3 text-xs" aria-label={`Print ${o.number}`}>Print</button>
-                  <div id={`print-${o.id}`} popover="auto" className="card m-auto hidden w-64 [&:popover-open]:grid gap-1 p-3 text-sm backdrop:bg-black/20">
+                  <div id={`print-${o.id}`} popover="auto" className="card m-auto hidden w-64 [&:popover-open]:grid gap-1 p-3 text-left text-sm backdrop:bg-black/20">
                     <p className="px-3 pb-1 font-bold">Print {o.number}</p>
+                    <Link href={`/admin/print/order-sheet?ids=${o.id}`} target="_blank" className="rounded-lg bg-leaf-50 px-3 py-2 font-semibold text-leaf-800 hover:bg-leaf-100">Full order sheet<span className="block text-xs font-normal text-ink-soft">All details, choose fields and paper</span></Link>
                     {!["PENDING_PAYMENT", "CANCELLED"].includes(o.status) && <Link href={`/invoice/${o.number}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Invoice</Link>}
                     <Link href={`/admin/print/packing-slip?ids=${o.id}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Packing slip</Link>
                     <Link href={`/admin/print/label?ids=${o.id}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Shipping label</Link>
@@ -205,9 +221,9 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
             Showing {(page - 1) * PER_PAGE + 1}–{Math.min(page * PER_PAGE, total)} of {total}
           </span>
           <div className="flex gap-2">
-            {page > 1 ? <Link href={href({ page: page - 1 > 1 ? page - 1 : undefined })} className="btn-ghost px-3 py-1.5">← Newer</Link> : <span className="btn-ghost px-3 py-1.5 opacity-50" aria-disabled>← Newer</span>}
+            {page > 1 ? <Link href={href({ page: page - 1 > 1 ? page - 1 : undefined })} className="btn-ghost px-3 py-1.5">← Previous</Link> : <span className="btn-ghost px-3 py-1.5 opacity-50" aria-disabled>← Previous</span>}
             <span className="tnum self-center px-2">Page {page} of {pages}</span>
-            {page < pages ? <Link href={href({ page: page + 1 })} className="btn-ghost px-3 py-1.5">Older →</Link> : <span className="btn-ghost px-3 py-1.5 opacity-50" aria-disabled>Older →</span>}
+            {page < pages ? <Link href={href({ page: page + 1 })} className="btn-ghost px-3 py-1.5">Next →</Link> : <span className="btn-ghost px-3 py-1.5 opacity-50" aria-disabled>Next →</span>}
           </div>
         </nav>
       )}

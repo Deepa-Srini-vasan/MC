@@ -14,6 +14,8 @@ const ICONS: Record<string, string> = {
   combos: "/brand/icons/combos.webp",
   offers: "/brand/icons/offers.webp",
   recipes: "/brand/icons/recipes.webp",
+  game: "/brand/icons/game.webp",
+  story: "/brand/icons/story.webp",
 };
 
 /** 3D icons used in the header (search, account, wishlist, cart, track order). */

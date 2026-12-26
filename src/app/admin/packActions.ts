@@ -17,7 +17,7 @@ async function guard() {
   return u;
 }
 
-export type PackLine = { sku: string; productName: string; variantLabel: string; qty: number; batches: string[] };
+export type PackLine = { sku: string; productName: string; variantLabel: string; qty: number; batches: string[]; imageUrl: string | null; imageColor: string };
 export type PackOrder = { id: string; number: string; status: string; shipName: string; city: string; pincode: string; cod: boolean; notes: string | null; lines: PackLine[];
   /** Gift order: wrap it (if asked), add the printed message card, no prices in the box. */
   gift: { wrap: boolean; message: string | null; from: string | null } | null;
@@ -39,7 +39,7 @@ export async function lookupOrderForPacking(code: string): Promise<LookupResult>
   const o = await db.order.findFirst({
     where: { OR: [{ number: c }, { awb: code.trim() }] },
     include: {
-      items: { include: { allocations: { include: { batch: { select: { batchNo: true } } } } } },
+      items: { include: { variant: { select: { product: { select: { imageUrl: true, imageColor: true } } } }, allocations: { include: { batch: { select: { batchNo: true } } } } } },
       tags: { orderBy: { createdAt: "asc" }, select: { tag: { select: { id: true, name: true, color: true } } } },
     },
   });
@@ -51,7 +51,7 @@ export async function lookupOrderForPacking(code: string): Promise<LookupResult>
   // Merge lines that share a SKU so the packer scans each product against one total.
   const bySku = new Map<string, PackLine>();
   for (const i of o.items) {
-    const line = bySku.get(i.sku) ?? { sku: i.sku, productName: i.productName, variantLabel: i.variantLabel, qty: 0, batches: [] };
+    const line = bySku.get(i.sku) ?? { sku: i.sku, productName: i.productName, variantLabel: i.variantLabel, qty: 0, batches: [], ...i.variant.product };
     line.qty += i.qty;
     for (const a of i.allocations) if (!line.batches.includes(a.batch.batchNo)) line.batches.push(a.batch.batchNo);
     bySku.set(i.sku, line);

@@ -11,6 +11,7 @@ import { canRefund as roleCanRefund, canWorkOrders, NO_ORDER_WORK } from "@/lib/
 import { INDIAN_STATES } from "@/lib/shipping/shipping";
 import { updateShippingAddress, recordRefund, resendOrderUpdate } from "../../../orderActions";
 import { ActionForm } from "../ActionForm";
+import { ItemPhoto } from "../ItemPhoto";
 import { ADDRESS_EDITABLE, refundable, amountReceived, REFUND_METHODS, REFUND_NOTE_PREFIX, CUSTOMER_MESSAGE_STATUSES, refundMethodLabel } from "../helpers";
 import { CN_REASON_LABEL } from "@/lib/finance/creditNotes";
 import { SOURCE_LABEL } from "../filters";
@@ -46,7 +47,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
       user: true,
       business: true,
       payments: { orderBy: { receivedAt: "asc" } },
-      items: { include: { allocations: { include: { batch: true } } } },
+      items: { include: { allocations: { include: { batch: true } }, variant: { select: { product: { select: { id: true, imageUrl: true, imageColor: true } } } } } },
       events: { orderBy: { createdAt: "desc" } },
       tags: { orderBy: { createdAt: "asc" }, include: { tag: true } },
     },
@@ -111,6 +112,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           <details className="relative">
             <summary className="btn-ghost cursor-pointer list-none px-3 py-1.5 text-sm [&::-webkit-details-marker]:hidden">Print <span aria-hidden="true">▾</span></summary>
             <div className="card absolute right-0 z-20 mt-2 grid w-48 gap-1 p-2 text-sm">
+              <Link href={`/admin/print/order-sheet?ids=${o.id}`} target="_blank" className="rounded-lg bg-leaf-50 px-3 py-2 font-semibold text-leaf-800 hover:bg-leaf-100">Full order sheet</Link>
               {printable && <Link href={`/invoice/${o.number}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Invoice</Link>}
               <Link href={`/admin/print/packing-slip?ids=${o.id}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Packing slip</Link>
               <Link href={`/admin/print/label?ids=${o.id}`} target="_blank" className="rounded-lg px-3 py-2 hover:bg-leaf-50">Shipping label</Link>
@@ -186,7 +188,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
               <tbody className="divide-y divide-line">
                 {o.items.map((i) => (
                   <tr key={i.id}>
-                    <td className="px-4 py-3">{i.productName}{i.isFreeGift && <span className="pill ml-2 bg-grain-100 text-grain-700">Free gift</span>}<span className="block text-xs text-ink-faint">{i.variantLabel}</span></td>
+                    <td className="px-4 py-3"><span className="flex items-center gap-3"><ItemPhoto photo={{ name: i.productName, ...i.variant.product }} className="h-14 w-14" /><span>{i.productName}{i.isFreeGift && <span className="pill ml-2 bg-grain-100 text-grain-700">Free gift</span>}<span className="block text-xs text-ink-faint">{i.variantLabel}</span></span></span></td>
                     <td className="font-mono text-xs">{i.sku}</td>
                     <td className="text-xs">{i.allocations.map((a) => <span key={a.id} className="block"><span className="font-mono">{a.batch.batchNo}</span> × {a.qty} <span className="text-ink-faint">(exp {a.batch.expiryDate.toLocaleDateString("en-IN")})</span>{isShortDated(a.batch.expiryDate, shelfNow, minShelfDays) && <span className="pill ml-1 bg-red-100 text-red-800" title={`Below the ${minShelfDays}-day minimum shelf life: this order can't ship until the packs are swapped`}>{daysLeft(a.batch.expiryDate, shelfNow)} days left</span>}</span>)}
                       {i.allocations.length === 0 && <span className="text-ink-faint">released</span>}</td>
@@ -337,6 +339,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           <section className="card grid gap-3 p-5">
             <h2 className="font-bold">Print & notify</h2>
             <div className="grid grid-cols-2 gap-2">
+              <Link href={`/admin/print/order-sheet?ids=${o.id}`} target="_blank" className="btn-primary col-span-2">Full order sheet</Link>
               <Link href={`/admin/print/packing-slip?ids=${o.id}`} target="_blank" className="btn-ghost px-3">Packing slip</Link>
               <Link href={`/admin/print/label?ids=${o.id}`} target="_blank" className="btn-ghost px-3">Shipping label</Link>
               {isGift && <Link href={`/admin/print/gift-card?ids=${o.id}`} target="_blank" className="btn-ghost col-span-2">Gift message card</Link>}
