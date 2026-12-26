@@ -12,7 +12,7 @@ export async function ordersForPrint(ids: string[]) {
     where: { id: { in: ids } },
     include: {
       business: { select: { businessName: true } },
-      items: { include: { variant: { select: { weightGrams: true } }, allocations: { include: { batch: true } } } },
+      items: { include: { variant: { select: { weightGrams: true, product: { select: { imageUrl: true, imageColor: true } } } }, allocations: { include: { batch: true } } } },
       tags: { orderBy: { createdAt: "asc" }, select: { tag: { select: { id: true, name: true } } } },
     },
   });

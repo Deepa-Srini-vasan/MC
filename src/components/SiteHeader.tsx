@@ -8,7 +8,7 @@ import { rupees } from "@/lib/core/money";
 import { CartButton, MobileMenu, SearchToggle } from "./HeaderClient";
 import { WishlistLink } from "./wishlist/WishlistLink";
 import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
 import { categoryIcon, UI_ICONS } from "@/lib/catalog/categoryIcons";
 import { BUILD_A_BOX } from "@/lib/core/features";
 
@@ -24,6 +24,11 @@ export async function SiteHeader() {
     getSettings(),
   ]);
   const t = await getT();
+  // Menu words are much longer in these languages: their picture links show the words only on wider screens.
+  const longWords = ["ta", "te", "ml", "kn"].includes(await getLocale());
+  const linkWords = longWords ? "hidden lg:inline" : "";
+  const recipesWords = longWords ? "hidden xl:inline" : "";
+  const funWords = longWords ? "hidden" : "hidden xl:inline";
   const accountHref = session ? "/account" : "/login";
   const accountLabel = session ? t("header.myAccount") : t("header.logIn");
   // Signed-in customer with a profile photo: show it in place of the account icon.
@@ -40,7 +45,7 @@ export async function SiteHeader() {
             <Image src="/brand/nutri-foodzee-logo.webp" alt="Nutri Foodzee" width={150} height={58} priority className="h-9 w-auto sm:h-10" />
           </Link>
 
-          <nav aria-label={t("header.mainNav")} className="ml-6 hidden items-center gap-5 text-[14px] lg:ml-8 lg:gap-7 font-semibold text-ink-soft md:flex">
+          <nav aria-label={t("header.mainNav")} className="ml-4 hidden items-center gap-4 text-[14px] lg:ml-8 lg:gap-5 xl:gap-6 font-semibold text-ink-soft md:flex [&>*]:shrink-0">
             {/* Shop: the categories in a small panel that opens on hover or keyboard focus. */}
             <div className="group relative">
               <Link href="/c/all" className={`${LINK} flex items-center gap-1`}>
@@ -82,18 +87,29 @@ export async function SiteHeader() {
               { href: "/c/all?combo=1", icon: "combos", label: t("header.combosShort") },
               { href: "/c/all?offer=1", icon: "offers", label: t("header.offers") },
             ].map((l) => (
-              <Link key={l.icon} href={l.href} className={`${LINK} flex items-center gap-1.5`}>
+              <Link key={l.icon} href={l.href} aria-label={l.label} title={longWords ? l.label : undefined} className={`${LINK} flex items-center gap-1.5`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={categoryIcon(l.icon)!} alt="" className="-my-2 h-8 w-10 rounded-md object-contain" />
-                {l.label}
+                <span className={linkWords}>{l.label}</span>
               </Link>
             ))}
             {BUILD_A_BOX && <Link href="/boxes" className={`${LINK} hidden lg:block`}>{t("header.buildBox")}</Link>}
-            <Link href="/recipes" className={`${LINK} hidden items-center gap-1.5 lg:flex`}>
+            <Link href="/recipes" aria-label={t("header.recipes")} title={longWords ? t("header.recipes") : undefined} className={`${LINK} hidden items-center gap-1.5 lg:flex`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={categoryIcon("recipes")!} alt="" className="-my-2 h-8 w-10 rounded-md object-contain" />
-              {t("header.recipes")}
+              <span className={recipesWords}>{t("header.recipes")}</span>
             </Link>
+            {/* Game and story book: icons only until the screen is wide enough for their names. */}
+            {[
+              { href: "/play", icon: "game", label: t("header.game") },
+              { href: "/story", icon: "story", label: t("header.storyBook") },
+            ].map((l) => (
+              <Link key={l.icon} href={l.href} aria-label={l.label} title={l.label} className={`${LINK} flex items-center gap-1.5`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={categoryIcon(l.icon)!} alt="" className="-my-2 h-9 w-9 object-contain" />
+                <span className={funWords}>{l.label}</span>
+              </Link>
+            ))}
           </nav>
 
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">

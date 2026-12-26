@@ -111,6 +111,14 @@ export function MobileMenu({ categories, account }: { categories: { slug: string
               <li><Link href="/recipes" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-line px-1 py-2 font-medium hover:text-leaf-700">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={categoryIcon("recipes")!} alt="" className="h-9 w-11 shrink-0 rounded-lg bg-[#fdf6e9] object-contain" />{t("header.recipesStories")}</Link></li>
+              {[
+                { href: "/play", icon: "game", label: t("header.game") },
+                { href: "/story", icon: "story", label: t("header.storyBook") },
+              ].map((l) => (
+                <li key={l.icon}><Link href={l.href} onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-line px-1 py-2 font-medium hover:text-leaf-700">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={categoryIcon(l.icon)!} alt="" className="h-9 w-11 shrink-0 rounded-lg bg-[#fdf6e9] object-contain" />{l.label}</Link></li>
+              ))}
               {account && <li><Link href={account.href} onClick={() => setOpen(false)} className="block border-b border-line px-1 py-3 font-medium hover:text-leaf-700">{account.label}</Link></li>}
               <li><Link href="/track" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-line px-1 py-2 font-medium hover:text-leaf-700">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ItemPhoto } from "../orders/ItemPhoto";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { lookupOrderForPacking, packScannedOrder, type PackOrder } from "../../packActions";
@@ -248,7 +249,8 @@ export function PackStation() {
               const ok = n === l.qty;
               return (
                 <li key={l.sku} className={`flex items-center justify-between gap-3 py-3 ${ok ? "text-leaf-800" : ""}`}>
-                  <span>
+                  <ItemPhoto photo={{ name: l.productName, imageUrl: l.imageUrl, imageColor: l.imageColor }} className="h-14 w-14" />
+                  <span className="mr-auto">
                     <span className="font-semibold">{ok ? "✓ " : ""}{l.productName}</span> <span className="text-sm text-ink-soft">{l.variantLabel}</span>
                     <span className="block font-mono text-xs text-ink-faint">{l.sku}{l.batches.length ? ` · batch ${l.batches.join(", ")}` : ""}</span>
                   </span>
